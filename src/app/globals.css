@@ -1,26 +1,151 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ─────────────────────────────────────────────────────────────
+   Global Trade Concern — Design tokens ("Kathmandu Editorial")
+   Warm canvas · near-black ink · one earthy accent (oxblood-rust)
+   ───────────────────────────────────────────────────────────── */
+@theme {
+  /* Colour */
+  --color-canvas: #f6f2ea;
+  --color-canvas-2: #efe8dc;
+  --color-sand: #e8dfd0;
+  --color-line: #ddd3c2;
+  --color-ink: #1e1a16;
+  --color-ink-2: #4a423a;
+  --color-muted: #6b6158;
+  --color-rust: #7e3420;
+  --color-rust-2: #692a19;
+  --color-rust-soft: #f1e3dc;
+  --color-brass: #b08d57;
+  --color-espresso: #2a211b;
+  --color-cream: #f6f2ea;
+  --color-success: #3f6b47;
+
+  /* Type */
+  --font-serif: var(--font-fraunces), ui-serif, Georgia, serif;
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+
+  --text-display: clamp(2.75rem, 1.6rem + 4.4vw, 5.75rem);
+  --text-display--line-height: 0.98;
+  --text-display--letter-spacing: -0.025em;
+  --text-h1: clamp(2.25rem, 1.6rem + 2.4vw, 3.75rem);
+  --text-h1--line-height: 1.04;
+  --text-h1--letter-spacing: -0.02em;
+  --text-h2: clamp(1.875rem, 1.45rem + 1.6vw, 2.875rem);
+  --text-h2--line-height: 1.08;
+  --text-h2--letter-spacing: -0.015em;
+  --text-h3: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+  --text-h3--line-height: 1.25;
+
+  /* Shape & motion */
+  --radius-card: 1.25rem;
+  --radius-pill: 999px;
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --shadow-float: 0 18px 50px -20px rgb(30 26 22 / 0.35);
+
+  --container-site: 88rem;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer base {
+  html {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: 7rem;
+  }
+  body {
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+  ::selection {
+    background: var(--color-rust);
+    color: var(--color-cream);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-rust);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+}
+
+@layer components {
+  .container-site {
+    width: 100%;
+    max-width: var(--container-site);
+    margin-inline: auto;
+    padding-inline: clamp(1.25rem, 4vw, 3rem);
+  }
+  /* Tracked uppercase micro-label used across the site */
+  .eyebrow {
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+  .serif-soft {
+    font-family: var(--font-serif);
+    font-variation-settings: "SOFT" 60, "WONK" 0;
+  }
+  .link-underline {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0% 1px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition: background-size 0.4s var(--ease-out-soft);
+  }
+  .link-underline:hover,
+  .link-underline:focus-visible {
+    background-size: 100% 1px;
+  }
+  /* Scroll reveal (JS-gated, reduced-motion safe) */
+  .reveal {
+    transition:
+      opacity 0.9s var(--ease-out-soft) var(--reveal-delay, 0s),
+      transform 0.9s var(--ease-out-soft) var(--reveal-delay, 0s);
+  }
+  .js .reveal:not([data-inview]) {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  /* Load-in animation for above-the-fold content: pure CSS, no JS */
+  .rise {
+    animation: rise 1s var(--ease-out-soft) both;
+    animation-delay: var(--d, 0s);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .js .reveal:not([data-inview]) {
+      opacity: 1;
+      transform: none;
+    }
+    .reveal,
+    .rise {
+      transition: none;
+      animation: none;
+    }
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
 }
