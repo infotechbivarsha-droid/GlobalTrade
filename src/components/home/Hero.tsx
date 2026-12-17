@@ -11,14 +11,9 @@ export function Hero() {
       <div className="grid items-stretch gap-8 lg:grid-cols-12 lg:gap-12">
         {/* Copy */}
         <div className="flex flex-col justify-center py-4 lg:col-span-5 lg:py-10">
-          <div className="rise" style={{ "--d": "0s" } as React.CSSProperties}>
-            <p className="eyebrow mb-6 flex items-center gap-3 text-rust">
-              <span className="h-px w-8 bg-rust" /> Imported · Custom-made · Since day one
-            </p>
-          </div>
           <div className="rise" style={{ "--d": "0.08s" } as React.CSSProperties}>
             <h1 id="hero-title" className="serif-soft text-display font-light">
-              The world&apos;s finest furniture, <em className="font-normal italic text-rust">brought home</em> to Kathmandu.
+              The world&apos;s finest furniture, <span className="text-rust">brought home</span> to Kathmandu.
             </h1>
           </div>
           <div className="rise" style={{ "--d": "0.16s" } as React.CSSProperties}>

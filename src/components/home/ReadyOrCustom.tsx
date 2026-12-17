@@ -21,7 +21,6 @@ export function ReadyOrCustom() {
           <Image src={IMAGES.bedroomCalm.src} alt={IMAGES.bedroomCalm.alt} fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/25 to-transparent" />
           <div className="relative p-8 md:p-12">
-            <p className="eyebrow mb-4 text-cream/80">Ready stock</p>
             <p className="serif-soft max-w-md text-h2">In your home this week.</p>
             <ul className="mt-6 space-y-2 text-cream/90">
               {["300+ pieces in our Kathmandu warehouse", "Delivered & assembled in 2–4 days", "Try it in the showroom first"].map((t) => (
@@ -39,7 +38,6 @@ export function ReadyOrCustom() {
           <div className="grid flex-1 gap-0 sm:grid-cols-5">
             <div className="flex flex-col justify-between p-8 sm:col-span-3 md:p-12">
               <div>
-                <p className="eyebrow mb-4 text-rust">Custom made</p>
                 <p className="serif-soft text-h2">Made just for you.</p>
                 <p className="mt-4 text-ink-2">The right size for your room, in the wood and fabric you love.</p>
               </div>

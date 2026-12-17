@@ -18,7 +18,6 @@ export function ShowroomVisit() {
         </Reveal>
         <Reveal delay={0.08} className="flex flex-col justify-between rounded-[1.75rem] bg-rust p-8 text-cream md:p-12 lg:col-span-5">
           <div>
-            <p className="eyebrow mb-4 text-cream/70">Visit the showroom</p>
             <h2 id="visit-title" className="serif-soft text-h2">Come and feel the difference.</h2>
             <p className="mt-4 text-cream/80">
               Book a time and a design advisor will have your shortlist ready, with fabric swatches, wood samples and tea.

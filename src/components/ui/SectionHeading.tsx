@@ -2,7 +2,6 @@ import { cn } from "@/lib/utils";
 import type { ReactNode } from "react";
 
 export function SectionHeading({
-  eyebrow,
   title,
   description,
   action,
@@ -10,7 +9,6 @@ export function SectionHeading({
   tone = "dark",
   className,
 }: {
-  eyebrow?: string;
   title: ReactNode;
   description?: ReactNode;
   action?: ReactNode;
@@ -27,7 +25,6 @@ export function SectionHeading({
       )}
     >
       <div className={cn("max-w-2xl", align === "center" && "mx-auto")}>
-        {eyebrow && <p className={cn("eyebrow mb-4", tone === "dark" ? "text-rust" : "text-brass")}>{eyebrow}</p>}
         <h2 className={cn("serif-soft text-h2 font-normal", tone === "dark" ? "text-ink" : "text-cream")}>{title}</h2>
         {description && (
           <p className={cn("mt-4 max-w-xl text-[1.05rem]", tone === "dark" ? "text-ink-2" : "text-cream/75", align === "center" && "mx-auto")}>

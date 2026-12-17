@@ -25,9 +25,8 @@ export function WindowToTheWorld() {
 
         <div className="lg:col-span-6 lg:col-start-7">
           <Reveal>
-            <p className="eyebrow mb-5 text-brass">Our story</p>
             <h2 id="story-title" className="serif-soft text-h1 font-light">
-              A window to the world, <em className="italic text-brass">framed in Kathmandu.</em>
+              A window to the world, <span className="text-brass">framed in Kathmandu.</span>
             </h2>
             <p className="mt-6 max-w-xl text-lg text-cream/75">
               Our name says it plainly: we trade globally so you don&apos;t have to. Our buyers visit makers across Asia and Europe, choose

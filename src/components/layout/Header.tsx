@@ -158,7 +158,7 @@ export function Header() {
                 <div className="col-span-8 grid grid-cols-4 gap-8">
                   {megaMenu.map((col) => (
                     <div key={col.title}>
-                      <p className="eyebrow mb-4 text-muted">{col.title}</p>
+                      <p className="mb-4 text-sm font-medium text-muted">{col.title}</p>
                       <ul className="space-y-2.5">
                         {col.links.map((l) => (
                           <li key={l.href}>
@@ -218,7 +218,7 @@ export function Header() {
                 </ul>
                 {megaMenu.map((col) => (
                   <div key={col.title}>
-                    <p className="eyebrow mb-3 text-muted">{col.title}</p>
+                    <p className="mb-3 text-sm font-medium text-muted">{col.title}</p>
                     <ul className="grid grid-cols-2 gap-x-4 gap-y-2">
                       {col.links.map((l) => (
                         <li key={l.href}>

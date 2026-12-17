@@ -57,7 +57,6 @@ export function Footer() {
         {/* Newsletter */}
         <div className="grid gap-8 border-b border-cream/10 py-16 md:grid-cols-2 md:items-end">
           <div>
-            <p className="eyebrow mb-4 text-brass">The GTC Letter</p>
             <h2 className="serif-soft max-w-md text-h2">New arrivals and private offers, once a month.</h2>
           </div>
           <form className="flex w-full max-w-lg gap-2 md:ml-auto" action="/api/newsletter" method="post">
@@ -88,7 +87,7 @@ export function Footer() {
           </div>
           {cols.map((c) => (
             <nav key={c.title} aria-label={c.title} className="lg:col-span-2 lg:col-start-auto">
-              <p className="eyebrow mb-5 text-cream/50">{c.title}</p>
+              <p className="mb-5 text-sm font-medium text-cream/50">{c.title}</p>
               <ul className="space-y-3">
                 {c.links.map(([label, href]) => (
                   <li key={href}>
@@ -99,7 +98,7 @@ export function Footer() {
             </nav>
           ))}
           <div className="lg:col-span-2">
-            <p className="eyebrow mb-5 text-cream/50">Follow</p>
+            <p className="mb-5 text-sm font-medium text-cream/50">Follow</p>
             <div className="flex gap-2">
               {[
                 [InstagramIcon, site.social.instagram, "Instagram"],

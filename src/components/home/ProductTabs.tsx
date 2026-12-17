@@ -21,7 +21,6 @@ export function ProductTabs({ tabs }: { tabs: Tab[] }) {
       <div className="container-site">
         <div className="mb-10 flex flex-col gap-6 md:mb-12 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="eyebrow mb-4 text-rust">Loved in Kathmandu</p>
             <h2 id="picks-title" className="serif-soft text-h2">Pieces people keep coming back for</h2>
           </div>
           <div className="flex items-center gap-3">

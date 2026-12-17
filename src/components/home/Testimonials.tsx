@@ -8,7 +8,7 @@ export function Testimonials({ items }: { items: Testimonial[] }) {
     <section className="container-site mt-24 md:mt-32" aria-labelledby="reviews-title">
       <SectionHeading
         align="center"
-        eyebrow="4.8 from 1,200+ reviews"
+        description="Rated 4.8 out of 5 from more than 1,200 reviews."
         title={<span id="reviews-title">Homes we&apos;ve helped furnish</span>}
       />
       <ul className="grid gap-5 md:grid-cols-3">

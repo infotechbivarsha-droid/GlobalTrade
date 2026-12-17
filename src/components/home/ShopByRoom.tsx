@@ -12,8 +12,7 @@ export function ShopByRoom({ rooms }: { rooms: Room[] }) {
   return (
     <section className="container-site mt-24 md:mt-32" aria-labelledby="rooms-title">
       <SectionHeading
-        eyebrow="Shop by room"
-        title={<span id="rooms-title">Make every room <em className="italic text-rust">yours</em></span>}
+        title={<span id="rooms-title">Make every room <span className="text-rust">yours</span></span>}
         description="Start where you live. Every room is curated with pieces that work together, from the sofa to the side table."
         action={
           <Link href="/rooms" className="link-underline inline-flex items-center gap-2 font-medium">

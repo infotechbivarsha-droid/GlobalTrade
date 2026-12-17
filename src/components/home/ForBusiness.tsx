@@ -18,7 +18,6 @@ export function ForBusiness() {
           <Image src="/images/business-cafe.jpg" alt="Café interior with exposed brick, leather sofas and wooden tables" fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
         </div>
         <Reveal className="flex flex-col justify-center bg-canvas-2 p-8 md:p-14">
-          <p className="eyebrow mb-4 text-rust">For business</p>
           <h2 id="biz-title" className="serif-soft text-h2">Furnishing a café, hotel or office?</h2>
           <p className="mt-4 max-w-lg text-ink-2">
             Bulk pricing, contract-grade materials and one dedicated project manager, from the first floor plan to the final chair.
