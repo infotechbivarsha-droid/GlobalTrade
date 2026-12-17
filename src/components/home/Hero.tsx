@@ -12,7 +12,7 @@ export function Hero() {
         {/* Copy */}
         <div className="flex flex-col justify-center py-4 lg:col-span-5 lg:py-10">
           <div className="rise" style={{ "--d": "0.08s" } as React.CSSProperties}>
-            <h1 id="hero-title" className="serif-soft text-display font-light">
+            <h1 id="hero-title" className="serif-soft text-display">
               The world&apos;s finest furniture, <span className="text-rust">brought home</span> to Kathmandu.
             </h1>
           </div>
@@ -58,7 +58,6 @@ export function Hero() {
               className="object-cover object-[50%_60%]"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-ink/25 via-transparent to-transparent" />
-          </div>
 
           {/* Floating product card */}
           <Link
@@ -78,6 +77,7 @@ export function Hero() {
 
           <div className="absolute right-5 top-5 hidden rounded-pill bg-ink/70 px-4 py-2 text-xs font-medium tracking-wide text-cream backdrop-blur sm:block md:right-8 md:top-8">
             New season · Winter 2026
+          </div>
           </div>
         </div>
       </div>

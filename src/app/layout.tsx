@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Geist } from "next/font/google";
+import { Geist, Playfair_Display } from "next/font/google";
 import { CartDrawer } from "@/components/layout/CartDrawer";
 import { FloatingContact } from "@/components/layout/FloatingContact";
 import { Footer } from "@/components/layout/Footer";
@@ -7,10 +7,9 @@ import { Header } from "@/components/layout/Header";
 import { site } from "@/lib/site";
 import "./globals.css";
 
-const fraunces = Fraunces({
-  variable: "--font-fraunces",
+const playfair = Playfair_Display({
+  variable: "--font-playfair",
   subsets: ["latin"],
-  axes: ["SOFT", "WONK", "opsz"],
   display: "swap",
 });
 
@@ -46,7 +45,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-NP" className={`${fraunces.variable} ${geist.variable}`} suppressHydrationWarning>
+    <html lang="en-NP" className={`${playfair.variable} ${geist.variable}`} suppressHydrationWarning>
       <head>
         {/* Enables JS-only reveal animations before first paint; content stays visible without JS */}
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />

@@ -25,7 +25,7 @@ export function WindowToTheWorld() {
 
         <div className="lg:col-span-6 lg:col-start-7">
           <Reveal>
-            <h2 id="story-title" className="serif-soft text-h1 font-light">
+            <h2 id="story-title" className="serif-soft text-h1">
               A window to the world, <span className="text-brass">framed in Kathmandu.</span>
             </h2>
             <p className="mt-6 max-w-xl text-lg text-cream/75">
