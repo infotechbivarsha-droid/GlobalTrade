@@ -2,6 +2,7 @@ export interface NavLink {
   label: string;
   href: string;
   note?: string;
+  accent?: boolean;
 }
 
 export interface MegaColumn {
@@ -52,11 +53,18 @@ export const megaMenu: MegaColumn[] = [
   },
 ];
 
-export const primaryNav: NavLink[] = [
-  { label: "Shop by Room", href: "/rooms" },
-  { label: "New In", href: "/new" },
-  { label: "Ready Stock", href: "/ready-stock" },
+/** Dedicated second-row category navigation (Wooden Street / HomeTown / Article / Jaya pattern) */
+export const categoryNav: NavLink[] = [
+  { label: "Sofas", href: "/sofas" },
+  { label: "Living", href: "/rooms/living-room" },
+  { label: "Bedroom", href: "/rooms/bedroom" },
+  { label: "Dining", href: "/dining" },
+  { label: "Chairs & Tables", href: "/chairs" },
+  { label: "Storage", href: "/storage" },
+  { label: "Office", href: "/office-chairs" },
+  { label: "Outdoor", href: "/outdoor" },
+  { label: "Flooring & Curtains", href: "/curtains" },
   { label: "Custom Made", href: "/custom" },
   { label: "For Business", href: "/business" },
-  { label: "Offers", href: "/offers" },
+  { label: "Offers", href: "/offers", accent: true },
 ];

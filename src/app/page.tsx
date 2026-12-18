@@ -1,24 +1,26 @@
-import { CategoryRail } from "@/components/home/CategoryRail";
-import { ForBusiness } from "@/components/home/ForBusiness";
-import { Hero } from "@/components/home/Hero";
-import { ProductTabs } from "@/components/home/ProductTabs";
-import { ReadyOrCustom } from "@/components/home/ReadyOrCustom";
-import { ShopByRoom } from "@/components/home/ShopByRoom";
+import { BusinessBanner } from "@/components/home/BusinessBanner";
+import { CategoryGrid } from "@/components/home/CategoryGrid";
+import { DealsGrid } from "@/components/home/DealsGrid";
+import { HeroBanner } from "@/components/home/HeroBanner";
+import { OrderSteps } from "@/components/home/OrderSteps";
+import { ProductShowcase } from "@/components/home/ProductShowcase";
+import { PromoPair } from "@/components/home/PromoPair";
+import { RoomGrid } from "@/components/home/RoomGrid";
 import { ShopTheLook } from "@/components/home/ShopTheLook";
-import { ShowroomVisit } from "@/components/home/ShowroomVisit";
+import { ShowroomSection } from "@/components/home/ShowroomSection";
 import { Testimonials } from "@/components/home/Testimonials";
-import { TrustStrip } from "@/components/home/TrustStrip";
-import { WindowToTheWorld } from "@/components/home/WindowToTheWorld";
+import { ValueStrip } from "@/components/home/ValueStrip";
 import { getCategories, getProducts, getProductsByIds, getRooms, getShopTheLook, getTestimonials } from "@/lib/api";
 import { site } from "@/lib/site";
 
 export default async function HomePage() {
-  const [categories, rooms, bestsellers, newIn, ready, look, testimonials] = await Promise.all([
+  const [categories, rooms, allProducts, bestsellers, newIn, ready, look, testimonials] = await Promise.all([
     getCategories(),
     getRooms(),
-    getProducts({ badges: ["bestseller", "sale"], pageSize: 8 }),
+    getProducts({ pageSize: 16 }),
+    getProducts({ badges: ["bestseller", "sale", "new"], pageSize: 8 }),
     getProducts({ sort: "newest", pageSize: 8 }),
-    getProducts({ badges: ["ready_stock"], pageSize: 8 }),
+    getProducts({ badges: ["ready_stock", "custom"], pageSize: 8 }),
     getShopTheLook(),
     getTestimonials(),
   ]);
@@ -32,7 +34,7 @@ export default async function HomePage() {
     url: site.url,
     telephone: site.phone,
     email: site.email,
-    image: `${site.url}/images/hero-living.jpg`,
+    image: `${site.url}/images/hero-slide-3.jpg`,
     priceRange: "Rs. 7,900 – Rs. 2,50,000",
     address: { "@type": "PostalAddress", streetAddress: site.address.street, addressLocality: "Kathmandu", addressCountry: "NP" },
     openingHours: "Su-Fr 10:00-19:00",
@@ -43,23 +45,24 @@ export default async function HomePage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <Hero />
-      <CategoryRail categories={categories} />
-      <ShopByRoom rooms={rooms} />
-      <TrustStrip />
-      <ProductTabs
+      <HeroBanner />
+      <ValueStrip />
+      <CategoryGrid categories={categories} />
+      <ProductShowcase
         tabs={[
-          { key: "best", label: "Bestsellers", products: bestsellers.items, href: "/bestsellers" },
-          { key: "new", label: "New in", products: newIn.items, href: "/new" },
-          { key: "ready", label: "Ready stock", products: ready.items, href: "/ready-stock" },
+          { key: "best", label: "Best Sellers", products: bestsellers.items, href: "/bestsellers" },
+          { key: "new", label: "New Arrivals", products: newIn.items, href: "/new" },
+          { key: "ready", label: "Ready Stock", products: ready.items, href: "/ready-stock" },
         ]}
       />
-      <ReadyOrCustom />
+      <PromoPair />
+      <RoomGrid rooms={rooms} />
+      <DealsGrid products={allProducts.items} />
+      <BusinessBanner />
       <ShopTheLook look={look} products={lookProducts} />
-      <WindowToTheWorld />
-      <ForBusiness />
+      <OrderSteps />
+      <ShowroomSection />
       <Testimonials items={testimonials} />
-      <ShowroomVisit />
     </>
   );
 }

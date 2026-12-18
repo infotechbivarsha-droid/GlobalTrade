@@ -19,15 +19,15 @@ export function SectionHeading({
   return (
     <div
       className={cn(
-        "mb-10 flex flex-col gap-6 md:mb-14",
-        align === "center" ? "items-center text-center" : "md:flex-row md:items-end md:justify-between",
+        "mb-7 flex flex-col gap-3 md:mb-9",
+        align === "center" ? "items-center text-center" : "sm:flex-row sm:items-end sm:justify-between",
         className,
       )}
     >
       <div className={cn("max-w-2xl", align === "center" && "mx-auto")}>
-        <h2 className={cn("serif-soft text-h2 font-normal", tone === "dark" ? "text-ink" : "text-cream")}>{title}</h2>
+        <h2 className={cn("serif-heading text-h2 font-medium", tone === "dark" ? "text-ink" : "text-white")}>{title}</h2>
         {description && (
-          <p className={cn("mt-4 max-w-xl text-[1.05rem]", tone === "dark" ? "text-ink-2" : "text-cream/75", align === "center" && "mx-auto")}>
+          <p className={cn("mt-2 text-[0.95rem]", tone === "dark" ? "text-ink-2" : "text-white/75", align === "center" && "mx-auto")}>
             {description}
           </p>
         )}

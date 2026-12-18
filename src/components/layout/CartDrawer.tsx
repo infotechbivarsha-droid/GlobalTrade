@@ -16,8 +16,7 @@ export function CartDrawer() {
   const subtotal = lines.reduce((n, l) => n + l.unitPrice * l.quantity, 0);
 
   useEffect(() => {
-    if (isOpen) document.body.style.overflow = "hidden";
-    else document.body.style.overflow = "";
+    document.body.style.overflow = isOpen ? "hidden" : "";
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -29,7 +28,7 @@ export function CartDrawer() {
     <AnimatePresence>
       {isOpen && (
         <>
-          <motion.div className="fixed inset-0 z-[70] bg-ink/40 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={close} />
+          <motion.div className="fixed inset-0 z-[70] bg-ink/40 backdrop-blur-xs" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={close} />
           <motion.aside
             role="dialog"
             aria-modal="true"
@@ -40,9 +39,9 @@ export function CartDrawer() {
             exit={{ x: "100%" }}
             transition={{ type: "spring", damping: 34, stiffness: 320 }}
           >
-            <div className="flex items-center justify-between border-b border-line px-6 py-5">
-              <p className="serif-soft text-2xl">Your cart</p>
-              <button onClick={close} aria-label="Close cart" className="rounded-full p-2 hover:bg-sand">
+            <div className="flex items-center justify-between border-b border-line px-5 py-4">
+              <p className="serif-heading text-xl font-medium">Your Cart</p>
+              <button onClick={close} aria-label="Close cart" className="rounded-ctrl p-2 hover:bg-surface">
                 <X className="h-5 w-5" />
               </button>
             </div>
@@ -50,45 +49,45 @@ export function CartDrawer() {
             {lines.length === 0 ? (
               <div className="flex flex-1 flex-col items-center justify-center gap-4 p-10 text-center">
                 <ShoppingBag className="h-10 w-10 text-muted" />
-                <p className="serif-soft text-xl">Your cart is empty</p>
-                <p className="text-sm text-ink-2">Find something you&apos;ll love living with.</p>
-                <ButtonLink href="/sofas" onClick={close} variant="dark">Start with sofas</ButtonLink>
+                <p className="serif-heading text-xl font-medium">Your cart is empty</p>
+                <p className="text-sm text-ink-2">Explore our sofas, beds, dining sets and more.</p>
+                <ButtonLink href="/sofas" onClick={close}>Browse Sofas</ButtonLink>
               </div>
             ) : (
               <>
-                <div className="mx-6 mt-5 flex items-center gap-3 rounded-xl bg-rust-soft px-4 py-3 text-sm text-rust">
-                  <Truck className="h-4 w-4 shrink-0" /> Free delivery & assembly inside Kathmandu Valley
+                <div className="mx-5 mt-4 flex items-center gap-2.5 rounded-ctrl bg-accent-soft px-3.5 py-2.5 text-xs font-medium text-accent">
+                  <Truck className="h-4 w-4 shrink-0" /> Free delivery &amp; assembly inside Kathmandu Valley
                 </div>
-                <ul className="flex-1 divide-y divide-line overflow-y-auto px-6">
+                <ul className="flex-1 divide-y divide-line overflow-y-auto px-5">
                   {lines.map((l) => (
-                    <li key={l.productId + (l.variantId ?? "")} className="flex gap-4 py-5">
-                      <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-sand">
-                        <Image src={l.image.src} alt={l.image.alt} fill sizes="96px" className="object-cover" />
+                    <li key={l.productId + (l.variantId ?? "")} className="flex gap-4 py-4">
+                      <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-ctrl bg-surface">
+                        <Image src={l.image.src} alt={l.image.alt} fill sizes="80px" className="object-cover" />
                       </div>
                       <div className="flex flex-1 flex-col">
-                        <Link href={`/product/${l.slug}`} onClick={close} className="font-medium leading-snug hover:underline">{l.name}</Link>
-                        {l.swatchName && <p className="text-sm text-muted">{l.swatchName}</p>}
-                        <div className="mt-auto flex items-center justify-between">
-                          <div className="flex items-center rounded-pill border border-line">
-                            <button className="p-2" aria-label="Decrease quantity" onClick={() => setQty(l.productId, l.quantity - 1, l.variantId)}><Minus className="h-3.5 w-3.5" /></button>
-                            <span className="w-6 text-center text-sm tabular-nums" aria-live="polite">{l.quantity}</span>
-                            <button className="p-2" aria-label="Increase quantity" onClick={() => setQty(l.productId, l.quantity + 1, l.variantId)}><Plus className="h-3.5 w-3.5" /></button>
+                        <Link href={`/product/${l.slug}`} onClick={close} className="text-sm font-medium leading-snug hover:underline">{l.name}</Link>
+                        {l.swatchName && <p className="text-xs text-muted">{l.swatchName}</p>}
+                        <div className="mt-auto flex items-center justify-between pt-2">
+                          <div className="flex items-center rounded-ctrl border border-line">
+                            <button className="p-1.5" aria-label="Decrease quantity" onClick={() => setQty(l.productId, l.quantity - 1, l.variantId)}><Minus className="h-3.5 w-3.5" /></button>
+                            <span className="w-6 text-center text-xs tabular-nums" aria-live="polite">{l.quantity}</span>
+                            <button className="p-1.5" aria-label="Increase quantity" onClick={() => setQty(l.productId, l.quantity + 1, l.variantId)}><Plus className="h-3.5 w-3.5" /></button>
                           </div>
-                          <p className="font-medium tabular-nums">{formatNPR(l.unitPrice * l.quantity)}</p>
+                          <p className="text-sm font-semibold tabular-nums">{formatNPR(l.unitPrice * l.quantity)}</p>
                         </div>
-                        <button onClick={() => remove(l.productId, l.variantId)} className="mt-2 self-start text-xs text-muted underline-offset-2 hover:underline">Remove</button>
+                        <button onClick={() => remove(l.productId, l.variantId)} className="mt-1.5 self-start text-xs text-muted hover:underline">Remove</button>
                       </div>
                     </li>
                   ))}
                 </ul>
-                <div className="space-y-4 border-t border-line p-6">
-                  <div className="flex justify-between text-lg">
+                <div className="space-y-3 border-t border-line p-5">
+                  <div className="flex justify-between text-base">
                     <span>Subtotal</span>
-                    <span className="font-medium tabular-nums">{formatNPR(subtotal)}</span>
+                    <span className="font-semibold tabular-nums">{formatNPR(subtotal)}</span>
                   </div>
-                  <p className="text-xs text-muted">eSewa · Khalti · ConnectIPS · Cash on Delivery · EMI available at checkout</p>
-                  <ButtonLink href="/checkout" onClick={close} size="lg" className="w-full">Checkout</ButtonLink>
-                  <ButtonLink href="/cart" onClick={close} variant="outline" className="w-full">View cart</ButtonLink>
+                  <p className="text-xs text-muted">eSewa · Khalti · ConnectIPS · Cash on Delivery · 0% EMI at checkout</p>
+                  <ButtonLink href="/checkout" onClick={close} size="lg" className="w-full">Proceed to Checkout</ButtonLink>
+                  <ButtonLink href="/cart" onClick={close} variant="outline" className="w-full">View Cart</ButtonLink>
                 </div>
               </>
             )}

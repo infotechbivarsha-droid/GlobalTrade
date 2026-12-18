@@ -3,12 +3,6 @@ import { site } from "@/lib/site";
 
 type Mark = "window" | "dovetail" | "route";
 
-/**
- * Three story-led marks. Switch the live one in src/lib/site.ts → logoMark.
- * - window   : Newari tikijhyal lattice window — "A window to the world"
- * - dovetail : The strongest joint in woodworking — "Built to hold"
- * - route    : A G drawn as a journey ending at a star — "The world, delivered home"
- */
 export function LogoMark({ mark = site.logoMark, className, small = false }: { mark?: Mark; className?: string; small?: boolean }) {
   const common = { viewBox: "0 0 64 64", className: cn("shrink-0", className), "aria-hidden": true, focusable: false } as const;
 
@@ -17,7 +11,7 @@ export function LogoMark({ mark = site.logoMark, className, small = false }: { m
       <svg {...common}>
         <defs>
           <clipPath id="gtc-sq">
-            <rect x="4" y="4" width="56" height="56" rx="9" />
+            <rect x="4" y="4" width="56" height="56" rx="8" />
           </clipPath>
         </defs>
         <g clipPath="url(#gtc-sq)">
@@ -32,12 +26,11 @@ export function LogoMark({ mark = site.logoMark, className, small = false }: { m
     return (
       <svg {...common}>
         <path d="M47.5 15.5 A22 22 0 1 0 54 32 H34" fill="none" stroke="currentColor" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
-        <path fill="var(--color-brass)" d="M51 3 L53.2 10.8 L61 13 L53.2 15.2 L51 23 L48.8 15.2 L41 13 L48.8 10.8 Z" />
+        <path fill="var(--color-highlight)" d="M51 3 L53.2 10.8 L61 13 L53.2 15.2 L51 23 L48.8 15.2 L41 13 L48.8 10.8 Z" />
       </svg>
     );
   }
 
-  // window
   if (small) {
     return (
       <svg {...common}>
@@ -77,13 +70,13 @@ export function LogoMark({ mark = site.logoMark, className, small = false }: { m
 
 export function Logo({ className, tone = "dark" }: { className?: string; tone?: "dark" | "light" }) {
   return (
-    <span className={cn("inline-flex items-center gap-3", className)}>
-      <LogoMark className={cn("h-9 w-9", tone === "dark" ? "text-rust" : "text-brass")} />
+    <span className={cn("inline-flex items-center gap-2.5", className)}>
+      <LogoMark className={cn("h-8 w-8", tone === "dark" ? "text-accent" : "text-highlight")} />
       <span className="flex flex-col leading-none">
-        <span className={cn("serif-soft text-[1.2rem] font-medium tracking-[-0.01em]", tone === "dark" ? "text-ink" : "text-cream")}>
+        <span className={cn("serif-heading text-[1.15rem] font-medium tracking-[-0.01em]", tone === "dark" ? "text-ink" : "text-white")}>
           Global Trade Concern
         </span>
-        <span className={cn("mt-1.5 text-[0.6rem] font-medium uppercase tracking-[0.32em]", tone === "dark" ? "text-muted" : "text-cream/70")}>
+        <span className={cn("mt-1 text-[0.58rem] font-medium uppercase tracking-[0.28em]", tone === "dark" ? "text-muted" : "text-white/65")}>
           Furniture · Kathmandu
         </span>
       </span>

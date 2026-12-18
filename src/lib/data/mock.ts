@@ -9,6 +9,41 @@ const img = (src: string, alt: string, width: number, height: number): ImageAsse
 const P = "/images/products";
 
 export const IMAGES = {
+  heroSlides: [
+    {
+      id: "slide-1",
+      image: img("/images/hero-slide-3.jpg", "Sunlit modern living room with charcoal sectional sofa, solid oak coffee table and brass lamp", 2200, 1160),
+      title: "Furniture crafted for modern Kathmandu homes",
+      subtitle: "Imported sofas, beds, dining sets and custom-made solid wood pieces — delivered and assembled free across the Valley.",
+      ctaLabel: "Shop Furniture",
+      ctaHref: "/sofas",
+      secondaryLabel: "Visit Showroom",
+      secondaryHref: "/visit",
+      tag: "New Winter Collection",
+    },
+    {
+      id: "slide-2",
+      image: img("/images/hero-living.jpg", "Warm sunlit living room with a caramel leather sectional sofa and woven rug", 2400, 2400),
+      title: "Ready to deliver in 2 to 4 days",
+      subtitle: "Over 300 in-stock sofas, beds, dining sets and office chairs waiting in our Kathmandu warehouse.",
+      ctaLabel: "Shop Ready Stock",
+      ctaHref: "/ready-stock",
+      secondaryLabel: "View Offers",
+      secondaryHref: "/offers",
+      tag: "Up to 20% Off Ready Stock",
+    },
+    {
+      id: "slide-3",
+      image: img("/images/bedroom-calm.jpg", "Calm bedroom with an oak platform bed and linen bedding", 1600, 1067),
+      title: "Tailored to your exact room and taste",
+      subtitle: "Choose dimensions, solid sheesham or oak finish, and upholstery swatches with our showroom advisors.",
+      ctaLabel: "Start a Custom Order",
+      ctaHref: "/custom",
+      secondaryLabel: "For Business & Projects",
+      secondaryHref: "/business",
+      tag: "Custom Made in 3–4 Weeks",
+    },
+  ],
   hero: img("/images/hero-living.jpg", "Sunlit living room with a caramel sectional sofa, walnut side tables and woven rug", 2400, 2400),
   look: img("/images/look-living.jpg", "Warm living room styled with a grey sofa, rattan pendant lights and an oak coffee table", 2000, 2000),
   custom: img("/images/lifestyle-custom.jpg", "Living corner with a rust armchair, brass mirror and plants", 1600, 2844),
@@ -16,14 +51,17 @@ export const IMAGES = {
   moody: img("/images/moody-chair.jpg", "A single wooden chair lit by a warm spotlight in a dark room", 1600, 2014),
   bedroomCalm: img("/images/bedroom-calm.jpg", "Calm bedroom with an oak platform bed and linen bedding", 1600, 1067),
   diningGarden: img("/images/dining-garden.jpg", "Solid wood dining table opening onto a garden", 1600, 2134),
+  showroom: img("/images/showroom-interior.jpg", "Global Trade Concern Kathmandu furniture showroom display", 1800, 1013),
+  business: img("/images/business-cafe.jpg", "Café interior furnished with leather sofas and wooden tables", 1600, 1200),
 };
 
 export const rooms: Room[] = [
   { slug: "living-room", name: "Living Room", tagline: "Sofas, coffee tables & TV units", image: img("/images/room-living.jpg", "Bright living room with sofa and armchairs", 1400, 1050) },
   { slug: "bedroom", name: "Bedroom", tagline: "Beds, wardrobes & mattresses", image: img("/images/room-bedroom.jpg", "Warm bedroom with patterned cushions and plants", 1400, 933) },
-  { slug: "dining-room", name: "Dining", tagline: "Tables, chairs & sideboards", image: img("/images/room-dining.jpg", "Dining room with green velvet chairs around a wooden table", 1400, 788) },
-  { slug: "office", name: "Study & Office", tagline: "Desks, ergonomic chairs & storage", image: img("/images/room-office.jpg", "Home office with a wooden desk by a green wall", 1400, 1050) },
-  { slug: "hospitality", name: "Cafés & Hotels", tagline: "Contract furniture for business", image: img("/images/room-hospitality.jpg", "Restaurant dining area with long wooden table and grey chairs", 1400, 1613) },
+  { slug: "dining-room", name: "Dining Room", tagline: "Tables, chairs & sideboards", image: img("/images/room-dining.jpg", "Dining room with velvet chairs around a wooden table", 1400, 788) },
+  { slug: "office", name: "Study & Office", tagline: "Desks, ergonomic chairs & storage", image: img("/images/room-office.jpg", "Home office with wooden desk", 1400, 1050) },
+  { slug: "outdoor", name: "Outdoor", tagline: "Patio seating & garden tables", image: img("/images/room-outdoor.jpg", "Modern indoor-outdoor patio seating", 1400, 933) },
+  { slug: "hospitality", name: "Cafés & Hotels", tagline: "Contract furniture for business", image: img("/images/room-hospitality.jpg", "Restaurant dining area with long wooden table and chairs", 1400, 1613) },
 ];
 
 export const categories: Category[] = [
