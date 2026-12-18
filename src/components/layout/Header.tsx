@@ -87,8 +87,8 @@ export function Header({ searchData }: { searchData: SearchData }) {
 
       {/* Row 0: Minimal 1-line announcement bar — socials left · delivery centered · support right */}
       <div className="bg-chrome text-white">
-        <div className="container-site flex h-9 items-center justify-center text-xs md:grid md:grid-cols-[1fr_auto_1fr] md:gap-4">
-          <div className="hidden items-center gap-3 justify-self-start md:flex" aria-label="Social media">
+        <div className="container-site flex h-10 items-center justify-center text-xs md:grid md:grid-cols-[1fr_auto_1fr] md:gap-4">
+          <div className="hidden items-center gap-3.5 justify-self-start md:flex" aria-label="Social media">
             {socials.map(({ Icon, href, label }) => (
               <a
                 key={label}
@@ -96,9 +96,9 @@ export function Header({ searchData }: { searchData: SearchData }) {
                 target="_blank"
                 rel="noopener"
                 aria-label={label}
-                className="text-white/75 transition-all duration-200 hover:-translate-y-0.5 hover:text-highlight"
+                className="text-white/80 transition-all duration-200 hover:-translate-y-0.5 hover:text-highlight"
               >
-                <Icon className="h-3.5 w-3.5" />
+                <Icon className="h-[18px] w-[18px]" />
               </a>
             ))}
           </div>
