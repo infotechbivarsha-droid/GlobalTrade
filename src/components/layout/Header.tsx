@@ -42,7 +42,7 @@ export function Header({ searchData }: { searchData: SearchData }) {
   const menuOpen = activeMenu === "all" || Boolean(activeCategory);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 36);
+    const onScroll = () => setScrolled(window.scrollY >= 40);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -85,8 +85,8 @@ export function Header({ searchData }: { searchData: SearchData }) {
         Skip to content
       </a>
 
-      {/* Row 0: Minimal 1-line announcement bar — socials left · delivery centered · support right */}
-      <div className="border-b border-white/10 bg-[#050E1B] text-white">
+      {/* Row 0: Minimal 1-line announcement bar in #081424 — socials left · delivery centered · support right */}
+      <div className="bg-chrome text-white">
         <div className="container-site flex h-10 items-center justify-center text-xs md:grid md:grid-cols-[1fr_auto_1fr] md:gap-4">
           <div className="hidden items-center gap-3.5 justify-self-start md:flex" aria-label="Social media">
             {socials.map(({ Icon, href, label }) => (
@@ -124,11 +124,13 @@ export function Header({ searchData }: { searchData: SearchData }) {
         </div>
       </div>
 
-      {/* Main sticky header — Midnight Navy (#081424) */}
+      {/* Main sticky header — crisp white at top, smoothly turns Midnight Navy (#081424) when sticky activates */}
       <header
         className={cn(
-          "sticky top-0 z-50 bg-chrome text-white transition-shadow duration-300",
-          scrolled || menuOpen ? "shadow-[0_14px_34px_-12px_rgb(3_10_20/0.7)]" : "border-b border-white/10",
+          "sticky top-0 z-50 transition-[background-color,color,box-shadow] duration-300",
+          scrolled
+            ? "bg-chrome text-white shadow-[0_14px_34px_-12px_rgb(3_10_20/0.65)]"
+            : cn("bg-canvas text-ink", menuOpen ? "shadow-[0_8px_28px_-18px_rgb(8_20_36/0.35)]" : "border-b border-line"),
         )}
         onMouseLeave={scheduleClose}
       >
@@ -136,21 +138,24 @@ export function Header({ searchData }: { searchData: SearchData }) {
         <div className="container-site grid h-[4.5rem] grid-cols-[auto_1fr_auto] items-center gap-4 lg:grid-cols-[1fr_minmax(0,34rem)_1fr] lg:gap-6">
           <div className="flex items-center gap-2">
             <button
-              className="-ml-2 rounded-ctrl p-2 text-white transition-colors hover:bg-white/10 lg:hidden"
+              className={cn(
+                "-ml-2 rounded-ctrl p-2 transition-colors lg:hidden",
+                scrolled ? "text-white hover:bg-white/10" : "text-ink hover:bg-surface",
+              )}
               aria-label="Open menu"
               onClick={() => setMobileOpen(true)}
             >
               <Menu className="h-5 w-5" />
             </button>
             <Link href="/" aria-label={`${site.name} — home`} className="shrink-0">
-              <Logo tone="light" />
+              <Logo tone={scrolled ? "light" : "dark"} />
             </Link>
           </div>
 
           <div className="hidden justify-center md:flex">
             <HeaderSearch
               data={searchData}
-              variant="dark"
+              variant={scrolled ? "dark" : "light"}
               open={searchOpen}
               onOpenChange={(next) => {
                 setSearchOpen(next);
@@ -160,26 +165,39 @@ export function Header({ searchData }: { searchData: SearchData }) {
           </div>
 
           <div className="flex items-center justify-end gap-1 sm:gap-1.5">
-            <Link href="/search" aria-label="Search" className="grid h-10 w-10 place-items-center rounded-ctrl text-white transition-colors hover:bg-white/10 md:hidden">
+            <Link
+              href="/search"
+              aria-label="Search"
+              className={cn(
+                "grid h-10 w-10 place-items-center rounded-ctrl transition-colors md:hidden",
+                scrolled ? "text-white hover:bg-white/10" : "text-ink hover:bg-surface",
+              )}
+            >
               <Search className="h-[19px] w-[19px]" strokeWidth={1.75} />
             </Link>
 
             <Link
               href="/visit"
               title="Kathmandu Showroom"
-              className="hidden h-10 items-center gap-1.5 rounded-ctrl px-3 text-sm font-medium text-white/85 transition-colors hover:bg-white/10 hover:text-white xl:inline-flex"
+              className={cn(
+                "hidden h-10 items-center gap-1.5 rounded-ctrl px-3 text-sm font-medium transition-colors xl:inline-flex",
+                scrolled ? "text-white/85 hover:bg-white/10 hover:text-white" : "text-ink-2 hover:bg-surface hover:text-ink",
+              )}
             >
-              <MapPin className="h-4 w-4 text-highlight" strokeWidth={1.75} />
+              <MapPin className={cn("h-4 w-4 transition-colors", scrolled ? "text-highlight" : "text-ink")} strokeWidth={1.75} />
               <span>Showroom</span>
             </Link>
 
-            <span className="mx-1 hidden h-4 w-px bg-white/15 xl:block" aria-hidden />
+            <span className={cn("mx-1 hidden h-4 w-px transition-colors xl:block", scrolled ? "bg-white/15" : "bg-line")} aria-hidden />
 
             <Link
               href="/account"
               aria-label="Account"
               title="Account"
-              className="hidden h-10 w-10 place-items-center rounded-ctrl text-white/90 transition-colors hover:bg-white/10 hover:text-white sm:grid"
+              className={cn(
+                "hidden h-10 w-10 place-items-center rounded-ctrl transition-colors sm:grid",
+                scrolled ? "text-white/90 hover:bg-white/10 hover:text-white" : "text-ink hover:bg-surface",
+              )}
             >
               <User className="h-[19px] w-[19px]" strokeWidth={1.75} />
             </Link>
@@ -188,22 +206,35 @@ export function Header({ searchData }: { searchData: SearchData }) {
               href="/wishlist"
               aria-label={`Wishlist${hydrated && wishCount ? `, ${wishCount} items` : ""}`}
               title="Wishlist"
-              className="relative grid h-10 w-10 place-items-center rounded-ctrl text-white/90 transition-colors hover:bg-white/10 hover:text-white"
+              className={cn(
+                "relative grid h-10 w-10 place-items-center rounded-ctrl transition-colors",
+                scrolled ? "text-white/90 hover:bg-white/10 hover:text-white" : "text-ink hover:bg-surface",
+              )}
             >
               <Heart className="h-[19px] w-[19px]" strokeWidth={1.75} />
-              {hydrated && wishCount > 0 && <CountBadge>{wishCount}</CountBadge>}
+              {hydrated && wishCount > 0 && <CountBadge dark={scrolled}>{wishCount}</CountBadge>}
             </Link>
 
             <button
               onClick={openCart}
               aria-label={`Cart${hydrated && cartCount ? `, ${cartCount} items` : ""}`}
               title="Shopping Cart"
-              className="relative inline-flex h-10 items-center gap-2 rounded-ctrl bg-white/10 px-3.5 text-sm font-medium text-white transition-all duration-200 hover:bg-highlight hover:text-ink"
+              className={cn(
+                "relative inline-flex h-10 items-center gap-2 rounded-ctrl px-3.5 text-sm font-medium transition-all duration-200",
+                scrolled
+                  ? "bg-white/10 text-white hover:bg-highlight hover:text-ink"
+                  : "text-ink hover:bg-ink hover:text-white",
+              )}
             >
               <ShoppingBag className="h-[19px] w-[19px]" strokeWidth={1.75} />
               <span className="hidden sm:inline">Cart</span>
               {hydrated && cartCount > 0 && (
-                <span className="grid h-5 min-w-5 place-items-center rounded-full bg-highlight px-1.5 text-[0.7rem] font-semibold text-ink">
+                <span
+                  className={cn(
+                    "grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-[0.7rem] font-semibold",
+                    scrolled ? "bg-highlight text-ink" : "bg-accent text-white",
+                  )}
+                >
                   {cartCount}
                 </span>
               )}
@@ -212,12 +243,19 @@ export function Header({ searchData }: { searchData: SearchData }) {
         </div>
 
         {/* Row 2: All Categories mega trigger + direct category links with contextual hover panels */}
-        <div className="hidden border-t border-white/12 bg-chrome lg:block">
+        <div
+          className={cn(
+            "hidden border-t transition-colors duration-300 lg:block",
+            scrolled ? "border-white/12 bg-chrome" : "border-line bg-canvas",
+          )}
+        >
           <div className="container-site flex h-11 items-center gap-1">
             <button
               className={cn(
-                "mr-2 inline-flex items-center gap-1.5 rounded-ctrl px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-white/10",
-                activeMenu === "all" && "bg-white/12",
+                "mr-2 inline-flex items-center gap-1.5 rounded-ctrl px-3 py-1.5 text-sm font-medium transition-colors",
+                scrolled
+                  ? cn("text-white hover:bg-white/10", activeMenu === "all" && "bg-white/12")
+                  : cn("text-ink hover:bg-surface", activeMenu === "all" && "bg-surface"),
               )}
               aria-expanded={activeMenu === "all"}
               aria-controls="nav-mega-panel"
@@ -226,7 +264,7 @@ export function Header({ searchData }: { searchData: SearchData }) {
             >
               All Categories <ChevronDown className={cn("h-3.5 w-3.5 transition-transform duration-200", activeMenu === "all" && "rotate-180")} />
             </button>
-            <span className="mr-2 h-4 w-px bg-white/15" aria-hidden />
+            <span className={cn("mr-2 h-4 w-px transition-colors", scrolled ? "bg-white/15" : "bg-line")} aria-hidden />
             <nav aria-label="Furniture categories" className="no-scrollbar flex flex-1 items-center justify-between gap-1 overflow-x-auto">
               {categoryNav.map((l) => {
                 const isActive = activeMenu === l.href;
@@ -237,9 +275,18 @@ export function Header({ searchData }: { searchData: SearchData }) {
                     onMouseEnter={() => (l.menu ? openMenu(l.href) : scheduleClose())}
                     onClick={() => setActiveMenu(null)}
                     className={cn(
-                      "relative inline-flex items-center gap-1.5 whitespace-nowrap rounded-ctrl px-2.5 py-1.5 text-[0.86rem] font-medium transition-colors after:absolute after:bottom-0.5 after:left-2.5 after:right-2.5 after:h-[1.5px] after:origin-left after:scale-x-0 after:bg-highlight after:transition-transform after:duration-250 hover:bg-white/10 hover:text-white hover:after:scale-x-100",
-                      l.accent ? "text-white" : "text-white/80",
-                      isActive && "bg-white/12 text-white after:scale-x-100",
+                      "relative inline-flex items-center gap-1.5 whitespace-nowrap rounded-ctrl px-2.5 py-1.5 text-[0.86rem] font-medium transition-colors after:absolute after:bottom-0.5 after:left-2.5 after:right-2.5 after:h-[1.5px] after:origin-left after:scale-x-0 after:transition-transform after:duration-250 hover:after:scale-x-100",
+                      scrolled
+                        ? cn(
+                            "after:bg-highlight hover:bg-white/10 hover:text-white",
+                            l.accent ? "text-white" : "text-white/80",
+                            isActive && "bg-white/12 text-white after:scale-x-100",
+                          )
+                        : cn(
+                            "after:bg-ink hover:bg-surface hover:text-ink",
+                            l.accent ? "text-ink" : "text-ink-2",
+                            isActive && "bg-surface text-ink after:scale-x-100",
+                          ),
                     )}
                   >
                     {l.accent && <span className="h-1.5 w-1.5 rounded-full bg-highlight" aria-hidden />}
@@ -426,9 +473,14 @@ export function Header({ searchData }: { searchData: SearchData }) {
   );
 }
 
-function CountBadge({ children }: { children: React.ReactNode }) {
+function CountBadge({ children, dark }: { children: React.ReactNode; dark?: boolean }) {
   return (
-    <span className="absolute right-0.5 top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-highlight px-1 text-[0.65rem] font-semibold text-ink">
+    <span
+      className={cn(
+        "absolute right-0.5 top-0.5 grid h-4 min-w-4 place-items-center rounded-full px-1 text-[0.65rem] font-semibold",
+        dark ? "bg-highlight text-ink" : "bg-accent text-white",
+      )}
+    >
       {children}
     </span>
   );
