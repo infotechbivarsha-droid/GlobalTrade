@@ -2,26 +2,27 @@
 
 /* ─────────────────────────────────────────────────────────────
    Global Trade Concern — Design System
-   Architectural Blue · Pure White Canvas · DM Sans + Geist
+   Midnight Navy (#081424) · Pure White Canvas · DM Sans + Geist
    ───────────────────────────────────────────────────────────── */
 
 @theme {
-  /* Colour — Easy-on-the-eyes Architectural Blue + Crisp White */
+  /* Colour — Deep Midnight Navy (#081424) + Crisp White */
   --color-canvas: #ffffff;
   --color-surface: #f5f7fa;
-  --color-band: #f2f6fa;
-  --color-line: #e2e7ee;
-  --color-ink: #141921;
-  --color-ink-2: #4b5563;
-  --color-muted: #6c7787;
+  --color-band: #f1f5f9;
+  --color-line: #e1e7ef;
+  --color-ink: #081424;
+  --color-ink-2: #435061;
+  --color-muted: #667487;
 
-  --color-chrome: #102133;
-  --color-accent: #1d446b;
-  --color-accent-hover: #153452;
-  --color-accent-soft: #e9f0f7;
-  --color-cta: #1d446b;
-  --color-cta-hover: #153452;
-  --color-highlight: #c79d52;
+  --color-chrome: #081424;
+  --color-accent: #081424;
+  --color-accent-hover: #152b47;
+  --color-accent-mid: #1a3a60;
+  --color-accent-soft: #e8eef5;
+  --color-cta: #081424;
+  --color-cta-hover: #152b47;
+  --color-highlight: #c9a45c;
   --color-success: #216e4e;
 
   /* Typography — Clean Modern Sans-Serif Only */
@@ -41,7 +42,8 @@
   --radius-card: 0.625rem;
   --radius-ctrl: 0.375rem;
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
-  --shadow-float: 0 16px 40px -16px rgb(16 33 51 / 0.24);
+  --shadow-float: 0 18px 42px -16px rgb(8 20 36 / 0.28);
+  --shadow-card: 0 16px 36px -20px rgb(8 20 36 / 0.22);
   --container-site: 84rem;
 }
 
@@ -63,7 +65,7 @@
     color: #ffffff;
   }
   :focus-visible {
-    outline: 2px solid var(--color-accent);
+    outline: 2px solid var(--color-accent-mid);
     outline-offset: 2px;
     border-radius: 3px;
   }

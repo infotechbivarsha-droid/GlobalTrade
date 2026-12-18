@@ -48,14 +48,14 @@ export function Testimonials({ items }: { items: Testimonial[] }) {
         {/* Asymmetric story grid: 1 dark-blue featured story + 2 clean photo-backed stories */}
         <div className="grid gap-5 lg:grid-cols-12">
           {featured && featMeta && (
-            <article className="flex flex-col overflow-hidden rounded-card bg-chrome text-white lg:col-span-6">
+            <article className="group flex flex-col overflow-hidden rounded-card bg-chrome text-white transition-all duration-300 ease-out-soft hover:-translate-y-1 hover:shadow-float lg:col-span-6">
               <div className="relative aspect-[16/9] overflow-hidden">
                 <Image
                   src={featMeta.photo}
                   alt={featured.productName ?? "Customer living room"}
                   fill
                   sizes="(min-width: 1024px) 50vw, 100vw"
-                  className="object-cover"
+                  className="object-cover transition-transform duration-700 ease-out-soft group-hover:scale-[1.04]"
                 />
                 <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-ctrl bg-black/55 px-2.5 py-1 text-xs font-medium text-white backdrop-blur-xs">
                   <CheckCircle2 className="h-3.5 w-3.5 text-highlight" /> Verified Buyer · {featured.location}
@@ -90,15 +90,15 @@ export function Testimonials({ items }: { items: Testimonial[] }) {
             {others.map((t) => {
               const m = storyMeta[t.id];
               return (
-                <article key={t.id} className="grid overflow-hidden rounded-card border border-line bg-canvas sm:grid-cols-12">
+                <article key={t.id} className="group grid overflow-hidden rounded-card border border-line bg-canvas transition-all duration-300 ease-out-soft hover:-translate-y-1 hover:border-ink/25 hover:shadow-card sm:grid-cols-12">
                   {m && (
-                    <div className="relative min-h-[170px] sm:col-span-5">
+                    <div className="relative min-h-[170px] overflow-hidden sm:col-span-5">
                       <Image
                         src={m.photo}
                         alt={t.productName ?? "Customer furniture"}
                         fill
                         sizes="(min-width: 1024px) 22vw, 100vw"
-                        className="object-cover"
+                        className="object-cover transition-transform duration-700 ease-out-soft group-hover:scale-[1.05]"
                       />
                     </div>
                   )}

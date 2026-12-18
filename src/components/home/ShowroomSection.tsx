@@ -9,14 +9,14 @@ import { site, whatsappLink } from "@/lib/site";
 export function ShowroomSection() {
   return (
     <section className="container-site mt-16 md:mt-20" aria-labelledby="visit-title">
-      <div className="grid overflow-hidden rounded-card border border-line bg-band lg:grid-cols-12">
-        <div className="relative min-h-[280px] lg:col-span-6">
+      <div className="group/showroom grid overflow-hidden rounded-card border border-line bg-band transition-shadow duration-300 hover:shadow-card lg:grid-cols-12">
+        <div className="relative min-h-[280px] overflow-hidden lg:col-span-6">
           <Image
             src={IMAGES.showroom.src}
             alt={IMAGES.showroom.alt}
             fill
             sizes="(min-width: 1024px) 50vw, 100vw"
-            className="object-cover"
+            className="object-cover transition-transform duration-700 ease-out-soft group-hover/showroom:scale-[1.04]"
           />
           <span className="absolute bottom-4 left-4 rounded-ctrl bg-white/95 px-3 py-1.5 text-xs font-semibold text-ink shadow-xs">
             Kathmandu Flagship Showroom

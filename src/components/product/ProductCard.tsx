@@ -18,10 +18,10 @@ const badgeLabel: Record<ProductBadge, string> = {
 };
 
 /**
- * Clean storefront product card:
- * - Natural 3:2 frame so furniture arms, legs, and headboards are never cropped off
- * - No star ratings; color swatches live neatly on the title row (top-right)
- * - Direct '+ Add to Cart' or 'Request Quote' action
+ * Clean storefront product card with tactile hover micro-interactions:
+ * - Full-fit 3:2 frame (zero furniture cropping), smooth hover zoom + subtle elevation
+ * - No star ratings; interactive color swatches on title row with scale pop
+ * - Direct '+ Add to Cart' / 'Request Quote' with fill sweep & icon rotation
  */
 export function ProductCard({ product, priority = false, className }: { product: ProductSummary; priority?: boolean; className?: string }) {
   const [swatch, setSwatch] = useState(product.swatches[0]);
@@ -34,8 +34,8 @@ export function ProductCard({ product, priority = false, className }: { product:
   const img = product.images[0];
 
   return (
-    <article className={cn("group flex flex-col", className)}>
-      <div className="relative aspect-[3/2] overflow-hidden rounded-card bg-surface">
+    <article className={cn("group flex flex-col transition-transform duration-300 ease-out-soft hover:-translate-y-1", className)}>
+      <div className="relative aspect-[3/2] overflow-hidden rounded-card bg-surface transition-shadow duration-300 group-hover:shadow-card">
         <Link href={href} aria-label={product.name} className="absolute inset-0">
           <Image
             src={img.src}
@@ -43,8 +43,9 @@ export function ProductCard({ product, priority = false, className }: { product:
             fill
             priority={priority}
             sizes="(min-width: 1280px) 23vw, (min-width: 768px) 32vw, 90vw"
-            className="object-cover transition-transform duration-700 ease-out-soft group-hover:scale-[1.03]"
+            className="object-cover transition-transform duration-700 ease-out-soft group-hover:scale-[1.05]"
           />
+          <span className="pointer-events-none absolute inset-0 bg-ink/0 transition-colors duration-300 group-hover:bg-ink/[0.04]" />
         </Link>
 
         {/* Crisp corner badges */}
@@ -65,17 +66,17 @@ export function ProductCard({ product, priority = false, className }: { product:
           onClick={() => toggleWish(product.id)}
           aria-pressed={hydrated ? wished : false}
           aria-label={wished ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`}
-          className="absolute right-2.5 top-2.5 grid h-8 w-8 place-items-center rounded-full bg-white/95 shadow-xs transition-transform hover:scale-105"
+          className="absolute right-2.5 top-2.5 grid h-8 w-8 place-items-center rounded-full bg-white/95 shadow-xs transition-all duration-200 hover:scale-110 hover:bg-ink hover:text-white active:scale-95"
         >
-          <Heart className={cn("h-4 w-4 transition-colors", hydrated && wished ? "fill-accent text-accent" : "text-ink")} />
+          <Heart className={cn("h-4 w-4 transition-colors", hydrated && wished ? "fill-accent text-accent" : "currentColor")} />
         </button>
       </div>
 
-      {/* Meta: Title + Color swatches right-aligned (replaces star rating) */}
+      {/* Meta: Title + Color swatches right-aligned */}
       <div className="mt-3 flex flex-1 flex-col">
         <div className="flex items-center justify-between gap-2">
           <h3 className="min-w-0 truncate text-[0.95rem] font-medium text-ink">
-            <Link href={href} className="hover:underline underline-offset-4">{product.name}</Link>
+            <Link href={href} className="link-underline pb-0.5">{product.name}</Link>
           </h3>
           {product.swatches.length > 0 && (
             <div className="flex shrink-0 items-center gap-1.5" role="radiogroup" aria-label="Color options">
@@ -88,8 +89,8 @@ export function ProductCard({ product, priority = false, className }: { product:
                   title={s.name}
                   onClick={() => setSwatch(s)}
                   className={cn(
-                    "h-3.5 w-3.5 rounded-full border border-ink/20 ring-offset-2 ring-offset-canvas transition-shadow",
-                    swatch?.id === s.id && "ring-1 ring-ink",
+                    "h-3.5 w-3.5 rounded-full border border-ink/20 ring-offset-2 ring-offset-canvas transition-transform duration-200 hover:scale-125",
+                    swatch?.id === s.id && "scale-110 ring-1 ring-ink",
                   )}
                   style={{ backgroundColor: s.hex }}
                 />
@@ -116,7 +117,7 @@ export function ProductCard({ product, priority = false, className }: { product:
           {product.quoteOnly ? (
             <Link
               href={`/quote?product=${product.slug}`}
-              className="flex h-9 w-full items-center justify-center rounded-ctrl border border-ink/25 text-xs font-medium text-ink transition-colors hover:border-ink hover:bg-ink hover:text-white"
+              className="flex h-9 w-full items-center justify-center rounded-ctrl border border-ink/25 text-xs font-medium text-ink transition-all duration-200 hover:border-ink hover:bg-ink hover:text-white hover:shadow-[0_8px_18px_-10px_rgb(8_20_36/0.5)]"
             >
               Request Quote
             </Link>
@@ -133,9 +134,9 @@ export function ProductCard({ product, priority = false, className }: { product:
                   unitPrice: product.price,
                 })
               }
-              className="flex h-9 w-full items-center justify-center gap-1.5 rounded-ctrl border border-line bg-white text-xs font-medium text-ink transition-colors hover:border-cta hover:bg-cta hover:text-white"
+              className="group/add flex h-9 w-full items-center justify-center gap-1.5 rounded-ctrl border border-line bg-white text-xs font-medium text-ink transition-all duration-200 hover:border-cta hover:bg-cta hover:text-white hover:shadow-[0_8px_18px_-10px_rgb(8_20_36/0.5)] active:scale-[0.98]"
             >
-              <Plus className="h-3.5 w-3.5" /> Add to Cart
+              <Plus className="h-3.5 w-3.5 transition-transform duration-250 group-hover/add:rotate-90" /> Add to Cart
             </button>
           )}
         </div>

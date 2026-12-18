@@ -58,10 +58,10 @@ export function DealsGrid({ products }: { products: ProductSummary[] }) {
               aria-selected={band === b.key}
               onClick={() => setBand(b.key)}
               className={cn(
-                "rounded-ctrl border px-3.5 py-2 text-xs font-medium transition-colors sm:text-sm",
+                "rounded-ctrl border px-3.5 py-2 text-xs font-medium transition-all duration-200 hover:-translate-y-0.5 sm:text-sm",
                 band === b.key
-                  ? "border-cta bg-cta text-white"
-                  : "border-line bg-white text-ink-2 hover:border-ink/40 hover:text-ink",
+                  ? "border-cta bg-cta text-white shadow-[0_8px_18px_-10px_rgb(8_20_36/0.5)]"
+                  : "border-line bg-white text-ink-2 hover:border-ink hover:text-ink",
               )}
             >
               {b.label}

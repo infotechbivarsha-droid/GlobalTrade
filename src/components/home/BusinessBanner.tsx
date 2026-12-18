@@ -14,15 +14,15 @@ const sectors = [
 export function BusinessBanner() {
   return (
     <section className="container-site mt-16 md:mt-20" aria-labelledby="biz-title">
-      <div className="relative overflow-hidden rounded-card bg-chrome text-white">
+      <div className="group/biz relative overflow-hidden rounded-card bg-chrome text-white transition-shadow duration-500 hover:shadow-float">
         <Image
           src={IMAGES.business.src}
           alt={IMAGES.business.alt}
           fill
           sizes="100vw"
-          className="object-cover object-center"
+          className="object-cover object-center transition-transform duration-1000 ease-out-soft group-hover/biz:scale-[1.03]"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-black/82 via-black/62 to-black/30" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#081424]/90 via-[#081424]/68 to-[#081424]/30" />
 
         <div className="relative grid gap-8 p-8 md:p-12 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-7">
@@ -34,7 +34,7 @@ export function BusinessBanner() {
             </p>
             <ul className="mt-6 flex flex-wrap gap-2">
               {sectors.map(({ icon: Icon, label }) => (
-                <li key={label} className="inline-flex items-center gap-2 rounded-ctrl border border-white/25 bg-black/50 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-xs">
+                <li key={label} className="inline-flex items-center gap-2 rounded-ctrl border border-white/25 bg-black/45 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-xs transition-colors duration-200 hover:border-white/55 hover:bg-white/15">
                   <Icon className="h-3.5 w-3.5 text-highlight" /> {label}
                 </li>
               ))}

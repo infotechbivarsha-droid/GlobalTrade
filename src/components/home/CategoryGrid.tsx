@@ -47,7 +47,7 @@ export function CategoryGrid({ categories }: { categories: Category[] }) {
               onClick={() => step(-1)}
               disabled={!canPrev}
               aria-label="Previous categories"
-              className="grid h-10 w-10 place-items-center rounded-ctrl border border-line bg-canvas text-ink transition-colors hover:border-accent hover:text-accent disabled:opacity-35 disabled:hover:border-line disabled:hover:text-ink"
+              className="grid h-10 w-10 place-items-center rounded-ctrl border border-line bg-canvas text-ink transition-all duration-200 hover:-translate-y-0.5 hover:border-ink hover:bg-ink hover:text-white disabled:opacity-35 disabled:hover:translate-y-0 disabled:hover:border-line disabled:hover:bg-canvas disabled:hover:text-ink"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
@@ -55,7 +55,7 @@ export function CategoryGrid({ categories }: { categories: Category[] }) {
               onClick={() => step(1)}
               disabled={!canNext}
               aria-label="Next categories"
-              className="grid h-10 w-10 place-items-center rounded-ctrl border border-line bg-canvas text-ink transition-colors hover:border-accent hover:text-accent disabled:opacity-35 disabled:hover:border-line disabled:hover:text-ink"
+              className="grid h-10 w-10 place-items-center rounded-ctrl border border-line bg-canvas text-ink transition-all duration-200 hover:-translate-y-0.5 hover:border-ink hover:bg-ink hover:text-white disabled:opacity-35 disabled:hover:translate-y-0 disabled:hover:border-line disabled:hover:bg-canvas disabled:hover:text-ink"
             >
               <ChevronRight className="h-4 w-4" />
             </button>
@@ -73,17 +73,19 @@ export function CategoryGrid({ categories }: { categories: Category[] }) {
             key={c.id}
             className="w-[46%] shrink-0 snap-start sm:w-[30%] md:w-[22.5%] lg:w-[15.2%]"
           >
-            <Link href={`/${c.slug}`} className="group flex flex-col items-center text-center">
+            <Link href={`/${c.slug}`} className="group flex flex-col items-center rounded-card px-2 py-2 text-center transition-colors duration-300 hover:bg-surface/60">
               <div className="relative aspect-[5/4] w-full">
                 <Image
                   src={c.image.src}
                   alt={c.image.alt}
                   fill
                   sizes="(min-width: 1024px) 16vw, (min-width: 768px) 23vw, 46vw"
-                  className="object-contain transition-transform duration-500 ease-out-soft group-hover:-translate-y-1 group-hover:scale-[1.05]"
+                  className="object-contain mix-blend-multiply transition-transform duration-500 ease-out-soft group-hover:-translate-y-1.5 group-hover:scale-[1.06]"
                 />
               </div>
-              <p className="mt-2.5 text-sm font-medium text-ink transition-colors group-hover:text-accent">{c.name}</p>
+              <p className="mt-2.5 text-sm font-medium text-ink transition-colors group-hover:text-accent-mid">
+                <span className="link-underline">{c.name}</span>
+              </p>
               <p className="mt-0.5 text-xs text-muted">{c.productCount} items</p>
             </Link>
           </li>

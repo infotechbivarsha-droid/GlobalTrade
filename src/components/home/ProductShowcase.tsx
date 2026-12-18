@@ -39,8 +39,8 @@ export function ProductShowcase({ tabs }: { tabs: Tab[] }) {
                 aria-controls={`panel-${t.key}`}
                 onClick={() => setActive(t.key)}
                 className={cn(
-                  "rounded-[4px] px-3.5 py-1.5 text-sm font-medium transition-colors",
-                  t.key === active ? "bg-cta text-white" : "text-ink-2 hover:text-ink",
+                  "rounded-[4px] px-3.5 py-1.5 text-sm font-medium transition-all duration-200",
+                  t.key === active ? "bg-cta text-white shadow-xs" : "text-ink-2 hover:bg-white hover:text-ink",
                 )}
               >
                 {t.label}

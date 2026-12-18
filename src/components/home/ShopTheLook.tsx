@@ -35,17 +35,20 @@ export function ShopTheLook({ look, products }: { look: Look; products: ProductS
                     href={`/product/${p.slug}`}
                     onMouseEnter={() => setActive(h.productId)}
                     onFocus={() => setActive(h.productId)}
-                    className="group flex items-center gap-3.5 py-3.5"
+                    className={cn(
+                      "group flex items-center gap-3.5 rounded-ctrl px-2 py-3.5 transition-all duration-250 hover:bg-surface/80",
+                      on && "bg-surface/60",
+                    )}
                   >
                     <span className={cn("relative h-14 w-14 shrink-0 overflow-hidden rounded-ctrl bg-surface ring-offset-2 ring-offset-canvas transition", on && "ring-2 ring-accent")}>
-                      <Image src={p.images[0].src} alt="" fill sizes="56px" className="object-cover" />
+                      <Image src={p.images[0].src} alt="" fill sizes="56px" className="object-cover transition-transform duration-500 group-hover:scale-105" />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-medium text-ink group-hover:text-accent">{p.name}</span>
+                      <span className="block truncate text-sm font-medium text-ink group-hover:text-accent-mid">{p.name}</span>
                       <span className="block truncate text-xs text-muted">{p.subtitle}</span>
                     </span>
                     <span className="text-sm font-semibold tabular-nums">{formatNPR(p.price)}</span>
-                    <ArrowUpRight className="h-4 w-4 text-muted transition-colors group-hover:text-accent" />
+                    <ArrowUpRight className="h-4 w-4 text-muted transition-transform duration-250 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink" />
                   </Link>
                 </li>
               );
