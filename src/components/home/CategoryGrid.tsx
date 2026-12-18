@@ -86,7 +86,7 @@ export function CategoryGrid({ categories }: { categories: Category[] }) {
             id="category-grid-list"
             ref={scroller}
             onScroll={sync}
-            className="no-scrollbar grid max-h-[455px] grid-cols-2 gap-x-5 gap-y-7 overflow-y-auto pr-1 pt-1 pb-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6"
+            className="no-scrollbar grid max-h-[472px] grid-cols-2 gap-x-5 gap-y-7 overflow-y-auto pr-1 pt-1 pb-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6"
           >
             {categories.map((c) => (
               <li key={c.id}>
@@ -111,12 +111,6 @@ export function CategoryGrid({ categories }: { categories: Category[] }) {
               </li>
             ))}
           </ul>
-
-          {/* Subtle bottom fade hint while more rows exist below */}
-          <div
-            aria-hidden
-            className={`pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-canvas to-transparent transition-opacity duration-300 ${canDown ? "opacity-100" : "opacity-0"}`}
-          />
         </div>
 
         {/* Dedicated always-visible vertical scroller track on the right */}
