@@ -3,32 +3,48 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import type { Category } from "@/lib/types";
 
 /**
- * 2-row Shop by Category grid with its own sleek horizontal scroller:
- * - Preserves the spacious 2-row layout of plain colorful cutouts on white
- * - Scrollable horizontally with a visible custom thin scrollbar + subtle prev/next buttons
+ * 2-row Shop by Category grid (preserves the spacious 6×2 plain cutout look)
+ * with its own always-visible, draggable horizontal scroller bar underneath.
  */
 export function CategoryGrid({ categories }: { categories: Category[] }) {
   const scroller = useRef<HTMLUListElement>(null);
+  const track = useRef<HTMLDivElement>(null);
   const [canPrev, setCanPrev] = useState(false);
   const [canNext, setCanNext] = useState(true);
+  const [thumb, setThumb] = useState({ widthPct: 72, leftPct: 0 });
+  const dragging = useRef(false);
 
-  const sync = () => {
+  const sync = useCallback(() => {
     const el = scroller.current;
     if (!el) return;
+    const max = Math.max(0, el.scrollWidth - el.clientWidth);
     setCanPrev(el.scrollLeft > 4);
-    setCanNext(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
-  };
+    setCanNext(el.scrollLeft < max - 4);
+    const widthPct = el.scrollWidth > 0 ? Math.min(100, Math.max(18, (el.clientWidth / el.scrollWidth) * 100)) : 100;
+    const progress = max > 0 ? el.scrollLeft / max : 0;
+    setThumb({ widthPct, leftPct: progress * (100 - widthPct) });
+  }, []);
 
   useEffect(() => {
     sync();
     window.addEventListener("resize", sync, { passive: true });
     return () => window.removeEventListener("resize", sync);
-  }, []);
+  }, [sync]);
+
+  const scrollToClientX = (clientX: number, smooth = false) => {
+    const el = scroller.current;
+    const tr = track.current;
+    if (!el || !tr) return;
+    const rect = tr.getBoundingClientRect();
+    const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
+    const max = Math.max(0, el.scrollWidth - el.clientWidth);
+    el.scrollTo({ left: ratio * max, behavior: smooth ? "smooth" : "auto" });
+  };
 
   const step = (dir: -1 | 1) => {
     const el = scroller.current;
@@ -64,9 +80,10 @@ export function CategoryGrid({ categories }: { categories: Category[] }) {
       />
 
       <ul
+        id="category-grid-list"
         ref={scroller}
         onScroll={sync}
-        className="category-scroller grid grid-flow-col grid-rows-2 auto-cols-[46%] gap-x-5 gap-y-7 overflow-x-auto pb-6 sm:auto-cols-[30%] md:auto-cols-[22%] lg:auto-cols-[17.5%]"
+        className="no-scrollbar grid grid-flow-col grid-rows-2 auto-cols-[44%] gap-x-5 gap-y-7 overflow-x-auto pb-4 sm:auto-cols-[29%] md:auto-cols-[21.5%] lg:auto-cols-[15.2%]"
       >
         {categories.map((c) => (
           <li key={c.id}>
@@ -79,7 +96,7 @@ export function CategoryGrid({ categories }: { categories: Category[] }) {
                   src={c.image.src}
                   alt={c.image.alt}
                   fill
-                  sizes="(min-width: 1024px) 17vw, (min-width: 768px) 22vw, 46vw"
+                  sizes="(min-width: 1024px) 16vw, (min-width: 768px) 22vw, 44vw"
                   className="object-contain mix-blend-multiply transition-transform duration-500 ease-out-soft group-hover:-translate-y-1.5 group-hover:scale-[1.06]"
                 />
               </div>
@@ -91,6 +108,41 @@ export function CategoryGrid({ categories }: { categories: Category[] }) {
           </li>
         ))}
       </ul>
+
+      {/* Dedicated always-visible, interactive horizontal scroller bar */}
+      <div className="mt-3 flex items-center gap-4">
+        <div
+          ref={track}
+          role="scrollbar"
+          aria-controls="category-grid-list"
+          aria-orientation="horizontal"
+          aria-valuenow={Math.round(thumb.leftPct)}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          tabIndex={0}
+          onPointerDown={(e) => {
+            dragging.current = true;
+            e.currentTarget.setPointerCapture(e.pointerId);
+            scrollToClientX(e.clientX, false);
+          }}
+          onPointerMove={(e) => {
+            if (dragging.current) scrollToClientX(e.clientX, false);
+          }}
+          onPointerUp={() => {
+            dragging.current = false;
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "ArrowRight") step(1);
+            if (e.key === "ArrowLeft") step(-1);
+          }}
+          className="relative h-1.5 flex-1 cursor-pointer rounded-full bg-line"
+        >
+          <span
+            className="absolute top-0 block h-full rounded-full bg-ink transition-[background-color] hover:bg-accent-mid"
+            style={{ width: `${thumb.widthPct}%`, left: `${thumb.leftPct}%` }}
+          />
+        </div>
+      </div>
     </section>
   );
 }
