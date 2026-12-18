@@ -1,15 +1,23 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Playfair_Display } from "next/font/google";
+import { DM_Sans, Geist, Playfair_Display } from "next/font/google";
 import { CartDrawer } from "@/components/layout/CartDrawer";
 import { FloatingContact } from "@/components/layout/FloatingContact";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
+import { PreviewSync } from "@/components/layout/PreviewSync";
 import { site } from "@/lib/site";
 import "./globals.css";
 
 const playfair = Playfair_Display({
   variable: "--font-playfair",
   subsets: ["latin"],
+  display: "swap",
+});
+
+const dmSans = DM_Sans({
+  variable: "--font-dm-sans",
+  subsets: ["latin"],
+  axes: ["opsz"],
   display: "swap",
 });
 
@@ -54,17 +62,27 @@ const bootScript = `
 (function(){
   var d=document.documentElement;
   d.classList.add('js');
-  var t=new URLSearchParams(location.search).get('theme');
+  var p=new URLSearchParams(location.search);
+  var t=p.get('theme');
   if(t==='rust'||t==='terracotta'||t==='obsidian'){d.dataset.theme=t;}
+  var f=p.get('font');
+  if(f==='sans'||location.pathname.indexOf('/sans')===0){d.dataset.font='sans';}
 })();`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-NP" data-theme="rust" className={`${playfair.variable} ${geist.variable}`} suppressHydrationWarning>
+    <html
+      lang="en-NP"
+      data-theme="rust"
+      data-font="serif"
+      className={`${playfair.variable} ${dmSans.variable} ${geist.variable}`}
+      suppressHydrationWarning
+    >
       <head>
         <script dangerouslySetInnerHTML={{ __html: bootScript }} />
       </head>
       <body className="flex min-h-svh flex-col bg-canvas text-ink">
+        <PreviewSync />
         <Header />
         <main id="main" className="flex-1">
           {children}

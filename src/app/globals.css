@@ -64,6 +64,25 @@
   --t-success: #2f6b43;
 }
 
+/* Sans-serif heading mode via <html data-font="sans"> */
+:root {
+  --t-font-heading: var(--font-playfair), ui-serif, Georgia, serif;
+  --t-hero-size: clamp(2.15rem, 1.4rem + 2.2vw, 3.35rem);
+  --t-hero-track: -0.02em;
+  --t-h2-size: clamp(1.55rem, 1.25rem + 1vw, 2.15rem);
+  --t-h2-track: -0.015em;
+  --t-heading-weight: 500;
+}
+
+:root[data-font="sans"] {
+  --t-font-heading: var(--font-dm-sans), var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --t-hero-size: clamp(2.1rem, 1.35rem + 2.15vw, 3.2rem);
+  --t-hero-track: -0.032em;
+  --t-h2-size: clamp(1.48rem, 1.2rem + 0.9vw, 2.02rem);
+  --t-h2-track: -0.026em;
+  --t-heading-weight: 600;
+}
+
 @theme inline {
   --color-canvas: var(--t-canvas);
   --color-surface: var(--t-surface);
@@ -82,18 +101,18 @@
   --color-cream: var(--t-cream);
   --color-success: var(--t-success);
 
-  --font-serif: var(--font-playfair), ui-serif, Georgia, serif;
+  --font-serif: var(--t-font-heading);
   --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
 
   /* Disciplined e-commerce heading scale */
-  --text-hero: clamp(2.15rem, 1.4rem + 2.2vw, 3.35rem);
-  --text-hero--line-height: 1.08;
-  --text-hero--letter-spacing: -0.02em;
-  --text-h2: clamp(1.55rem, 1.25rem + 1vw, 2.15rem);
+  --text-hero: var(--t-hero-size);
+  --text-hero--line-height: 1.07;
+  --text-hero--letter-spacing: var(--t-hero-track);
+  --text-h2: var(--t-h2-size);
   --text-h2--line-height: 1.15;
-  --text-h2--letter-spacing: -0.015em;
-  --text-h3: clamp(1.05rem, 0.98rem + 0.3vw, 1.25rem);
-  --text-h3--line-height: 1.28;
+  --text-h2--letter-spacing: var(--t-h2-track);
+  --text-h3: clamp(1.05rem, 0.98rem + 0.3vw, 1.22rem);
+  --text-h3--line-height: 1.26;
 
   /* Architectural retail radii (clean, not bubbly) */
   --radius-card: 0.5rem;
@@ -140,8 +159,12 @@
     padding-inline: clamp(1rem, 3vw, 2.5rem);
   }
   .serif-heading {
-    font-family: var(--font-serif);
+    font-family: var(--t-font-heading);
+    font-weight: var(--t-heading-weight);
     font-optical-sizing: auto;
+  }
+  :root[data-font="sans"] .serif-heading {
+    letter-spacing: -0.025em;
   }
   .link-underline {
     background-image: linear-gradient(currentColor, currentColor);
@@ -178,4 +201,10 @@
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }
+}
+
+/* Override utility font-medium cleanly in sans-serif display mode */
+:root[data-font="sans"] .serif-heading {
+  font-weight: 600;
+  letter-spacing: -0.028em;
 }
