@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronDown, ChevronUp } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -8,26 +8,27 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import type { Category } from "@/lib/types";
 
 /**
- * 2-row Shop by Category grid (preserves the spacious 6×2 plain cutout look)
- * with its own always-visible, draggable horizontal scroller bar underneath.
+ * 6-column Shop by Category grid with a dedicated top-to-bottom vertical scroller:
+ * - Shows 2 clean rows upfront (~440px tall) and scrolls vertically to reveal all 16 categories
+ * - Always-visible, draggable vertical scrollbar rail on the right + up/down header controls
  */
 export function CategoryGrid({ categories }: { categories: Category[] }) {
   const scroller = useRef<HTMLUListElement>(null);
   const track = useRef<HTMLDivElement>(null);
-  const [canPrev, setCanPrev] = useState(false);
-  const [canNext, setCanNext] = useState(true);
-  const [thumb, setThumb] = useState({ widthPct: 72, leftPct: 0 });
+  const [canUp, setCanUp] = useState(false);
+  const [canDown, setCanDown] = useState(true);
+  const [thumb, setThumb] = useState({ heightPct: 62, topPct: 0 });
   const dragging = useRef(false);
 
   const sync = useCallback(() => {
     const el = scroller.current;
     if (!el) return;
-    const max = Math.max(0, el.scrollWidth - el.clientWidth);
-    setCanPrev(el.scrollLeft > 4);
-    setCanNext(el.scrollLeft < max - 4);
-    const widthPct = el.scrollWidth > 0 ? Math.min(100, Math.max(18, (el.clientWidth / el.scrollWidth) * 100)) : 100;
-    const progress = max > 0 ? el.scrollLeft / max : 0;
-    setThumb({ widthPct, leftPct: progress * (100 - widthPct) });
+    const max = Math.max(0, el.scrollHeight - el.clientHeight);
+    setCanUp(el.scrollTop > 4);
+    setCanDown(el.scrollTop < max - 4);
+    const heightPct = el.scrollHeight > 0 ? Math.min(100, Math.max(20, (el.clientHeight / el.scrollHeight) * 100)) : 100;
+    const progress = max > 0 ? el.scrollTop / max : 0;
+    setThumb({ heightPct, topPct: progress * (100 - heightPct) });
   }, []);
 
   useEffect(() => {
@@ -36,20 +37,20 @@ export function CategoryGrid({ categories }: { categories: Category[] }) {
     return () => window.removeEventListener("resize", sync);
   }, [sync]);
 
-  const scrollToClientX = (clientX: number, smooth = false) => {
+  const scrollToClientY = (clientY: number, smooth = false) => {
     const el = scroller.current;
     const tr = track.current;
     if (!el || !tr) return;
     const rect = tr.getBoundingClientRect();
-    const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
-    const max = Math.max(0, el.scrollWidth - el.clientWidth);
-    el.scrollTo({ left: ratio * max, behavior: smooth ? "smooth" : "auto" });
+    const ratio = Math.min(1, Math.max(0, (clientY - rect.top) / rect.height));
+    const max = Math.max(0, el.scrollHeight - el.clientHeight);
+    el.scrollTo({ top: ratio * max, behavior: smooth ? "smooth" : "auto" });
   };
 
   const step = (dir: -1 | 1) => {
     const el = scroller.current;
     if (!el) return;
-    el.scrollBy({ left: dir * el.clientWidth * 0.65, behavior: "smooth" });
+    el.scrollBy({ top: dir * 230, behavior: "smooth" });
   };
 
   return (
@@ -61,86 +62,102 @@ export function CategoryGrid({ categories }: { categories: Category[] }) {
           <div className="flex items-center gap-2">
             <button
               onClick={() => step(-1)}
-              disabled={!canPrev}
-              aria-label="Scroll categories left"
-              className="grid h-9 w-9 place-items-center rounded-ctrl border border-line bg-canvas text-ink transition-all duration-200 hover:-translate-y-0.5 hover:border-ink hover:bg-ink hover:text-white disabled:opacity-35 disabled:hover:translate-y-0 disabled:hover:border-line disabled:hover:bg-canvas disabled:hover:text-ink"
+              disabled={!canUp}
+              aria-label="Scroll categories up"
+              className="grid h-9 w-9 place-items-center rounded-ctrl border border-line bg-canvas text-ink transition-all duration-200 hover:-translate-y-0.5 hover:border-accent hover:bg-accent hover:text-white disabled:opacity-35 disabled:hover:translate-y-0 disabled:hover:border-line disabled:hover:bg-canvas disabled:hover:text-ink"
             >
-              <ChevronLeft className="h-4 w-4" />
+              <ChevronUp className="h-4 w-4" />
             </button>
             <button
               onClick={() => step(1)}
-              disabled={!canNext}
-              aria-label="Scroll categories right"
-              className="grid h-9 w-9 place-items-center rounded-ctrl border border-line bg-canvas text-ink transition-all duration-200 hover:-translate-y-0.5 hover:border-ink hover:bg-ink hover:text-white disabled:opacity-35 disabled:hover:translate-y-0 disabled:hover:border-line disabled:hover:bg-canvas disabled:hover:text-ink"
+              disabled={!canDown}
+              aria-label="Scroll categories down"
+              className="grid h-9 w-9 place-items-center rounded-ctrl border border-line bg-canvas text-ink transition-all duration-200 hover:-translate-y-0.5 hover:border-accent hover:bg-accent hover:text-white disabled:opacity-35 disabled:hover:translate-y-0 disabled:hover:border-line disabled:hover:bg-canvas disabled:hover:text-ink"
             >
-              <ChevronRight className="h-4 w-4" />
+              <ChevronDown className="h-4 w-4" />
             </button>
           </div>
         }
       />
 
-      <ul
-        id="category-grid-list"
-        ref={scroller}
-        onScroll={sync}
-        className="no-scrollbar grid grid-flow-col grid-rows-2 auto-cols-[44%] gap-x-5 gap-y-7 overflow-x-auto pb-4 sm:auto-cols-[29%] md:auto-cols-[21.5%] lg:auto-cols-[15.2%]"
-      >
-        {categories.map((c) => (
-          <li key={c.id}>
-            <Link
-              href={`/${c.slug}`}
-              className="group flex flex-col items-center rounded-card px-2 py-2 text-center transition-colors duration-300 hover:bg-surface/65"
-            >
-              <div className="relative aspect-[5/4] w-full">
-                <Image
-                  src={c.image.src}
-                  alt={c.image.alt}
-                  fill
-                  sizes="(min-width: 1024px) 16vw, (min-width: 768px) 22vw, 44vw"
-                  className="object-contain mix-blend-multiply transition-transform duration-500 ease-out-soft group-hover:-translate-y-1.5 group-hover:scale-[1.06]"
-                />
-              </div>
-              <p className="mt-2.5 text-sm font-medium text-ink transition-colors group-hover:text-accent-mid">
-                <span className="link-underline">{c.name}</span>
-              </p>
-              <p className="mt-0.5 text-xs text-muted">{c.productCount} items</p>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <div className="relative flex gap-4 sm:gap-5">
+        <div className="relative min-w-0 flex-1">
+          <ul
+            id="category-grid-list"
+            ref={scroller}
+            onScroll={sync}
+            className="no-scrollbar grid max-h-[455px] grid-cols-2 gap-x-5 gap-y-7 overflow-y-auto pr-1 pt-1 pb-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6"
+          >
+            {categories.map((c) => (
+              <li key={c.id}>
+                <Link
+                  href={`/${c.slug}`}
+                  className="group flex flex-col items-center rounded-card px-2 py-2 text-center transition-colors duration-300 hover:bg-surface/80"
+                >
+                  <div className="relative aspect-[5/4] w-full">
+                    <Image
+                      src={c.image.src}
+                      alt={c.image.alt}
+                      fill
+                      sizes="(min-width: 1024px) 16vw, (min-width: 768px) 23vw, 46vw"
+                      className="object-contain mix-blend-multiply transition-transform duration-500 ease-out-soft group-hover:-translate-y-1.5 group-hover:scale-[1.06]"
+                    />
+                  </div>
+                  <p className="mt-2.5 text-sm font-medium text-ink transition-colors group-hover:text-accent">
+                    <span className="link-underline">{c.name}</span>
+                  </p>
+                  <p className="mt-0.5 text-xs text-muted">{c.productCount} items</p>
+                </Link>
+              </li>
+            ))}
+          </ul>
 
-      {/* Dedicated always-visible, interactive horizontal scroller bar */}
-      <div className="mt-3 flex items-center gap-4">
-        <div
-          ref={track}
-          role="scrollbar"
-          aria-controls="category-grid-list"
-          aria-orientation="horizontal"
-          aria-valuenow={Math.round(thumb.leftPct)}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          tabIndex={0}
-          onPointerDown={(e) => {
-            dragging.current = true;
-            e.currentTarget.setPointerCapture(e.pointerId);
-            scrollToClientX(e.clientX, false);
-          }}
-          onPointerMove={(e) => {
-            if (dragging.current) scrollToClientX(e.clientX, false);
-          }}
-          onPointerUp={() => {
-            dragging.current = false;
-          }}
-          onKeyDown={(e) => {
-            if (e.key === "ArrowRight") step(1);
-            if (e.key === "ArrowLeft") step(-1);
-          }}
-          className="relative h-1.5 flex-1 cursor-pointer rounded-full bg-line"
-        >
-          <span
-            className="absolute top-0 block h-full rounded-full bg-ink transition-[background-color] hover:bg-accent-mid"
-            style={{ width: `${thumb.widthPct}%`, left: `${thumb.leftPct}%` }}
+          {/* Subtle bottom fade hint while more rows exist below */}
+          <div
+            aria-hidden
+            className={`pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-canvas to-transparent transition-opacity duration-300 ${canDown ? "opacity-100" : "opacity-0"}`}
           />
+        </div>
+
+        {/* Dedicated always-visible vertical scroller track on the right */}
+        <div className="flex flex-col py-2">
+          <div
+            ref={track}
+            role="scrollbar"
+            aria-controls="category-grid-list"
+            aria-orientation="vertical"
+            aria-valuenow={Math.round(thumb.topPct)}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            tabIndex={0}
+            onPointerDown={(e) => {
+              dragging.current = true;
+              e.currentTarget.setPointerCapture(e.pointerId);
+              scrollToClientY(e.clientY, false);
+            }}
+            onPointerMove={(e) => {
+              if (dragging.current) scrollToClientY(e.clientY, false);
+            }}
+            onPointerUp={() => {
+              dragging.current = false;
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "ArrowDown") {
+                e.preventDefault();
+                step(1);
+              }
+              if (e.key === "ArrowUp") {
+                e.preventDefault();
+                step(-1);
+              }
+            }}
+            className="relative w-1.5 flex-1 cursor-pointer rounded-full bg-line"
+          >
+            <span
+              className="absolute left-0 block w-full rounded-full bg-accent transition-colors hover:bg-accent-hover"
+              style={{ height: `${thumb.heightPct}%`, top: `${thumb.topPct}%` }}
+            />
+          </div>
         </div>
       </div>
     </section>

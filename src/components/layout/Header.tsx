@@ -147,7 +147,7 @@ export function Header() {
             <button
               onClick={openCart}
               aria-label={`Cart${hydrated && cartCount ? `, ${cartCount} items` : ""}`}
-              className="relative inline-flex items-center gap-2 rounded-ctrl border border-line bg-surface px-3 py-2 text-sm font-medium text-ink transition-all duration-200 hover:-translate-y-0.5 hover:border-ink hover:bg-ink hover:text-white"
+              className="relative inline-flex items-center gap-2 rounded-ctrl border border-line bg-surface px-3 py-2 text-sm font-medium text-ink transition-all duration-200 hover:-translate-y-0.5 hover:border-accent hover:bg-accent hover:text-white"
             >
               <ShoppingBag className="h-[18px] w-[18px]" />
               <span className="hidden sm:inline">Cart</span>
@@ -183,8 +183,8 @@ export function Header() {
                   href={l.href}
                   onMouseEnter={scheduleClose}
                   className={cn(
-                    "relative whitespace-nowrap rounded-ctrl px-2.5 py-1.5 text-[0.86rem] font-medium transition-colors after:absolute after:bottom-0.5 after:left-2.5 after:right-2.5 after:h-[1.5px] after:origin-left after:scale-x-0 after:bg-ink after:transition-transform after:duration-250 hover:bg-surface hover:after:scale-x-100",
-                    l.accent ? "text-accent-mid after:bg-accent-mid" : "text-ink-2 hover:text-ink",
+                    "relative whitespace-nowrap rounded-ctrl px-2.5 py-1.5 text-[0.86rem] font-medium transition-colors after:absolute after:bottom-0.5 after:left-2.5 after:right-2.5 after:h-[1.5px] after:origin-left after:scale-x-0 after:bg-accent after:transition-transform after:duration-250 hover:bg-surface hover:text-accent hover:after:scale-x-100",
+                    l.accent ? "text-accent" : "text-ink-2",
                   )}
                 >
                   {l.label}
