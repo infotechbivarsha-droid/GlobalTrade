@@ -34,8 +34,13 @@ export function ProductCard({ product, priority = false, className }: { product:
   const img = product.images[0];
 
   return (
-    <article className={cn("group flex flex-col transition-transform duration-300 ease-out-soft hover:-translate-y-1", className)}>
-      <div className="relative aspect-[3/2] overflow-hidden rounded-card bg-surface transition-shadow duration-300 group-hover:shadow-card">
+    <article
+      className={cn(
+        "group flex flex-col rounded-card border border-transparent p-2.5 transition-all duration-300 ease-out-soft hover:-translate-y-1 hover:border-ink/20 hover:bg-canvas hover:shadow-card",
+        className,
+      )}
+    >
+      <div className="relative aspect-[3/2] overflow-hidden rounded-[6px] bg-surface">
         <Link href={href} aria-label={product.name} className="absolute inset-0">
           <Image
             src={img.src}

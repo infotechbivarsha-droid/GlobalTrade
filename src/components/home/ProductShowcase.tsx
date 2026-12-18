@@ -57,7 +57,7 @@ export function ProductShowcase({ tabs }: { tabs: Tab[] }) {
         id={`panel-${tab.key}`}
         role="tabpanel"
         aria-labelledby={`tab-${tab.key}`}
-        className="grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-4"
+        className="-mx-2.5 grid grid-cols-1 gap-x-3 gap-y-5 sm:grid-cols-2 lg:grid-cols-4"
       >
         {tab.products.slice(0, 8).map((p, i) => (
           <ProductCard key={p.id} product={p} priority={i < 4} />

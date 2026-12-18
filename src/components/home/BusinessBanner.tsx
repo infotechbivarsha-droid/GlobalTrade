@@ -14,7 +14,7 @@ const sectors = [
 export function BusinessBanner() {
   return (
     <section className="container-site mt-16 md:mt-20" aria-labelledby="biz-title">
-      <div className="group/biz relative overflow-hidden rounded-card bg-chrome text-white transition-shadow duration-500 hover:shadow-float">
+      <div className="group/biz relative flex min-h-[340px] items-center overflow-hidden rounded-card bg-chrome text-white transition-shadow duration-500 hover:shadow-float md:min-h-[410px]">
         <Image
           src={IMAGES.business.src}
           alt={IMAGES.business.alt}
@@ -24,7 +24,7 @@ export function BusinessBanner() {
         />
         <div className="absolute inset-0 bg-gradient-to-r from-[#081424]/90 via-[#081424]/68 to-[#081424]/30" />
 
-        <div className="relative grid gap-8 p-8 md:p-12 lg:grid-cols-12 lg:items-center">
+        <div className="relative grid w-full gap-8 p-8 md:p-14 lg:grid-cols-12 lg:items-center lg:p-16">
           <div className="lg:col-span-7">
             <h2 id="biz-title" className="display-heading text-h2 font-medium text-white">
               Furnishing a Café, Hotel or Office?

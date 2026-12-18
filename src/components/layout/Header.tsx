@@ -1,37 +1,41 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowRight, ChevronDown, Heart, MapPin, Menu, Package, Phone, Search, ShoppingBag, User, X } from "lucide-react";
+import { ChevronDown, Heart, MapPin, Menu, Package, Phone, Search, ShoppingBag, User, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/brand/Logo";
+import { FacebookIcon, InstagramIcon, TikTokIcon } from "@/components/icons/Brand";
 import { HeaderSearch, type SearchData } from "@/components/layout/HeaderSearch";
 import { useHydrated } from "@/components/ui/motion";
-import { topNav, type TopNavItem } from "@/lib/nav";
+import { categoryNav, megaMenu } from "@/lib/nav";
 import { site } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { useCart, useWishlist } from "@/store";
 
+const socials = [
+  { Icon: FacebookIcon, href: site.social.facebook, label: "Facebook" },
+  { Icon: InstagramIcon, href: site.social.instagram, label: "Instagram" },
+  { Icon: TikTokIcon, href: site.social.tiktok, label: "TikTok" },
+];
+
 /**
  * Refined 2-row storefront header:
- * - Row 0: Minimal 1-line announcement bar (delivery + Track Order + Phone — zero duplicates)
- * - Row 1: True 3-column grid (Logo left · perfectly centered Live Search · uniform utility actions right)
- * - Row 2: Curated 9-item category bar with per-category mega menus
+ * - Row 0: Minimal 1-line announcement bar with Facebook/Instagram/TikTok + delivery + Track Order + Phone
+ * - Row 1: True 3-column grid (Stacked Logo left · centered Live Search · balanced utility icons right)
+ * - Row 2: "All Categories" 4-column mega menu + direct furniture category links
  */
 export function Header({ searchData }: { searchData: SearchData }) {
   const [scrolled, setScrolled] = useState(false);
-  const [activeKey, setActiveKey] = useState<string | null>(null);
+  const [megaOpen, setMegaOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [mobileExpanded, setMobileExpanded] = useState<string | null>("living");
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hydrated = useHydrated();
   const cartCount = useCart((s) => s.lines.reduce((n, l) => n + l.quantity, 0));
   const openCart = useCart((s) => s.open);
   const wishCount = useWishlist((s) => s.ids.length);
-
-  const activeItem: TopNavItem | undefined = topNav.find((n) => n.key === activeKey && n.mega);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 36);
@@ -43,7 +47,7 @@ export function Header({ searchData }: { searchData: SearchData }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        setActiveKey(null);
+        setMegaOpen(false);
         setMobileOpen(false);
       }
     };
@@ -55,17 +59,14 @@ export function Header({ searchData }: { searchData: SearchData }) {
     document.body.style.overflow = mobileOpen ? "hidden" : "";
   }, [mobileOpen]);
 
-  const openMenu = (key: string) => {
+  const openMega = () => {
     if (closeTimer.current) clearTimeout(closeTimer.current);
     setSearchOpen(false);
-    setActiveKey(key);
-  };
-  const keepMenu = () => {
-    if (closeTimer.current) clearTimeout(closeTimer.current);
+    setMegaOpen(true);
   };
   const scheduleClose = () => {
     if (closeTimer.current) clearTimeout(closeTimer.current);
-    closeTimer.current = setTimeout(() => setActiveKey(null), 150);
+    closeTimer.current = setTimeout(() => setMegaOpen(false), 140);
   };
 
   return (
@@ -77,14 +78,36 @@ export function Header({ searchData }: { searchData: SearchData }) {
         Skip to content
       </a>
 
-      {/* Row 0: Minimal 1-line announcement bar (no duplicates) */}
+      {/* Row 0: Minimal 1-line announcement bar with social icons */}
       <div className="bg-chrome text-white">
         <div className="container-site flex h-9 items-center justify-between gap-4 text-xs">
-          <p className="mx-auto text-center text-white/90 md:mx-0 md:text-left">
-            Free delivery &amp; assembly in Kathmandu Valley
-            <span className="mx-2 text-white/35">·</span>
-            <span className="hidden sm:inline text-white/75">eSewa, Khalti, COD &amp; 0% EMI</span>
+          <div className="hidden items-center gap-3.5 md:flex">
+            <div className="flex items-center gap-2.5" aria-label="Social media">
+              {socials.map(({ Icon, href, label }) => (
+                <a
+                  key={label}
+                  href={href}
+                  target="_blank"
+                  rel="noopener"
+                  aria-label={label}
+                  className="text-white/75 transition-all duration-200 hover:-translate-y-0.5 hover:text-highlight"
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                </a>
+              ))}
+            </div>
+            <span className="h-3.5 w-px bg-white/20" aria-hidden />
+            <p className="text-white/90">
+              Free delivery &amp; assembly in Kathmandu Valley
+              <span className="mx-2 text-white/35 hidden lg:inline">·</span>
+              <span className="hidden text-white/75 lg:inline">eSewa, Khalti, COD &amp; 0% EMI</span>
+            </p>
+          </div>
+
+          <p className="mx-auto text-center text-white/90 md:hidden">
+            Free Kathmandu Valley delivery · eSewa, Khalti &amp; COD
           </p>
+
           <div className="hidden items-center gap-5 text-white/80 md:flex">
             <Link href="/track" className="inline-flex items-center gap-1.5 transition-colors hover:text-white">
               <Package className="h-3.5 w-3.5 text-highlight" /> Track Order
@@ -100,13 +123,12 @@ export function Header({ searchData }: { searchData: SearchData }) {
       <header
         className={cn(
           "sticky top-0 z-50 bg-canvas transition-shadow duration-300",
-          scrolled || activeItem ? "shadow-[0_8px_28px_-18px_rgb(8_20_36/0.35)]" : "border-b border-line",
+          scrolled || megaOpen ? "shadow-[0_8px_28px_-18px_rgb(8_20_36/0.35)]" : "border-b border-line",
         )}
         onMouseLeave={scheduleClose}
       >
-        {/* Row 1: True 3-column grid for perfectly centered search */}
+        {/* Row 1: True 3-column grid for mathematically centered live search */}
         <div className="container-site grid h-[4.25rem] grid-cols-[auto_1fr_auto] items-center gap-4 lg:grid-cols-[1fr_minmax(0,34rem)_1fr] lg:gap-6">
-          {/* Left: Mobile menu + Stacked Logo */}
           <div className="flex items-center gap-2">
             <button
               className="-ml-2 rounded-ctrl p-2 text-ink transition-colors hover:bg-surface lg:hidden"
@@ -120,19 +142,17 @@ export function Header({ searchData }: { searchData: SearchData }) {
             </Link>
           </div>
 
-          {/* Center: Live Typeahead Search */}
           <div className="hidden justify-center md:flex">
             <HeaderSearch
               data={searchData}
               open={searchOpen}
               onOpenChange={(next) => {
                 setSearchOpen(next);
-                if (next) setActiveKey(null);
+                if (next) setMegaOpen(false);
               }}
             />
           </div>
 
-          {/* Right: Consistent, balanced utility actions */}
           <div className="flex items-center justify-end gap-1 sm:gap-1.5">
             <Link href="/search" aria-label="Search" className="grid h-10 w-10 place-items-center rounded-ctrl text-ink transition-colors hover:bg-surface md:hidden">
               <Search className="h-[19px] w-[19px]" strokeWidth={1.75} />
@@ -185,78 +205,66 @@ export function Header({ searchData }: { searchData: SearchData }) {
           </div>
         </div>
 
-        {/* Row 2: Curated 9-item Category Navigation Bar */}
+        {/* Row 2: All Categories mega trigger + direct category links */}
         <div className="hidden border-t border-line bg-canvas lg:block">
-          <nav aria-label="Primary categories" className="container-site flex h-11 items-center justify-center gap-1 xl:gap-2">
-            {topNav.map((item) => {
-              const isOpen = activeKey === item.key && Boolean(item.mega);
-              return (
+          <div className="container-site flex h-11 items-center gap-1">
+            <button
+              className={cn(
+                "mr-2 inline-flex items-center gap-1.5 rounded-ctrl px-3 py-1.5 text-sm font-medium text-ink transition-colors hover:bg-surface",
+                megaOpen && "bg-surface",
+              )}
+              aria-expanded={megaOpen}
+              aria-controls="mega-menu"
+              onMouseEnter={openMega}
+              onClick={() => setMegaOpen((v) => !v)}
+            >
+              All Categories <ChevronDown className={cn("h-3.5 w-3.5 transition-transform duration-200", megaOpen && "rotate-180")} />
+            </button>
+            <span className="mr-2 h-4 w-px bg-line" aria-hidden />
+            <nav aria-label="Furniture categories" className="no-scrollbar flex flex-1 items-center justify-between gap-1 overflow-x-auto">
+              {categoryNav.map((l) => (
                 <Link
-                  key={item.key}
-                  href={item.href}
-                  aria-expanded={item.mega ? isOpen : undefined}
-                  aria-controls={item.mega ? `mega-${item.key}` : undefined}
-                  onMouseEnter={() => (item.mega ? openMenu(item.key) : scheduleClose())}
-                  onFocus={() => (item.mega ? openMenu(item.key) : setActiveKey(null))}
-                  onClick={() => setActiveKey(null)}
+                  key={l.href}
+                  href={l.href}
+                  onMouseEnter={scheduleClose}
                   className={cn(
-                    "relative inline-flex h-11 items-center gap-1.5 whitespace-nowrap px-3.5 text-[0.88rem] font-medium transition-colors after:absolute after:bottom-0 after:left-3.5 after:right-3.5 after:h-[2px] after:origin-left after:bg-ink after:transition-transform after:duration-250",
-                    isOpen ? "text-ink after:scale-x-100" : "text-ink-2 after:scale-x-0 hover:text-ink hover:after:scale-x-100",
-                    item.highlight && "text-ink",
+                    "relative inline-flex items-center gap-1.5 whitespace-nowrap rounded-ctrl px-2.5 py-1.5 text-[0.86rem] font-medium transition-colors after:absolute after:bottom-0.5 after:left-2.5 after:right-2.5 after:h-[1.5px] after:origin-left after:scale-x-0 after:bg-ink after:transition-transform after:duration-250 hover:bg-surface hover:text-ink hover:after:scale-x-100",
+                    l.accent ? "text-ink" : "text-ink-2",
                   )}
                 >
-                  {item.highlight && <span className="h-1.5 w-1.5 rounded-full bg-highlight" aria-hidden />}
-                  <span>{item.label}</span>
-                  {item.mega && (
-                    <ChevronDown className={cn("h-3.5 w-3.5 text-muted transition-transform duration-200", isOpen && "rotate-180 text-ink")} />
-                  )}
+                  {l.accent && <span className="h-1.5 w-1.5 rounded-full bg-highlight" aria-hidden />}
+                  {l.label}
                 </Link>
-              );
-            })}
-          </nav>
+              ))}
+            </nav>
+          </div>
         </div>
 
-        {/* Per-category Mega Menu */}
+        {/* All Categories 4-column Mega Menu */}
         <AnimatePresence>
-          {activeItem?.mega && (
+          {megaOpen && (
             <motion.div
-              id={`mega-${activeItem.key}`}
+              id="mega-menu"
               initial={{ opacity: 0, y: -6 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
               className="absolute inset-x-0 top-full hidden border-b border-line bg-canvas shadow-float lg:block"
-              onMouseEnter={keepMenu}
+              onMouseEnter={openMega}
             >
               <div className="container-site grid grid-cols-12 gap-8 py-8">
-                {/* Tailored Subcategory Columns */}
-                <div
-                  className={cn(
-                    "col-span-7 grid gap-8",
-                    activeItem.mega.columns.length === 1
-                      ? "grid-cols-1"
-                      : activeItem.mega.columns.length === 2
-                        ? "grid-cols-2"
-                        : "grid-cols-3",
-                  )}
-                >
-                  {activeItem.mega.columns.map((col) => (
+                <div className="col-span-8 grid grid-cols-4 gap-6">
+                  {megaMenu.map((col) => (
                     <div key={col.title}>
-                      <p className="mb-3.5 text-xs font-semibold uppercase tracking-[0.09em] text-muted">{col.title}</p>
-                      <ul className="space-y-2.5">
+                      <p className="mb-3 text-xs font-semibold uppercase tracking-[0.1em] text-muted">{col.title}</p>
+                      <ul className="space-y-2">
                         {col.links.map((l) => (
                           <li key={l.href}>
-                            <Link
-                              href={l.href}
-                              onClick={() => setActiveKey(null)}
-                              className="link-underline text-sm text-ink-2 transition-colors hover:text-ink"
-                            >
+                            <Link href={l.href} onClick={() => setMegaOpen(false)} className="link-underline text-sm text-ink-2 hover:text-ink">
                               {l.label}
                             </Link>
-                            {l.badge && (
-                              <span className="ml-2 rounded bg-accent-soft px-1.5 py-0.5 text-[0.68rem] font-semibold text-ink">
-                                {l.badge}
-                              </span>
+                            {l.note && (
+                              <span className="ml-2 rounded bg-accent-soft px-1.5 py-0.5 text-[0.68rem] font-medium text-accent">{l.note}</span>
                             )}
                           </li>
                         ))}
@@ -264,62 +272,22 @@ export function Header({ searchData }: { searchData: SearchData }) {
                     </div>
                   ))}
                 </div>
-
-                {/* Featured Room / Category Visual Card */}
-                <div className="col-span-5">
-                  <Link
-                    href={activeItem.mega.featured.href}
-                    onClick={() => setActiveKey(null)}
-                    className="group grid overflow-hidden rounded-card border border-line bg-surface transition-all duration-300 hover:border-ink/25 hover:shadow-card sm:grid-cols-12"
-                  >
-                    <div className="relative min-h-[180px] overflow-hidden sm:col-span-6">
-                      <Image
-                        src={activeItem.mega.featured.image}
-                        alt={activeItem.mega.featured.title}
-                        fill
-                        sizes="22vw"
-                        className="object-cover transition-transform duration-700 ease-out-soft group-hover:scale-105"
-                      />
-                    </div>
-                    <div className="flex flex-col justify-between p-5 sm:col-span-6">
-                      <div>
-                        <p className="display-heading text-base text-ink">{activeItem.mega.featured.title}</p>
-                        <p className="mt-1.5 text-xs leading-relaxed text-ink-2">{activeItem.mega.featured.subtitle}</p>
-                      </div>
-                      <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-ink">
-                        {activeItem.mega.featured.cta}
-                        <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1" />
-                      </span>
-                    </div>
-                  </Link>
-                </div>
-              </div>
-
-              {/* Clean bottom strip inside mega menu */}
-              <div className="border-t border-line bg-surface/70">
-                <div className="container-site flex h-11 items-center justify-between text-xs">
-                  <Link
-                    href={activeItem.mega.footerLink.href}
-                    onClick={() => setActiveKey(null)}
-                    className="group inline-flex items-center gap-1.5 font-semibold text-ink hover:text-accent-mid"
-                  >
-                    {activeItem.mega.footerLink.label}
-                    <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
-                  </Link>
-                  <p className="text-muted">
-                    Need sizing help? Visit our Kathmandu showroom or call{" "}
-                    <a href={site.phoneHref} className="font-medium text-ink hover:underline">
-                      {site.phone}
-                    </a>
-                  </p>
-                </div>
+                <Link href="/custom" onClick={() => setMegaOpen(false)} className="group col-span-4 overflow-hidden rounded-card border border-line bg-band transition-shadow hover:shadow-card">
+                  <div className="relative aspect-[16/9] overflow-hidden">
+                    <Image src="/images/bedroom-calm.jpg" alt="" fill sizes="30vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />
+                  </div>
+                  <div className="p-4">
+                    <p className="display-heading text-lg font-medium">Custom Made to Measure</p>
+                    <p className="mt-1 text-sm text-ink-2">Pick size, solid wood and upholstery. Crafted in 3–4 weeks.</p>
+                  </div>
+                </Link>
               </div>
             </motion.div>
           )}
         </AnimatePresence>
       </header>
 
-      {/* Mobile Drawer with Category Accordions */}
+      {/* Mobile Drawer */}
       <AnimatePresence>
         {mobileOpen && (
           <>
@@ -332,7 +300,7 @@ export function Header({ searchData }: { searchData: SearchData }) {
             />
             <motion.nav
               aria-label="Mobile navigation"
-              className="fixed inset-y-0 left-0 z-[61] flex w-[88%] max-w-sm flex-col overflow-y-auto bg-canvas"
+              className="fixed inset-y-0 left-0 z-[61] flex w-[86%] max-w-sm flex-col overflow-y-auto bg-canvas"
               initial={{ x: "-100%" }}
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
@@ -347,70 +315,36 @@ export function Header({ searchData }: { searchData: SearchData }) {
               <div className="border-b border-line p-4">
                 <HeaderSearch data={searchData} />
               </div>
-
-              <div className="flex-1 divide-y divide-line px-4">
-                {topNav.map((item) => {
-                  const expanded = mobileExpanded === item.key;
-                  if (!item.mega) {
-                    return (
+              <div className="flex-1 space-y-6 p-4">
+                <ul className="space-y-1">
+                  {categoryNav.map((l) => (
+                    <li key={l.href}>
                       <Link
-                        key={item.key}
-                        href={item.href}
+                        href={l.href}
                         onClick={() => setMobileOpen(false)}
-                        className="flex items-center gap-2 py-3.5 text-base font-medium text-ink"
+                        className="flex items-center gap-2 rounded-ctrl px-2 py-2 text-base font-medium text-ink hover:bg-surface"
                       >
-                        {item.highlight && <span className="h-1.5 w-1.5 rounded-full bg-highlight" />}
-                        {item.label}
+                        {l.accent && <span className="h-1.5 w-1.5 rounded-full bg-highlight" />}
+                        {l.label}
                       </Link>
-                    );
-                  }
-                  return (
-                    <div key={item.key} className="py-1">
-                      <button
-                        onClick={() => setMobileExpanded(expanded ? null : item.key)}
-                        aria-expanded={expanded}
-                        className="flex w-full items-center justify-between py-3 text-base font-medium text-ink"
-                      >
-                        <span>{item.label}</span>
-                        <ChevronDown className={cn("h-4 w-4 text-muted transition-transform", expanded && "rotate-180 text-ink")} />
-                      </button>
-                      {expanded && (
-                        <div className="space-y-4 pb-4 pl-2">
-                          {item.mega.columns.map((col) => (
-                            <div key={col.title}>
-                              <p className="mb-2 text-[0.7rem] font-semibold uppercase tracking-[0.08em] text-muted">{col.title}</p>
-                              <ul className="space-y-2">
-                                {col.links.map((l) => (
-                                  <li key={l.href}>
-                                    <Link
-                                      href={l.href}
-                                      onClick={() => setMobileOpen(false)}
-                                      className="text-sm text-ink-2 hover:text-ink"
-                                    >
-                                      {l.label}
-                                    </Link>
-                                  </li>
-                                ))}
-                              </ul>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
+                    </li>
+                  ))}
+                </ul>
               </div>
-
-              <div className="space-y-2.5 border-t border-line bg-surface p-4 text-sm text-ink-2">
+              <div className="space-y-3 border-t border-line bg-surface p-4 text-sm text-ink-2">
                 <Link href="/visit" onClick={() => setMobileOpen(false)} className="flex items-center gap-2 font-medium text-ink">
                   <MapPin className="h-4 w-4" /> Kathmandu Showroom · {site.hours}
                 </Link>
                 <a href={site.phoneHref} className="flex items-center gap-2">
                   <Phone className="h-4 w-4" /> {site.phone}
                 </a>
-                <Link href="/track" onClick={() => setMobileOpen(false)} className="flex items-center gap-2">
-                  <Package className="h-4 w-4" /> Track Order
-                </Link>
+                <div className="flex items-center gap-3 pt-1">
+                  {socials.map(({ Icon, href, label }) => (
+                    <a key={label} href={href} target="_blank" rel="noopener" aria-label={label} className="grid h-8 w-8 place-items-center rounded-ctrl border border-line bg-canvas text-ink">
+                      <Icon className="h-4 w-4" />
+                    </a>
+                  ))}
+                </div>
               </div>
             </motion.nav>
           </>

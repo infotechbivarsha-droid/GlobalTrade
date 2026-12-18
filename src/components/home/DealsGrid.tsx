@@ -69,7 +69,7 @@ export function DealsGrid({ products }: { products: ProductSummary[] }) {
           ))}
         </div>
 
-        <div className="grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="-mx-2.5 grid grid-cols-1 gap-x-3 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
           {filtered.slice(0, 4).map((p) => (
             <ProductCard key={p.id} product={p} />
           ))}
