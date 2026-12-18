@@ -22,6 +22,7 @@ import { useCart, useWishlist } from "@/store";
 export function Header({ searchData }: { searchData: SearchData }) {
   const [scrolled, setScrolled] = useState(false);
   const [activeKey, setActiveKey] = useState<string | null>(null);
+  const [searchOpen, setSearchOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileExpanded, setMobileExpanded] = useState<string | null>("living");
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -56,6 +57,7 @@ export function Header({ searchData }: { searchData: SearchData }) {
 
   const openMenu = (key: string) => {
     if (closeTimer.current) clearTimeout(closeTimer.current);
+    setSearchOpen(false);
     setActiveKey(key);
   };
   const keepMenu = () => {
@@ -120,7 +122,14 @@ export function Header({ searchData }: { searchData: SearchData }) {
 
           {/* Center: Live Typeahead Search */}
           <div className="hidden justify-center md:flex">
-            <HeaderSearch data={searchData} />
+            <HeaderSearch
+              data={searchData}
+              open={searchOpen}
+              onOpenChange={(next) => {
+                setSearchOpen(next);
+                if (next) setActiveKey(null);
+              }}
+            />
           </div>
 
           {/* Right: Consistent, balanced utility actions */}

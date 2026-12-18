@@ -19,13 +19,28 @@ export interface SearchData {
  * - Focus reveals popular search chips + quick category cutouts
  * - Typing filters products & categories instantly with keyboard support (↑/↓/Enter/Esc)
  */
-export function HeaderSearch({ data, className }: { data: SearchData; className?: string }) {
+export function HeaderSearch({
+  data,
+  className,
+  open: controlledOpen,
+  onOpenChange,
+}: {
+  data: SearchData;
+  className?: string;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+}) {
   const router = useRouter();
   const [query, setQuery] = useState("");
-  const [open, setOpen] = useState(false);
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
   const [activeIdx, setActiveIdx] = useState(-1);
   const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const open = controlledOpen ?? uncontrolledOpen;
+  const setOpen = (next: boolean) => {
+    setUncontrolledOpen(next);
+    onOpenChange?.(next);
+  };
 
   const q = query.trim().toLowerCase();
 
@@ -52,14 +67,20 @@ export function HeaderSearch({ data, className }: { data: SearchData; className?
   }, [matches, q]);
 
   useEffect(() => {
+    if (!open) inputRef.current?.blur();
+  }, [open]);
+
+  useEffect(() => {
     const onPointer = (e: MouseEvent) => {
       if (rootRef.current && !rootRef.current.contains(e.target as Node)) {
-        setOpen(false);
+        setUncontrolledOpen(false);
+        onOpenChange?.(false);
       }
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        setOpen(false);
+        setUncontrolledOpen(false);
+        onOpenChange?.(false);
         inputRef.current?.blur();
       }
     };
@@ -69,7 +90,7 @@ export function HeaderSearch({ data, className }: { data: SearchData; className?
       document.removeEventListener("mousedown", onPointer);
       window.removeEventListener("keydown", onKey);
     };
-  }, []);
+  }, [onOpenChange]);
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -84,6 +105,12 @@ export function HeaderSearch({ data, className }: { data: SearchData; className?
   };
 
   const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Escape") {
+      e.preventDefault();
+      setOpen(false);
+      inputRef.current?.blur();
+      return;
+    }
     if (!open || flatLinks.length === 0) return;
     if (e.key === "ArrowDown") {
       e.preventDefault();
