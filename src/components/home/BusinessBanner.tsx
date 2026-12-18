@@ -22,7 +22,7 @@ export function BusinessBanner() {
           sizes="100vw"
           className="object-cover object-center transition-transform duration-1000 ease-out-soft group-hover/biz:scale-[1.03]"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#102b5c]/90 via-[#102b5c]/68 to-[#102b5c]/30" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#081424]/90 via-[#081424]/68 to-[#081424]/30" />
 
         <div className="relative grid gap-8 p-8 md:p-12 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-7">

@@ -2,28 +2,28 @@
 
 /* ─────────────────────────────────────────────────────────────
    Global Trade Concern — Design System
-   Vibrant Sapphire Blue (#1D54B2) · Pure White · DM Sans + Geist
+   Midnight Navy (#081424) · Pure White Canvas · DM Sans + Geist
    ───────────────────────────────────────────────────────────── */
 
 @theme {
-  /* Colour — Vibrant Sapphire Blue + Crisp White */
+  /* Colour — Deep Midnight Navy (#081424) + Crisp White */
   --color-canvas: #ffffff;
-  --color-surface: #f5f8fc;
-  --color-band: #eff4fb;
-  --color-line: #dce6f4;
-  --color-ink: #0f1d36;
-  --color-ink-2: #41516b;
-  --color-muted: #64748b;
+  --color-surface: #f5f7fa;
+  --color-band: #f1f5f9;
+  --color-line: #e1e7ef;
+  --color-ink: #081424;
+  --color-ink-2: #435061;
+  --color-muted: #667487;
 
-  --color-chrome: #102b5c;
-  --color-accent: #1d54b2;
-  --color-accent-hover: #16428f;
-  --color-accent-mid: #2563cc;
-  --color-accent-soft: #e6effc;
-  --color-cta: #1d54b2;
-  --color-cta-hover: #16428f;
-  --color-highlight: #d4ac63;
-  --color-success: #1f7a53;
+  --color-chrome: #081424;
+  --color-accent: #081424;
+  --color-accent-hover: #152b47;
+  --color-accent-mid: #1a3a60;
+  --color-accent-soft: #e8eef5;
+  --color-cta: #081424;
+  --color-cta-hover: #152b47;
+  --color-highlight: #c9a45c;
+  --color-success: #216e4e;
 
   /* Typography — Clean Modern Sans-Serif Only */
   --font-display: var(--font-dm-sans), var(--font-geist), ui-sans-serif, system-ui, sans-serif;
@@ -42,8 +42,8 @@
   --radius-card: 0.625rem;
   --radius-ctrl: 0.375rem;
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
-  --shadow-float: 0 18px 42px -16px rgb(16 43 92 / 0.28);
-  --shadow-card: 0 16px 36px -20px rgb(29 84 178 / 0.22);
+  --shadow-float: 0 18px 42px -16px rgb(8 20 36 / 0.28);
+  --shadow-card: 0 16px 36px -20px rgb(8 20 36 / 0.22);
   --container-site: 84rem;
 }
 
@@ -65,7 +65,7 @@
     color: #ffffff;
   }
   :focus-visible {
-    outline: 2px solid var(--color-accent);
+    outline: 2px solid var(--color-accent-mid);
     outline-offset: 2px;
     border-radius: 3px;
   }
@@ -123,5 +123,24 @@
   }
   .no-scrollbar::-webkit-scrollbar {
     display: none;
+  }
+  /* Dedicated sleek horizontal scroller for Shop by Category */
+  .category-scroller {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-ink) var(--color-line);
+  }
+  .category-scroller::-webkit-scrollbar {
+    height: 5px;
+  }
+  .category-scroller::-webkit-scrollbar-track {
+    background: var(--color-line);
+    border-radius: 999px;
+  }
+  .category-scroller::-webkit-scrollbar-thumb {
+    background: var(--color-ink);
+    border-radius: 999px;
+  }
+  .category-scroller::-webkit-scrollbar-thumb:hover {
+    background: var(--color-accent-mid);
   }
 }

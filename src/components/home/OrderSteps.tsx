@@ -19,12 +19,12 @@ export function OrderSteps() {
       />
       <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {steps.map(({ n, icon: Icon, title, body }) => (
-          <li key={n} className="group relative rounded-card border border-line bg-surface p-6 transition-all duration-300 ease-out-soft hover:-translate-y-1 hover:border-accent/35 hover:bg-canvas hover:shadow-card">
+          <li key={n} className="group relative rounded-card border border-line bg-surface p-6 transition-all duration-300 ease-out-soft hover:-translate-y-1 hover:border-ink/25 hover:bg-canvas hover:shadow-card">
             <div className="mb-4 flex items-center justify-between">
-              <span className="grid h-10 w-10 place-items-center rounded-ctrl bg-accent-soft text-accent transition-colors duration-250 group-hover:bg-accent group-hover:text-white">
+              <span className="grid h-10 w-10 place-items-center rounded-ctrl bg-accent-soft text-accent transition-colors duration-250 group-hover:bg-ink group-hover:text-white">
                 <Icon className="h-5 w-5" />
               </span>
-              <span className="display-heading text-2xl font-medium text-ink/20 transition-colors duration-250 group-hover:text-accent/55">{n}</span>
+              <span className="display-heading text-2xl font-medium text-ink/20 transition-colors duration-250 group-hover:text-ink/45">{n}</span>
             </div>
             <h3 className="text-base font-semibold text-ink">{title}</h3>
             <p className="mt-1.5 text-sm text-ink-2">{body}</p>
