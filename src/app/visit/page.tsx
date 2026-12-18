@@ -1,15 +1,15 @@
 import { Check, Clock, Mail, MapPin, Phone } from "lucide-react";
 import type { Metadata } from "next";
-import Image from "next/image";
 import { ShowroomVisitForm } from "@/components/forms/LeadForms";
 import { WhatsAppIcon } from "@/components/icons/Brand";
+import { LocationMap } from "@/components/ui/LocationMap";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { IMAGES } from "@/lib/data/mock";
 import { site, whatsappLink } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Visit Our Kathmandu Showroom",
-  description: "Experience Global Trade Concern's flagship furniture showroom in Kathmandu — test sofas, compare fabric & wood swatches, and get free interior advice.",
+  title: "Visit Our Imadol Showroom",
+  description: "Experience Global Trade Concern's flagship furniture showroom in Imadol, Lalitpur — test sofas, compare fabric & wood swatches, and get free interior advice.",
 };
 
 export default function VisitPage() {
@@ -17,7 +17,7 @@ export default function VisitPage() {
     <>
       <PageHeader
         tone="photo"
-        title="Visit Our Kathmandu Flagship Showroom"
+        title="Visit Our Imadol Flagship Showroom"
         description="Sit on our sofas, inspect solid sheesham and oak joinery up close, and compare over 120 real fabric and leather swatches with zero sales pressure."
         image={{ src: IMAGES.showroom.src, alt: IMAGES.showroom.alt }}
         breadcrumbs={[{ label: "Home", href: "/" }, { label: "Showroom" }]}
@@ -31,7 +31,7 @@ export default function VisitPage() {
               <ul className="mt-4 space-y-3 text-sm text-ink">
                 <li className="flex items-start gap-3">
                   <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-ink" />
-                  <span>{site.address.street}, {site.address.city}, {site.address.country}</span>
+                  <span>{site.address.street}, {site.address.country}</span>
                 </li>
                 <li className="flex items-start gap-3">
                   <Clock className="mt-0.5 h-4 w-4 shrink-0 text-ink" />
@@ -47,7 +47,7 @@ export default function VisitPage() {
                 </li>
               </ul>
               <a
-                href={whatsappLink("Hi Global Trade Concern! Could you share the Google Maps pin for your Kathmandu showroom?")}
+                href={whatsappLink("Hi Global Trade Concern! Could you share directions to your Imadol showroom?")}
                 target="_blank"
                 rel="noopener"
                 className="mt-5 flex h-11 w-full items-center justify-center gap-2 rounded-ctrl bg-[#1f8f4e] px-4 text-xs font-semibold text-white hover:bg-[#197841]"
@@ -72,15 +72,20 @@ export default function VisitPage() {
                 ))}
               </ul>
             </div>
-
-            <div className="relative aspect-[16/10] overflow-hidden rounded-card border border-line bg-surface">
-              <Image src={IMAGES.showroom.src} alt={IMAGES.showroom.alt} fill sizes="(min-width: 1024px) 40vw, 100vw" className="object-cover" />
-            </div>
           </div>
 
           <div className="lg:col-span-7">
             <ShowroomVisitForm />
           </div>
+        </div>
+
+        {/* Interactive Location Map — Imadol, Lalitpur */}
+        <div className="mt-14">
+          <div className="mb-5">
+            <h2 className="display-heading text-h2 text-ink">Find Us in Imadol, Lalitpur</h2>
+            <p className="mt-1 text-sm text-ink-2">Easy parking available right outside our showroom in Imadol, Kathmandu Valley.</p>
+          </div>
+          <LocationMap />
         </div>
       </section>
     </>

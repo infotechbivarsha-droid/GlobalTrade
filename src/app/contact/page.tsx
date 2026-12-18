@@ -3,12 +3,13 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { QuoteForm } from "@/components/forms/LeadForms";
 import { WhatsAppIcon } from "@/components/icons/Brand";
+import { LocationMap } from "@/components/ui/LocationMap";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { site, whatsappLink } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Contact Us",
-  description: "Reach Global Trade Concern in Kathmandu by phone, WhatsApp, email, or visit our flagship showroom.",
+  description: "Reach Global Trade Concern in Imadol, Lalitpur by phone, WhatsApp, email, or visit our flagship showroom.",
 };
 
 export default function ContactPage() {
@@ -16,14 +17,14 @@ export default function ContactPage() {
     <>
       <PageHeader
         title="Contact Global Trade Concern"
-        description="Questions about stock availability, custom dimensions, trade discounts, or delivery? Our Kathmandu team responds quickly."
+        description="Questions about stock availability, custom dimensions, trade discounts, or delivery? Our team in Imadol responds quickly."
         breadcrumbs={[{ label: "Home", href: "/" }, { label: "Contact" }]}
       />
       <section className="container-site py-12 md:py-16">
         <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
           <div className="space-y-4 lg:col-span-5">
             {[
-              { icon: MapPin, label: "Kathmandu Showroom", value: `${site.address.street}, ${site.address.city}` },
+              { icon: MapPin, label: "Flagship Showroom", value: `${site.address.street}, ${site.address.country}` },
               { icon: Phone, label: "Phone Desk", value: site.phone, href: site.phoneHref },
               { icon: Mail, label: "Email", value: site.email, href: `mailto:${site.email}` },
               { icon: Clock, label: "Showroom Hours", value: site.hours },
@@ -60,6 +61,14 @@ export default function ContactPage() {
               <QuoteForm mode="quote" />
             </Suspense>
           </div>
+        </div>
+
+        <div className="mt-14">
+          <div className="mb-5">
+            <h2 className="display-heading text-h2 text-ink">Showroom Location — Imadol, Lalitpur</h2>
+            <p className="mt-1 text-sm text-ink-2">Visit us in person to sit-test furniture and review fabric &amp; solid wood swatches.</p>
+          </div>
+          <LocationMap />
         </div>
       </section>
     </>

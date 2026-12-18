@@ -12,10 +12,11 @@ export const site = {
   viber: "9779800000000",
   email: "hello@globaltradeconcern.com.np",
   address: {
-    street: "Showroom address, Kathmandu",
-    city: "Kathmandu",
+    street: "Imadol, Lalitpur",
+    city: "Lalitpur, Kathmandu Valley",
     country: "Nepal",
-    mapUrl: "https://maps.google.com/?q=Kathmandu",
+    mapUrl: "https://www.google.com/maps/search/?api=1&query=Imadol,Lalitpur,Nepal",
+    mapEmbedUrl: "https://maps.google.com/maps?q=Imadol,Lalitpur,Nepal&t=&z=15&ie=UTF8&iwloc=&output=embed",
   },
   hours: "Sun–Fri · 10:00–19:00",
   social: {
