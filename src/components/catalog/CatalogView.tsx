@@ -1,0 +1,486 @@
+"use client";
+
+import { ArrowRight, Check, SlidersHorizontal, Sparkles, X } from "lucide-react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { useMemo, useState } from "react";
+import { WhatsAppIcon } from "@/components/icons/Brand";
+import { ProductCard } from "@/components/product/ProductCard";
+import { ButtonLink } from "@/components/ui/Button";
+import { whatsappLink } from "@/lib/site";
+import type { Category, Product, ProductBadge, ProductSummary } from "@/lib/types";
+import { cn } from "@/lib/utils";
+
+type SortKey = "featured" | "newest" | "price_asc" | "price_desc";
+type PriceBand = "all" | "under50" | "mid" | "premium" | "quote";
+
+const priceBands: { key: PriceBand; label: string }[] = [
+  { key: "all", label: "All Prices" },
+  { key: "under50", label: "Under Rs. 50,000" },
+  { key: "mid", label: "Rs. 50,000 – 1,25,000" },
+  { key: "premium", label: "Above Rs. 1,25,000" },
+  { key: "quote", label: "Bulk & Quote Only" },
+];
+
+const toSummary = (p: Product): ProductSummary => ({
+  id: p.id,
+  slug: p.slug,
+  name: p.name,
+  subtitle: p.subtitle,
+  categorySlug: p.categorySlug,
+  price: p.price,
+  compareAtPrice: p.compareAtPrice,
+  quoteOnly: p.quoteOnly,
+  swatches: p.swatches,
+  images: p.images,
+  badges: p.badges,
+  rating: p.rating,
+});
+
+export function CatalogView({
+  products,
+  fallbackProducts = [],
+  categories,
+  activeCategorySlug,
+  collectionName,
+  showCategoryFilter = true,
+  initialQuery = "",
+}: {
+  products: Product[];
+  fallbackProducts?: Product[];
+  categories: Category[];
+  activeCategorySlug?: string;
+  collectionName: string;
+  showCategoryFilter?: boolean;
+  initialQuery?: string;
+}) {
+  const sp = useSearchParams();
+  const urlQ = sp.get("q") ?? initialQuery;
+  const urlMaxPrice = sp.get("maxPrice");
+  const urlStock = sp.get("stock");
+  const urlMaterial = sp.get("material");
+  const urlSort = sp.get("sort");
+
+  const [selectedCategory, setSelectedCategory] = useState<string>(activeCategorySlug ?? "all");
+  const [priceBand, setPriceBand] = useState<PriceBand>(() => {
+    if (urlMaxPrice && Number(urlMaxPrice) <= 50000) return "under50";
+    if (urlMaxPrice && Number(urlMaxPrice) <= 125000) return "mid";
+    return "all";
+  });
+  const [onlyReadyStock, setOnlyReadyStock] = useState(urlStock === "ready");
+  const [onlyCustom, setOnlyCustom] = useState(false);
+  const [onlySale, setOnlySale] = useState(false);
+  const [selectedMaterial, setSelectedMaterial] = useState<string>(urlMaterial ?? "");
+  const [selectedColor, setSelectedColor] = useState<string>("");
+  const [sort, setSort] = useState<SortKey>(() => {
+    if (urlSort === "price_asc" || urlSort === "price_desc" || urlSort === "newest") return urlSort;
+    return "featured";
+  });
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+
+  const materialsList = useMemo(() => {
+    const set = new Set<string>();
+    products.forEach((p) => p.materials.forEach((m) => set.add(m)));
+    return Array.from(set).slice(0, 10);
+  }, [products]);
+
+  const swatchesList = useMemo(() => {
+    const map = new Map<string, { id: string; name: string; hex: string }>();
+    products.forEach((p) =>
+      p.swatches.forEach((s) => {
+        if (!map.has(s.id)) map.set(s.id, { id: s.id, name: s.name, hex: s.hex });
+      }),
+    );
+    return Array.from(map.values());
+  }, [products]);
+
+  const filtered = useMemo(() => {
+    const q = urlQ.trim().toLowerCase();
+    let list = products.filter((p) => {
+      if (showCategoryFilter && selectedCategory !== "all" && p.categorySlug !== selectedCategory) return false;
+      if (q) {
+        const hay = `${p.name} ${p.subtitle} ${p.categorySlug} ${p.materials.join(" ")} ${p.description}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      if (priceBand === "quote") {
+        if (!p.quoteOnly) return false;
+      } else if (priceBand !== "all") {
+        if (p.quoteOnly) return false;
+        if (priceBand === "under50" && p.price >= 50000) return false;
+        if (priceBand === "mid" && (p.price < 50000 || p.price > 125000)) return false;
+        if (priceBand === "premium" && p.price <= 125000) return false;
+      }
+      if (onlyReadyStock && !p.badges.includes("ready_stock" as ProductBadge)) return false;
+      if (onlyCustom && !p.badges.includes("custom" as ProductBadge)) return false;
+      if (onlySale && !(p.compareAtPrice && p.compareAtPrice > p.price)) return false;
+      if (selectedMaterial) {
+        const hay = `${p.materials.join(" ")} ${p.subtitle}`.toLowerCase();
+        if (!hay.includes(selectedMaterial.toLowerCase())) return false;
+      }
+      if (selectedColor && !p.swatches.some((s) => s.id === selectedColor)) return false;
+      return true;
+    });
+
+    if (sort === "price_asc") list = [...list].sort((a, b) => (a.price || Infinity) - (b.price || Infinity));
+    if (sort === "price_desc") list = [...list].sort((a, b) => b.price - a.price);
+    if (sort === "newest") list = [...list].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+
+    return list;
+  }, [
+    products,
+    showCategoryFilter,
+    selectedCategory,
+    urlQ,
+    priceBand,
+    onlyReadyStock,
+    onlyCustom,
+    onlySale,
+    selectedMaterial,
+    selectedColor,
+    sort,
+  ]);
+
+  const activeFiltersCount =
+    (showCategoryFilter && selectedCategory !== "all" ? 1 : 0) +
+    (priceBand !== "all" ? 1 : 0) +
+    (onlyReadyStock ? 1 : 0) +
+    (onlyCustom ? 1 : 0) +
+    (onlySale ? 1 : 0) +
+    (selectedMaterial ? 1 : 0) +
+    (selectedColor ? 1 : 0);
+
+  const resetAll = () => {
+    if (showCategoryFilter) setSelectedCategory("all");
+    setPriceBand("all");
+    setOnlyReadyStock(false);
+    setOnlyCustom(false);
+    setOnlySale(false);
+    setSelectedMaterial("");
+    setSelectedColor("");
+  };
+
+  /* Empty showroom-orderable category (e.g. Outdoor, Curtains, Flooring, Safes in prototype) */
+  if (products.length === 0) {
+    return (
+      <section className="container-site py-12 md:py-16">
+        <div className="rounded-card border border-line bg-band p-8 md:p-12">
+          <div className="grid gap-8 lg:grid-cols-12 lg:items-center">
+            <div className="lg:col-span-8">
+              <h2 className="display-heading text-h2 text-ink">
+                {collectionName} — Available at Our Kathmandu Showroom &amp; On Order
+              </h2>
+              <p className="mt-3 max-w-2xl text-[0.95rem] leading-relaxed text-ink-2">
+                Our full {collectionName.toLowerCase()} catalogue is curated in-store with live material samples, custom measurements, and direct import sourcing. Message our advisors for current stock sheets and pricing, or book a quick showroom visit.
+              </p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <ButtonLink
+                  href={whatsappLink(`Hi Global Trade Concern! Could you share your latest ${collectionName} catalogue and pricing?`)}
+                  target="_blank"
+                  rel="noopener"
+                  size="md"
+                  className="bg-[#1f8f4e] text-white hover:bg-[#197841]"
+                >
+                  <WhatsAppIcon className="h-4 w-4 text-white" /> Request {collectionName} Catalogue
+                </ButtonLink>
+                <ButtonLink href="/custom" size="md">
+                  Start a Custom Order <ArrowRight className="h-4 w-4" />
+                </ButtonLink>
+                <ButtonLink href="/visit" variant="outline" size="md">
+                  Visit Showroom
+                </ButtonLink>
+              </div>
+            </div>
+            <div className="rounded-card border border-line bg-canvas p-6 lg:col-span-4">
+              <p className="text-sm font-semibold text-ink">Included with every order</p>
+              <ul className="mt-3 space-y-2.5 text-sm text-ink-2">
+                <li className="flex items-center gap-2"><Check className="h-4 w-4 text-success" /> Free Valley delivery &amp; installation</li>
+                <li className="flex items-center gap-2"><Check className="h-4 w-4 text-success" /> Custom sizing &amp; finish swatches</li>
+                <li className="flex items-center gap-2"><Check className="h-4 w-4 text-success" /> 2-year structural warranty</li>
+                <li className="flex items-center gap-2"><Check className="h-4 w-4 text-success" /> Bulk pricing for hotels, cafés &amp; offices</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        {fallbackProducts.length > 0 && (
+          <div className="mt-14">
+            <div className="mb-7 flex items-end justify-between gap-4">
+              <div>
+                <h2 className="display-heading text-h2 text-ink">Popular Pieces Available Online Today</h2>
+                <p className="mt-1 text-sm text-ink-2">Explore ready-to-order pieces while our {collectionName.toLowerCase()} listings are being added.</p>
+              </div>
+              <Link href="/bestsellers" className="inline-flex items-center gap-1 text-sm font-medium text-ink hover:underline underline-offset-4">
+                All Best Sellers <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+            <div className="-mx-2.5 grid grid-cols-1 gap-x-3 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
+              {fallbackProducts.slice(0, 8).map((p) => (
+                <ProductCard key={p.id} product={toSummary(p)} />
+              ))}
+            </div>
+          </div>
+        )}
+      </section>
+    );
+  }
+
+  const filterPanel = (
+    <div className="space-y-6">
+      {showCategoryFilter && (
+        <div>
+          <p className="mb-2.5 text-xs font-semibold uppercase tracking-[0.09em] text-muted">Category</p>
+          <div className="space-y-1">
+            <button
+              onClick={() => setSelectedCategory("all")}
+              className={cn(
+                "flex w-full items-center justify-between rounded-ctrl px-2.5 py-1.5 text-left text-sm transition-colors",
+                selectedCategory === "all" ? "bg-cta font-medium text-white" : "text-ink-2 hover:bg-surface hover:text-ink",
+              )}
+            >
+              <span>All Furniture</span>
+              <span className={cn("text-xs tabular-nums", selectedCategory === "all" ? "text-white/75" : "text-muted")}>
+                {products.length}
+              </span>
+            </button>
+            {categories
+              .filter((c) => products.some((p) => p.categorySlug === c.slug))
+              .map((c) => {
+                const count = products.filter((p) => p.categorySlug === c.slug).length;
+                const active = selectedCategory === c.slug;
+                return (
+                  <button
+                    key={c.id}
+                    onClick={() => setSelectedCategory(c.slug)}
+                    className={cn(
+                      "flex w-full items-center justify-between rounded-ctrl px-2.5 py-1.5 text-left text-sm transition-colors",
+                      active ? "bg-cta font-medium text-white" : "text-ink-2 hover:bg-surface hover:text-ink",
+                    )}
+                  >
+                    <span>{c.name}</span>
+                    <span className={cn("text-xs tabular-nums", active ? "text-white/75" : "text-muted")}>{count}</span>
+                  </button>
+                );
+              })}
+          </div>
+        </div>
+      )}
+
+      <div className={cn(showCategoryFilter && "border-t border-line pt-5")}>
+        <p className="mb-2.5 text-xs font-semibold uppercase tracking-[0.09em] text-muted">Price Range</p>
+        <div className="space-y-1">
+          {priceBands.map((b) => {
+            const active = priceBand === b.key;
+            return (
+              <button
+                key={b.key}
+                onClick={() => setPriceBand(b.key)}
+                className={cn(
+                  "flex w-full items-center justify-between rounded-ctrl px-2.5 py-1.5 text-left text-sm transition-colors",
+                  active ? "bg-accent-soft font-semibold text-ink" : "text-ink-2 hover:bg-surface hover:text-ink",
+                )}
+              >
+                <span>{b.label}</span>
+                {active && <Check className="h-3.5 w-3.5 text-ink" />}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="border-t border-line pt-5">
+        <p className="mb-2.5 text-xs font-semibold uppercase tracking-[0.09em] text-muted">Availability</p>
+        <div className="space-y-2.5">
+          {[
+            { label: "Ready Stock (2–4 days)", checked: onlyReadyStock, onChange: setOnlyReadyStock },
+            { label: "Customisable to Measure", checked: onlyCustom, onChange: setOnlyCustom },
+            { label: "Special Offers / Sale", checked: onlySale, onChange: setOnlySale },
+          ].map((item) => (
+            <label key={item.label} className="flex cursor-pointer items-center gap-2.5 text-sm text-ink-2 hover:text-ink">
+              <input
+                type="checkbox"
+                checked={item.checked}
+                onChange={(e) => item.onChange(e.target.checked)}
+                className="h-4 w-4 rounded border-line accent-ink"
+              />
+              <span>{item.label}</span>
+            </label>
+          ))}
+        </div>
+      </div>
+
+      {swatchesList.length > 0 && (
+        <div className="border-t border-line pt-5">
+          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.09em] text-muted">Finish &amp; Color</p>
+          <div className="flex flex-wrap gap-2">
+            {swatchesList.map((s) => {
+              const active = selectedColor === s.id;
+              return (
+                <button
+                  key={s.id}
+                  onClick={() => setSelectedColor(active ? "" : s.id)}
+                  title={s.name}
+                  className={cn(
+                    "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition-all",
+                    active ? "border-ink bg-ink text-white" : "border-line bg-canvas text-ink-2 hover:border-ink/40 hover:text-ink",
+                  )}
+                >
+                  <span className="h-3 w-3 rounded-full border border-black/15" style={{ backgroundColor: s.hex }} />
+                  {s.name}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {materialsList.length > 0 && (
+        <div className="border-t border-line pt-5">
+          <p className="mb-2.5 text-xs font-semibold uppercase tracking-[0.09em] text-muted">Material</p>
+          <div className="flex flex-wrap gap-1.5">
+            {materialsList.map((m) => {
+              const active = selectedMaterial.toLowerCase() === m.toLowerCase();
+              return (
+                <button
+                  key={m}
+                  onClick={() => setSelectedMaterial(active ? "" : m)}
+                  className={cn(
+                    "rounded-ctrl border px-2.5 py-1 text-xs font-medium transition-colors",
+                    active ? "border-ink bg-ink text-white" : "border-line bg-surface text-ink-2 hover:border-ink/40 hover:text-ink",
+                  )}
+                >
+                  {m}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      <div className="rounded-card border border-line bg-chrome p-5 text-white">
+        <Sparkles className="h-4 w-4 text-highlight" />
+        <p className="display-heading mt-2.5 text-base font-medium text-white">Need a custom dimension?</p>
+        <p className="mt-1 text-xs leading-relaxed text-white/75">
+          We craft custom sofas, beds, wardrobes &amp; dining tables to your exact room layout.
+        </p>
+        <Link
+          href="/custom"
+          className="mt-4 inline-flex items-center gap-1.5 rounded-ctrl bg-highlight px-3.5 py-2 text-xs font-semibold text-ink transition-colors hover:bg-[#d7b46e]"
+        >
+          Start Custom Order <ArrowRight className="h-3.5 w-3.5" />
+        </Link>
+      </div>
+    </div>
+  );
+
+  return (
+    <section className="container-site py-10 md:py-12">
+      {/* Toolbar */}
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-line pb-4">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            onClick={() => setMobileFiltersOpen(true)}
+            className="inline-flex h-9 items-center gap-2 rounded-ctrl border border-line bg-surface px-3.5 text-sm font-medium text-ink lg:hidden"
+          >
+            <SlidersHorizontal className="h-4 w-4" />
+            Filters{activeFiltersCount > 0 ? ` (${activeFiltersCount})` : ""}
+          </button>
+          <p className="text-sm text-ink-2">
+            Showing <span className="font-semibold text-ink tabular-nums">{filtered.length}</span>{" "}
+            {filtered.length === 1 ? "piece" : "pieces"}
+            {urlQ ? (
+              <>
+                {" "}
+                for <span className="font-semibold text-ink">&ldquo;{urlQ}&rdquo;</span>
+              </>
+            ) : null}
+          </p>
+          {activeFiltersCount > 0 && (
+            <button onClick={resetAll} className="text-xs font-medium text-accent underline underline-offset-4 hover:text-ink">
+              Reset filters ({activeFiltersCount})
+            </button>
+          )}
+        </div>
+
+        <div className="flex items-center gap-2">
+          <label htmlFor="catalog-sort" className="text-xs font-medium text-muted">
+            Sort by
+          </label>
+          <select
+            id="catalog-sort"
+            value={sort}
+            onChange={(e) => setSort(e.target.value as SortKey)}
+            className="h-9 rounded-ctrl border border-line bg-canvas px-3 text-sm font-medium text-ink focus:border-ink focus:outline-none"
+          >
+            <option value="featured">Featured</option>
+            <option value="newest">Newest Arrivals</option>
+            <option value="price_asc">Price: Low to High</option>
+            <option value="price_desc">Price: High to Low</option>
+          </select>
+        </div>
+      </div>
+
+      {/* Main layout: sidebar + grid */}
+      <div className="grid gap-10 lg:grid-cols-[250px_1fr]">
+        <aside className="hidden lg:block" aria-label="Product filters">
+          {filterPanel}
+        </aside>
+
+        <div>
+          {filtered.length === 0 ? (
+            <div className="rounded-card border border-line bg-band px-6 py-14 text-center">
+              <p className="display-heading text-xl text-ink">No matching furniture found</p>
+              <p className="mt-2 text-sm text-ink-2">Try clearing one or more filters, or ask our team to source or custom-make what you need.</p>
+              <div className="mt-6 flex flex-wrap justify-center gap-3">
+                <button
+                  onClick={resetAll}
+                  className="inline-flex h-10 items-center rounded-ctrl bg-cta px-5 text-sm font-medium text-white hover:bg-cta-hover"
+                >
+                  Clear All Filters
+                </button>
+                <ButtonLink href="/custom" variant="outline" size="md">
+                  Request Custom Order
+                </ButtonLink>
+              </div>
+            </div>
+          ) : (
+            <div className="-mx-2.5 grid grid-cols-1 gap-x-3 gap-y-6 sm:grid-cols-2 xl:grid-cols-3">
+              {filtered.map((p, i) => (
+                <ProductCard key={p.id} product={toSummary(p)} priority={i < 3} />
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Mobile filter drawer */}
+      {mobileFiltersOpen && (
+        <div className="fixed inset-0 z-[70] lg:hidden">
+          <div className="absolute inset-0 bg-ink/40 backdrop-blur-xs" onClick={() => setMobileFiltersOpen(false)} />
+          <div className="absolute inset-y-0 left-0 flex w-[86%] max-w-sm flex-col bg-canvas shadow-float">
+            <div className="flex items-center justify-between border-b border-line px-5 py-4">
+              <p className="display-heading text-lg font-semibold text-ink">Filter Furniture</p>
+              <button aria-label="Close filters" onClick={() => setMobileFiltersOpen(false)} className="rounded-ctrl p-1.5 hover:bg-surface">
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto p-5">{filterPanel}</div>
+            <div className="flex gap-2.5 border-t border-line p-4">
+              <button
+                onClick={resetAll}
+                className="flex-1 rounded-ctrl border border-line py-2.5 text-sm font-medium text-ink"
+              >
+                Reset
+              </button>
+              <button
+                onClick={() => setMobileFiltersOpen(false)}
+                className="flex-1 rounded-ctrl bg-cta py-2.5 text-sm font-semibold text-white"
+              >
+                Show {filtered.length} Items
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}

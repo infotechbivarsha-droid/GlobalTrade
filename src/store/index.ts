@@ -2,7 +2,7 @@
 
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import type { CartLine } from "@/lib/types";
+import type { CartLine, Order } from "@/lib/types";
 
 interface CartState {
   lines: CartLine[];
@@ -10,6 +10,7 @@ interface CartState {
   add: (line: Omit<CartLine, "quantity">, qty?: number) => void;
   remove: (productId: string, variantId?: string) => void;
   setQty: (productId: string, qty: number, variantId?: string) => void;
+  clear: () => void;
   open: () => void;
   close: () => void;
 }
@@ -36,6 +37,7 @@ export const useCart = create<CartState>()(
             .map((l) => (same(l, productId, variantId) ? { ...l, quantity: Math.max(0, qty) } : l))
             .filter((l) => l.quantity > 0),
         })),
+      clear: () => set({ lines: [] }),
       open: () => set({ isOpen: true }),
       close: () => set({ isOpen: false }),
     }),
@@ -55,5 +57,60 @@ export const useWishlist = create<WishlistState>()(
       toggle: (id) => set((s) => ({ ids: s.ids.includes(id) ? s.ids.filter((x) => x !== id) : [...s.ids, id] })),
     }),
     { name: "gtc-wishlist" },
+  ),
+);
+
+const DEMO_ORDER: Order = {
+  id: "GTC-2026-1042",
+  number: "GTC-2026-1042",
+  status: "out_for_delivery",
+  lines: [
+    {
+      productId: "p1",
+      variantId: "p1-s-caramel",
+      slug: "lisbon-3-seater-leather-sofa",
+      name: "Lisbon Leather Sofa",
+      image: {
+        src: "/images/products-studio/sofa-tan.jpg",
+        alt: "Lisbon 3-seater sofa in caramel leather",
+        width: 1200,
+        height: 800,
+      },
+      swatchName: "Caramel leather",
+      unitPrice: 189000,
+      quantity: 1,
+    },
+  ],
+  subtotal: 189000,
+  deliveryFee: 0,
+  discount: 0,
+  total: 189000,
+  paymentMethod: "esewa",
+  paymentStatus: "paid",
+  shippingAddress: {
+    fullName: "Prakriti Shrestha",
+    phone: "+977 9841000000",
+    email: "prakriti@example.com",
+    province: "Bagmati Province",
+    district: "Lalitpur",
+    city: "Lalitpur Metropolitan",
+    area: "Jhamsikhel",
+    landmark: "Near British School gate",
+  },
+  createdAt: "2026-12-16T09:15:00.000Z",
+};
+
+interface OrdersState {
+  orders: Order[];
+  addOrder: (order: Order) => void;
+}
+
+export const useOrders = create<OrdersState>()(
+  persist(
+    (set) => ({
+      orders: [DEMO_ORDER],
+      addOrder: (order) => set((s) => ({ orders: [order, ...s.orders] })),
+    }),
+    { name: "gtc-orders" },
   ),
 );
