@@ -45,12 +45,13 @@ export function CategoryGrid({ categories }: { categories: Category[] }) {
     const ratio = Math.min(1, Math.max(0, (clientY - rect.top) / rect.height));
     const max = Math.max(0, el.scrollHeight - el.clientHeight);
     el.scrollTo({ top: ratio * max, behavior: smooth ? "smooth" : "auto" });
+    sync();
   };
 
   const step = (dir: -1 | 1) => {
     const el = scroller.current;
     if (!el) return;
-    el.scrollBy({ top: dir * 230, behavior: "smooth" });
+    el.scrollBy({ top: dir * 244, behavior: "smooth" });
   };
 
   return (
@@ -86,7 +87,7 @@ export function CategoryGrid({ categories }: { categories: Category[] }) {
             id="category-grid-list"
             ref={scroller}
             onScroll={sync}
-            className="no-scrollbar grid max-h-[472px] grid-cols-2 gap-x-5 gap-y-7 overflow-y-auto pr-1 pt-1 pb-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6"
+            className="no-scrollbar grid max-h-[472px] grid-cols-2 gap-x-5 gap-y-7 overflow-y-hidden pr-1 pt-1 pb-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6"
           >
             {categories.map((c) => (
               <li key={c.id}>
@@ -113,7 +114,7 @@ export function CategoryGrid({ categories }: { categories: Category[] }) {
           </ul>
         </div>
 
-        {/* Dedicated always-visible vertical scroller track on the right */}
+        {/* Dedicated always-visible vertical scroller track on the right (manual drag / click / arrows only — never hijacks page scroll) */}
         <div className="flex flex-col py-2">
           <div
             ref={track}
@@ -145,12 +146,14 @@ export function CategoryGrid({ categories }: { categories: Category[] }) {
                 step(-1);
               }
             }}
-            className="relative w-1.5 flex-1 cursor-pointer rounded-full bg-line"
+            className="group/rail relative -mx-2 flex flex-1 cursor-grab justify-center px-2 active:cursor-grabbing"
           >
-            <span
-              className="absolute left-0 block w-full rounded-full bg-accent transition-colors hover:bg-accent-hover"
-              style={{ height: `${thumb.heightPct}%`, top: `${thumb.topPct}%` }}
-            />
+            <div className="relative h-full w-1.5 rounded-full bg-line">
+              <span
+                className="absolute left-0 block w-full rounded-full bg-accent transition-colors group-hover/rail:bg-accent-hover"
+                style={{ height: `${thumb.heightPct}%`, top: `${thumb.topPct}%` }}
+              />
+            </div>
           </div>
         </div>
       </div>
