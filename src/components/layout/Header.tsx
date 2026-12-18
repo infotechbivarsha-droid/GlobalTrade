@@ -78,37 +78,35 @@ export function Header({ searchData }: { searchData: SearchData }) {
         Skip to content
       </a>
 
-      {/* Row 0: Minimal 1-line announcement bar with social icons */}
+      {/* Row 0: Minimal 1-line announcement bar — socials left · delivery centered · support right */}
       <div className="bg-chrome text-white">
-        <div className="container-site flex h-9 items-center justify-between gap-4 text-xs">
-          <div className="hidden items-center gap-3.5 md:flex">
-            <div className="flex items-center gap-2.5" aria-label="Social media">
-              {socials.map(({ Icon, href, label }) => (
-                <a
-                  key={label}
-                  href={href}
-                  target="_blank"
-                  rel="noopener"
-                  aria-label={label}
-                  className="text-white/75 transition-all duration-200 hover:-translate-y-0.5 hover:text-highlight"
-                >
-                  <Icon className="h-3.5 w-3.5" />
-                </a>
-              ))}
-            </div>
-            <span className="h-3.5 w-px bg-white/20" aria-hidden />
-            <p className="text-white/90">
-              Free delivery &amp; assembly in Kathmandu Valley
-              <span className="mx-2 text-white/35 hidden lg:inline">·</span>
-              <span className="hidden text-white/75 lg:inline">eSewa, Khalti, COD &amp; 0% EMI</span>
-            </p>
+        <div className="container-site flex h-9 items-center justify-center text-xs md:grid md:grid-cols-[1fr_auto_1fr] md:gap-4">
+          <div className="hidden items-center gap-3 justify-self-start md:flex" aria-label="Social media">
+            {socials.map(({ Icon, href, label }) => (
+              <a
+                key={label}
+                href={href}
+                target="_blank"
+                rel="noopener"
+                aria-label={label}
+                className="text-white/75 transition-all duration-200 hover:-translate-y-0.5 hover:text-highlight"
+              >
+                <Icon className="h-3.5 w-3.5" />
+              </a>
+            ))}
           </div>
 
-          <p className="mx-auto text-center text-white/90 md:hidden">
+          <p className="hidden justify-self-center text-center text-white/90 md:block">
+            Free delivery &amp; assembly in Kathmandu Valley
+            <span className="mx-2 hidden text-white/35 lg:inline">·</span>
+            <span className="hidden text-white/75 lg:inline">eSewa, Khalti, COD &amp; 0% EMI</span>
+          </p>
+
+          <p className="text-center text-white/90 md:hidden">
             Free Kathmandu Valley delivery · eSewa, Khalti &amp; COD
           </p>
 
-          <div className="hidden items-center gap-5 text-white/80 md:flex">
+          <div className="hidden items-center gap-5 justify-self-end text-white/80 md:flex">
             <Link href="/track" className="inline-flex items-center gap-1.5 transition-colors hover:text-white">
               <Package className="h-3.5 w-3.5 text-highlight" /> Track Order
             </Link>

@@ -129,7 +129,6 @@ export function HeaderSearch({
         <label htmlFor="site-search" className="sr-only">
           Search furniture
         </label>
-        <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
         <input
           ref={inputRef}
           id="site-search"
@@ -149,7 +148,10 @@ export function HeaderSearch({
           aria-controls="search-suggestions"
           aria-autocomplete="list"
           placeholder="Search sofas, beds, dining tables, office chairs…"
-          className="h-10 w-full rounded-ctrl border border-line bg-surface pl-10 pr-9 text-sm text-ink placeholder:text-muted transition-all duration-200 hover:border-ink/25 focus:border-ink/50 focus:bg-white focus:shadow-[0_0_0_3px_rgb(8_20_36/0.06)] focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+          className={cn(
+            "h-11 w-full rounded-full border border-line bg-surface pl-5 text-sm text-ink placeholder:text-muted transition-all duration-200 hover:border-ink/30 hover:bg-white focus:border-ink/50 focus:bg-white focus:shadow-[0_0_0_3px_rgb(8_20_36/0.07)] focus:outline-none [&::-webkit-search-cancel-button]:hidden",
+            query ? "pr-20" : "pr-12",
+          )}
         />
         {query && (
           <button
@@ -160,11 +162,18 @@ export function HeaderSearch({
               setActiveIdx(-1);
               inputRef.current?.focus();
             }}
-            className="absolute right-2 top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center rounded-full text-muted transition-colors hover:bg-surface hover:text-ink"
+            className="absolute right-11 top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center rounded-full text-muted transition-colors hover:bg-surface hover:text-ink"
           >
             <X className="h-3.5 w-3.5" />
           </button>
         )}
+        <button
+          type="submit"
+          aria-label="Search"
+          className="absolute right-1.5 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full bg-ink text-white transition-all duration-200 hover:scale-[1.04] hover:bg-accent-hover active:scale-95"
+        >
+          <Search className="h-3.5 w-3.5" strokeWidth={2.2} />
+        </button>
       </form>
 
       {open && (
