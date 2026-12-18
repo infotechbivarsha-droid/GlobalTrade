@@ -33,7 +33,7 @@ export function HeroBanner() {
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
-      <div className="relative h-[440px] overflow-hidden rounded-card bg-chrome sm:h-[500px] lg:h-[550px]">
+      <div className="relative h-[440px] overflow-hidden rounded-[4px] bg-chrome sm:h-[500px] lg:h-[550px]">
         {slides.map((slide, i) => (
           <div
             key={slide.id}
@@ -48,11 +48,12 @@ export function HeroBanner() {
               alt={slide.image.alt}
               fill
               priority={i === 0}
+              quality={92}
               sizes="(min-width: 1280px) 1344px, 96vw"
               className="object-cover object-center"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/82 via-black/32 to-black/5" />
-            <div className="absolute inset-0 bg-gradient-to-r from-black/55 via-black/18 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#081424]/82 via-[#081424]/25 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#081424]/55 via-[#081424]/15 to-transparent" />
           </div>
         ))}
 

@@ -49,6 +49,7 @@ export function LogoMark({ mark = site.logoMark, className, small = false }: { m
       </svg>
     );
   }
+
   return (
     <svg {...common}>
       <defs>
@@ -68,17 +69,20 @@ export function LogoMark({ mark = site.logoMark, className, small = false }: { m
   );
 }
 
+/** Stacked architectural wordmark: GLOBAL (top) · TRADE (middle) · CONCERN (bottom) */
 export function Logo({ className, tone = "dark" }: { className?: string; tone?: "dark" | "light" }) {
   return (
     <span className={cn("inline-flex items-center gap-2.5", className)}>
-      <LogoMark className={cn("h-8 w-8", tone === "dark" ? "text-accent" : "text-highlight")} />
-      <span className="flex flex-col leading-none">
-        <span className={cn("display-heading text-[1.15rem] font-medium tracking-[-0.01em]", tone === "dark" ? "text-ink" : "text-white")}>
-          Global Trade Concern
-        </span>
-        <span className={cn("mt-1 text-[0.58rem] font-medium uppercase tracking-[0.28em]", tone === "dark" ? "text-muted" : "text-white/65")}>
-          Furniture · Kathmandu
-        </span>
+      <LogoMark className={cn("h-10 w-10", tone === "dark" ? "text-accent" : "text-highlight")} />
+      <span
+        className={cn(
+          "display-heading flex flex-col justify-between text-[0.76rem] font-bold uppercase leading-[1.15] tracking-[0.16em]",
+          tone === "dark" ? "text-ink" : "text-white",
+        )}
+      >
+        <span>Global</span>
+        <span>Trade</span>
+        <span>Concern</span>
       </span>
     </span>
   );

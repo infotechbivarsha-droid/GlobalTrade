@@ -79,10 +79,10 @@ export const categories: Category[] = [
   { id: "c10", slug: "office-chairs", name: "Office Chairs", group: "office", productCount: 31, image: img(`${C}/office-chairs.jpg`, "Ergonomic high-back black mesh office chair", 640, 500) },
   { id: "c11", slug: "office-desks", name: "Desks & Workstations", group: "office", productCount: 22, image: img(`${C}/office-desks.jpg`, "Modern oak office writing desk", 640, 500) },
   { id: "c12", slug: "outdoor", name: "Outdoor", group: "outdoor", productCount: 18, image: img(`${C}/outdoor.jpg`, "Teak and woven rope outdoor lounge chair", 640, 500) },
-  { id: "c13", slug: "decor", name: "Decor & Lighting", group: "decor", productCount: 70, image: img(`${P}/stool-oak.jpg`, "Oak stool", 1000, 1499) },
-  { id: "c14", slug: "curtains", name: "Curtains & Blinds", group: "flooring-furnishing", productCount: 40, image: img(`${P}/sofa-cream.jpg`, "Living room with cream sofa", 1000, 659) },
-  { id: "c15", slug: "flooring", name: "Flooring", group: "flooring-furnishing", productCount: 26, image: img(`${P}/chair-white.jpg`, "Interior with wooden flooring", 1000, 1500) },
-  { id: "c16", slug: "safes", name: "Safes & Security", group: "office", productCount: 9, image: img(`${P}/shelf-tall.jpg`, "Storage", 1000, 1500) },
+  { id: "c13", slug: "decor", name: "Decor & Lighting", group: "decor", productCount: 70, image: img(`${C}/decor.jpg`, "Cobalt-blue ceramic table lamp with linen shade", 640, 500) },
+  { id: "c14", slug: "curtains", name: "Curtains & Blinds", group: "flooring-furnishing", productCount: 40, image: img(`${C}/curtains.jpg`, "Soft sage-green pleated linen curtain panel", 640, 500) },
+  { id: "c15", slug: "flooring", name: "Flooring", group: "flooring-furnishing", productCount: 26, image: img(`${C}/flooring.jpg`, "Oak and walnut herringbone engineered wood flooring planks", 640, 500) },
+  { id: "c16", slug: "safes", name: "Safes & Security", group: "office", productCount: 9, image: img(`${C}/safes.jpg`, "Matte dark-navy digital steel home and office safe", 640, 500) },
 ];
 
 export const brands: Brand[] = [
