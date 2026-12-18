@@ -63,10 +63,15 @@ const bootScript = `
   var d=document.documentElement;
   d.classList.add('js');
   var p=new URLSearchParams(location.search);
+  var seg=location.pathname.replace(/^\\//,'').split('/')[0];
+  var valid={rust:1,terracotta:1,obsidian:1,green:1,blue:1,maroon:1};
+  var routeTheme={green:1,blue:1,maroon:1};
   var t=p.get('theme');
-  if(t==='rust'||t==='terracotta'||t==='obsidian'){d.dataset.theme=t;}
+  if(t&&valid[t]){d.dataset.theme=t;}
+  else if(routeTheme[seg]){d.dataset.theme=seg;}
   var f=p.get('font');
-  if(f==='sans'||location.pathname.indexOf('/sans')===0){d.dataset.font='sans';}
+  if(f==='sans'||f==='serif'){d.dataset.font=f;}
+  else if(seg==='sans'||routeTheme[seg]){d.dataset.font='sans';}
 })();`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
