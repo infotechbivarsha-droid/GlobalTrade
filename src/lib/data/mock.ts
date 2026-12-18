@@ -64,19 +64,21 @@ export const rooms: Room[] = [
   { slug: "hospitality", name: "Cafés & Hotels", tagline: "Contract furniture for business", image: img("/images/room-hospitality.jpg", "Restaurant dining area with long wooden table and chairs", 1400, 1613) },
 ];
 
+const C = "/images/categories";
+
 export const categories: Category[] = [
-  { id: "c1", slug: "sofas", name: "Sofas", group: "home", productCount: 64, image: img(`${P}/sofa-tan.jpg`, "Tan leather sofa", 1000, 667) },
-  { id: "c2", slug: "beds", name: "Beds", group: "home", productCount: 41, image: img(`${P}/bed-tufted.jpg`, "Tufted upholstered bed", 1000, 667) },
-  { id: "c3", slug: "chairs", name: "Chairs", group: "home", productCount: 88, image: img(`${P}/chair-grey.jpg`, "Grey upholstered dining chair", 1000, 1250) },
-  { id: "c4", slug: "dining", name: "Dining Sets", group: "home", productCount: 27, image: img(`${P}/table-round.jpg`, "Round white dining table", 1000, 1498) },
-  { id: "c5", slug: "tables", name: "Tables", group: "home", productCount: 52, image: img(`${P}/desk-oak.jpg`, "Oak writing table", 1000, 1248) },
-  { id: "c6", slug: "wardrobes", name: "Wardrobes", group: "home", productCount: 23, image: img(`${P}/wardrobe-walnut.jpg`, "Walnut two-door wardrobe", 1000, 1500) },
-  { id: "c7", slug: "tv-units", name: "TV Units", group: "home", productCount: 19, image: img(`${P}/tv-unit.jpg`, "Wall-mounted oak TV unit", 1000, 667) },
-  { id: "c8", slug: "storage", name: "Cabinets & Storage", group: "home", productCount: 34, image: img(`${P}/shelf-tall.jpg`, "Tall open shelf", 1000, 1500) },
-  { id: "c9", slug: "mattresses", name: "Mattresses", group: "home", productCount: 15, image: img(`${P}/bed-platform.jpg`, "Bed with mattress and bedding", 1000, 677) },
-  { id: "c10", slug: "office-chairs", name: "Office Chairs", group: "office", productCount: 31, image: img(`${P}/chair-black.jpg`, "Black moulded chair", 1000, 1250) },
-  { id: "c11", slug: "office-desks", name: "Desks & Workstations", group: "office", productCount: 22, image: img(`${P}/desk-office.jpg`, "Office desk with laptop", 1000, 667) },
-  { id: "c12", slug: "outdoor", name: "Outdoor", group: "outdoor", productCount: 18, image: img(`${P}/chair-lounge.jpg`, "Lounge chair", 1000, 667) },
+  { id: "c1", slug: "sofas", name: "Sofas", group: "home", productCount: 64, image: img(`${C}/sofas.jpg`, "Modern 3-seater oatmeal fabric sofa", 640, 500) },
+  { id: "c2", slug: "beds", name: "Beds", group: "home", productCount: 41, image: img(`${C}/beds.jpg`, "Solid walnut queen platform bed", 640, 500) },
+  { id: "c3", slug: "chairs", name: "Chairs", group: "home", productCount: 88, image: img(`${C}/chairs.jpg`, "Sculptural oak accent lounge chair", 640, 500) },
+  { id: "c4", slug: "dining", name: "Dining Sets", group: "home", productCount: 27, image: img(`${C}/dining.jpg`, "Solid oak 4-seater dining table and chairs", 640, 500) },
+  { id: "c5", slug: "tables", name: "Tables", group: "home", productCount: 52, image: img(`${C}/tables.jpg`, "Minimalist oval solid oak coffee table", 640, 500) },
+  { id: "c6", slug: "wardrobes", name: "Wardrobes", group: "home", productCount: 23, image: img(`${C}/wardrobes.jpg`, "Tall 2-door solid walnut wardrobe", 640, 500) },
+  { id: "c7", slug: "tv-units", name: "TV Units", group: "home", productCount: 19, image: img(`${C}/tv-units.jpg`, "Low-profile fluted oak and walnut TV console", 640, 500) },
+  { id: "c8", slug: "storage", name: "Cabinets & Storage", group: "home", productCount: 34, image: img(`${C}/storage.jpg`, "Solid walnut 4-drawer chest cabinet", 640, 500) },
+  { id: "c9", slug: "mattresses", name: "Mattresses", group: "home", productCount: 15, image: img(`${C}/mattresses.jpg`, "Plush quilted orthopaedic mattress", 640, 500) },
+  { id: "c10", slug: "office-chairs", name: "Office Chairs", group: "office", productCount: 31, image: img(`${C}/office-chairs.jpg`, "Ergonomic high-back black mesh office chair", 640, 500) },
+  { id: "c11", slug: "office-desks", name: "Desks & Workstations", group: "office", productCount: 22, image: img(`${C}/office-desks.jpg`, "Modern oak office writing desk", 640, 500) },
+  { id: "c12", slug: "outdoor", name: "Outdoor", group: "outdoor", productCount: 18, image: img(`${C}/outdoor.jpg`, "Teak and woven rope outdoor lounge chair", 640, 500) },
   { id: "c13", slug: "decor", name: "Decor & Lighting", group: "decor", productCount: 70, image: img(`${P}/stool-oak.jpg`, "Oak stool", 1000, 1499) },
   { id: "c14", slug: "curtains", name: "Curtains & Blinds", group: "flooring-furnishing", productCount: 40, image: img(`${P}/sofa-cream.jpg`, "Living room with cream sofa", 1000, 659) },
   { id: "c15", slug: "flooring", name: "Flooring", group: "flooring-furnishing", productCount: 26, image: img(`${P}/chair-white.jpg`, "Interior with wooden flooring", 1000, 1500) },
