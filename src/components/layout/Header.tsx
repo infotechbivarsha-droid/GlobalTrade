@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { ChevronDown, Heart, MapPin, Menu, Package, Phone, Search, ShoppingBag, User, X } from "lucide-react";
+import { ArrowRight, ChevronDown, Heart, MapPin, Menu, Package, Phone, Search, ShoppingBag, User, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -28,7 +28,7 @@ const socials = [
  */
 export function Header({ searchData }: { searchData: SearchData }) {
   const [scrolled, setScrolled] = useState(false);
-  const [megaOpen, setMegaOpen] = useState(false);
+  const [activeMenu, setActiveMenu] = useState<"all" | string | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -36,6 +36,10 @@ export function Header({ searchData }: { searchData: SearchData }) {
   const cartCount = useCart((s) => s.lines.reduce((n, l) => n + l.quantity, 0));
   const openCart = useCart((s) => s.open);
   const wishCount = useWishlist((s) => s.ids.length);
+
+  const activeCategory =
+    activeMenu && activeMenu !== "all" ? categoryNav.find((item) => item.href === activeMenu && item.menu) : undefined;
+  const menuOpen = activeMenu === "all" || Boolean(activeCategory);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 36);
@@ -47,7 +51,7 @@ export function Header({ searchData }: { searchData: SearchData }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        setMegaOpen(false);
+        setActiveMenu(null);
         setMobileOpen(false);
       }
     };
@@ -59,14 +63,17 @@ export function Header({ searchData }: { searchData: SearchData }) {
     document.body.style.overflow = mobileOpen ? "hidden" : "";
   }, [mobileOpen]);
 
-  const openMega = () => {
+  const cancelClose = () => {
     if (closeTimer.current) clearTimeout(closeTimer.current);
+  };
+  const openMenu = (key: "all" | string) => {
+    cancelClose();
     setSearchOpen(false);
-    setMegaOpen(true);
+    setActiveMenu(key);
   };
   const scheduleClose = () => {
-    if (closeTimer.current) clearTimeout(closeTimer.current);
-    closeTimer.current = setTimeout(() => setMegaOpen(false), 140);
+    cancelClose();
+    closeTimer.current = setTimeout(() => setActiveMenu(null), 140);
   };
 
   return (
@@ -121,7 +128,7 @@ export function Header({ searchData }: { searchData: SearchData }) {
       <header
         className={cn(
           "sticky top-0 z-50 bg-canvas transition-shadow duration-300",
-          scrolled || megaOpen ? "shadow-[0_8px_28px_-18px_rgb(8_20_36/0.35)]" : "border-b border-line",
+          scrolled || menuOpen ? "shadow-[0_8px_28px_-18px_rgb(8_20_36/0.35)]" : "border-b border-line",
         )}
         onMouseLeave={scheduleClose}
       >
@@ -146,7 +153,7 @@ export function Header({ searchData }: { searchData: SearchData }) {
               open={searchOpen}
               onOpenChange={(next) => {
                 setSearchOpen(next);
-                if (next) setMegaOpen(false);
+                if (next) setActiveMenu(null);
               }}
             />
           </div>
@@ -203,83 +210,149 @@ export function Header({ searchData }: { searchData: SearchData }) {
           </div>
         </div>
 
-        {/* Row 2: All Categories mega trigger + direct category links */}
+        {/* Row 2: All Categories mega trigger + direct category links with contextual hover panels */}
         <div className="hidden border-t border-line bg-canvas lg:block">
           <div className="container-site flex h-11 items-center gap-1">
             <button
               className={cn(
                 "mr-2 inline-flex items-center gap-1.5 rounded-ctrl px-3 py-1.5 text-sm font-medium text-ink transition-colors hover:bg-surface",
-                megaOpen && "bg-surface",
+                activeMenu === "all" && "bg-surface",
               )}
-              aria-expanded={megaOpen}
-              aria-controls="mega-menu"
-              onMouseEnter={openMega}
-              onClick={() => setMegaOpen((v) => !v)}
+              aria-expanded={activeMenu === "all"}
+              aria-controls="nav-mega-panel"
+              onMouseEnter={() => openMenu("all")}
+              onClick={() => setActiveMenu((v) => (v === "all" ? null : "all"))}
             >
-              All Categories <ChevronDown className={cn("h-3.5 w-3.5 transition-transform duration-200", megaOpen && "rotate-180")} />
+              All Categories <ChevronDown className={cn("h-3.5 w-3.5 transition-transform duration-200", activeMenu === "all" && "rotate-180")} />
             </button>
             <span className="mr-2 h-4 w-px bg-line" aria-hidden />
             <nav aria-label="Furniture categories" className="no-scrollbar flex flex-1 items-center justify-between gap-1 overflow-x-auto">
-              {categoryNav.map((l) => (
-                <Link
-                  key={l.href}
-                  href={l.href}
-                  onMouseEnter={scheduleClose}
-                  className={cn(
-                    "relative inline-flex items-center gap-1.5 whitespace-nowrap rounded-ctrl px-2.5 py-1.5 text-[0.86rem] font-medium transition-colors after:absolute after:bottom-0.5 after:left-2.5 after:right-2.5 after:h-[1.5px] after:origin-left after:scale-x-0 after:bg-ink after:transition-transform after:duration-250 hover:bg-surface hover:text-ink hover:after:scale-x-100",
-                    l.accent ? "text-ink" : "text-ink-2",
-                  )}
-                >
-                  {l.accent && <span className="h-1.5 w-1.5 rounded-full bg-highlight" aria-hidden />}
-                  {l.label}
-                </Link>
-              ))}
+              {categoryNav.map((l) => {
+                const isActive = activeMenu === l.href;
+                return (
+                  <Link
+                    key={l.href}
+                    href={l.href}
+                    onMouseEnter={() => (l.menu ? openMenu(l.href) : scheduleClose())}
+                    onClick={() => setActiveMenu(null)}
+                    className={cn(
+                      "relative inline-flex items-center gap-1.5 whitespace-nowrap rounded-ctrl px-2.5 py-1.5 text-[0.86rem] font-medium transition-colors after:absolute after:bottom-0.5 after:left-2.5 after:right-2.5 after:h-[1.5px] after:origin-left after:scale-x-0 after:bg-ink after:transition-transform after:duration-250 hover:bg-surface hover:text-ink hover:after:scale-x-100",
+                      l.accent ? "text-ink" : "text-ink-2",
+                      isActive && "bg-surface text-ink after:scale-x-100",
+                    )}
+                  >
+                    {l.accent && <span className="h-1.5 w-1.5 rounded-full bg-highlight" aria-hidden />}
+                    {l.label}
+                  </Link>
+                );
+              })}
             </nav>
           </div>
         </div>
 
-        {/* All Categories 4-column Mega Menu */}
+        {/* Unified Mega / Category Hover Panel */}
         <AnimatePresence>
-          {megaOpen && (
+          {menuOpen && (
             <motion.div
-              id="mega-menu"
+              id="nav-mega-panel"
               initial={{ opacity: 0, y: -6 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
               className="absolute inset-x-0 top-full hidden border-b border-line bg-canvas shadow-float lg:block"
-              onMouseEnter={openMega}
+              onMouseEnter={cancelClose}
             >
-              <div className="container-site grid grid-cols-12 gap-8 py-8">
-                <div className="col-span-8 grid grid-cols-4 gap-6">
-                  {megaMenu.map((col) => (
-                    <div key={col.title}>
-                      <p className="mb-3 text-xs font-semibold uppercase tracking-[0.1em] text-muted">{col.title}</p>
-                      <ul className="space-y-2">
-                        {col.links.map((l) => (
-                          <li key={l.href}>
-                            <Link href={l.href} onClick={() => setMegaOpen(false)} className="link-underline text-sm text-ink-2 hover:text-ink">
-                              {l.label}
-                            </Link>
-                            {l.note && (
-                              <span className="ml-2 rounded bg-accent-soft px-1.5 py-0.5 text-[0.68rem] font-medium text-accent">{l.note}</span>
-                            )}
-                          </li>
-                        ))}
-                      </ul>
+              {activeMenu === "all" ? (
+                <div className="container-site grid grid-cols-12 gap-8 py-8">
+                  <div className="col-span-8 grid grid-cols-4 gap-6">
+                    {megaMenu.map((col) => (
+                      <div key={col.title}>
+                        <p className="mb-3 text-xs font-semibold uppercase tracking-[0.1em] text-muted">{col.title}</p>
+                        <ul className="space-y-2">
+                          {col.links.map((l) => (
+                            <li key={l.href}>
+                              <Link href={l.href} onClick={() => setActiveMenu(null)} className="link-underline text-sm text-ink-2 hover:text-ink">
+                                {l.label}
+                              </Link>
+                              {l.note && (
+                                <span className="ml-2 rounded bg-accent-soft px-1.5 py-0.5 text-[0.68rem] font-medium text-accent">{l.note}</span>
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
+                  <Link href="/custom" onClick={() => setActiveMenu(null)} className="group col-span-4 overflow-hidden rounded-card border border-line bg-band transition-shadow hover:shadow-card">
+                    <div className="relative aspect-[16/9] overflow-hidden">
+                      <Image src="/images/bedroom-calm.jpg" alt="" fill sizes="30vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />
                     </div>
-                  ))}
+                    <div className="p-4">
+                      <p className="display-heading text-lg font-medium">Custom Made to Measure</p>
+                      <p className="mt-1 text-sm text-ink-2">Pick size, solid wood and upholstery. Crafted in 3–4 weeks.</p>
+                    </div>
+                  </Link>
                 </div>
-                <Link href="/custom" onClick={() => setMegaOpen(false)} className="group col-span-4 overflow-hidden rounded-card border border-line bg-band transition-shadow hover:shadow-card">
-                  <div className="relative aspect-[16/9] overflow-hidden">
-                    <Image src="/images/bedroom-calm.jpg" alt="" fill sizes="30vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />
+              ) : activeCategory?.menu ? (
+                <div className="container-site grid grid-cols-12 gap-8 py-7">
+                  <div
+                    className={cn(
+                      "col-span-8 grid gap-8",
+                      activeCategory.menu.columns.length === 3
+                        ? "grid-cols-3"
+                        : activeCategory.menu.columns.length === 2
+                          ? "grid-cols-2"
+                          : "grid-cols-1",
+                    )}
+                  >
+                    {activeCategory.menu.columns.map((col) => (
+                      <div key={col.title}>
+                        <p className="mb-3 text-xs font-semibold uppercase tracking-[0.1em] text-muted">{col.title}</p>
+                        <ul className="space-y-2">
+                          {col.links.map((l) => (
+                            <li key={l.href}>
+                              <Link
+                                href={l.href}
+                                onClick={() => setActiveMenu(null)}
+                                className="link-underline text-sm text-ink-2 transition-colors hover:text-ink"
+                              >
+                                {l.label}
+                              </Link>
+                              {l.note && (
+                                <span className="ml-2 rounded bg-accent-soft px-1.5 py-0.5 text-[0.68rem] font-medium text-accent">{l.note}</span>
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
                   </div>
-                  <div className="p-4">
-                    <p className="display-heading text-lg font-medium">Custom Made to Measure</p>
-                    <p className="mt-1 text-sm text-ink-2">Pick size, solid wood and upholstery. Crafted in 3–4 weeks.</p>
-                  </div>
-                </Link>
-              </div>
+
+                  <Link
+                    href={activeCategory.menu.feature.href}
+                    onClick={() => setActiveMenu(null)}
+                    className="group col-span-4 overflow-hidden rounded-card border border-line bg-band transition-all duration-300 hover:border-ink/20 hover:shadow-card"
+                  >
+                    <div className="relative aspect-[16/9] overflow-hidden">
+                      <Image
+                        src={activeCategory.menu.feature.image}
+                        alt=""
+                        fill
+                        sizes="30vw"
+                        className="object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                    </div>
+                    <div className="p-4">
+                      <p className="display-heading text-base font-medium text-ink">{activeCategory.menu.feature.title}</p>
+                      <p className="mt-1 text-xs leading-relaxed text-ink-2">{activeCategory.menu.feature.subtitle}</p>
+                      <span className="mt-2.5 inline-flex items-center gap-1.5 text-xs font-semibold text-ink">
+                        {activeCategory.menu.feature.cta}{" "}
+                        <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1" />
+                      </span>
+                    </div>
+                  </Link>
+                </div>
+              ) : null}
             </motion.div>
           )}
         </AnimatePresence>

@@ -49,7 +49,7 @@ export function HeroBanner() {
               fill
               priority={i === 0}
               quality={92}
-              sizes="(min-width: 1280px) 1344px, 96vw"
+              sizes="(min-width: 1280px) 1400px, 96vw"
               className="object-cover object-center"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#081424]/82 via-[#081424]/25 to-transparent" />
