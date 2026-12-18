@@ -4,6 +4,7 @@ import { CartDrawer } from "@/components/layout/CartDrawer";
 import { FloatingContact } from "@/components/layout/FloatingContact";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
+import { getCategories, getProducts } from "@/lib/api";
 import { site } from "@/lib/site";
 import "./globals.css";
 
@@ -51,14 +52,16 @@ export const viewport: Viewport = {
   themeColor: "#ffffff",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const [categories, productList] = await Promise.all([getCategories(), getProducts({ pageSize: 50 })]);
+
   return (
     <html lang="en-NP" className={`${dmSans.variable} ${geist.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
       </head>
       <body className="flex min-h-svh flex-col bg-canvas text-ink">
-        <Header />
+        <Header searchData={{ categories, products: productList.items }} />
         <main id="main" className="flex-1">
           {children}
         </main>

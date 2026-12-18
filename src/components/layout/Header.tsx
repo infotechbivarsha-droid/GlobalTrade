@@ -1,32 +1,36 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { ChevronDown, Heart, MapPin, Menu, Package, Phone, Search, ShoppingBag, User, X } from "lucide-react";
+import { ArrowRight, ChevronDown, Heart, MapPin, Menu, Package, Phone, Search, ShoppingBag, User, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/brand/Logo";
+import { HeaderSearch, type SearchData } from "@/components/layout/HeaderSearch";
 import { useHydrated } from "@/components/ui/motion";
-import { categoryNav, megaMenu } from "@/lib/nav";
+import { topNav, type TopNavItem } from "@/lib/nav";
 import { site } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { useCart, useWishlist } from "@/store";
 
 /**
- * Two-row storefront header (Wooden Street / HomeTown / Article / Jaya pattern):
- * Row 0: Slim dark utility strip (showroom, Valley delivery, phone, track order)
- * Row 1: Logo + wide always-visible search bar + Showroom / Account / Wishlist / Cart
- * Row 2: Dedicated category navigation bar + clean mega-menu
+ * Refined 2-row storefront header:
+ * - Row 0: Minimal 1-line announcement bar (delivery + Track Order + Phone — zero duplicates)
+ * - Row 1: True 3-column grid (Logo left · perfectly centered Live Search · uniform utility actions right)
+ * - Row 2: Curated 9-item category bar with per-category mega menus
  */
-export function Header() {
+export function Header({ searchData }: { searchData: SearchData }) {
   const [scrolled, setScrolled] = useState(false);
-  const [megaOpen, setMegaOpen] = useState(false);
+  const [activeKey, setActiveKey] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileExpanded, setMobileExpanded] = useState<string | null>("living");
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hydrated = useHydrated();
   const cartCount = useCart((s) => s.lines.reduce((n, l) => n + l.quantity, 0));
   const openCart = useCart((s) => s.open);
   const wishCount = useWishlist((s) => s.ids.length);
+
+  const activeItem: TopNavItem | undefined = topNav.find((n) => n.key === activeKey && n.mega);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 36);
@@ -36,7 +40,12 @@ export function Header() {
   }, []);
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && (setMegaOpen(false), setMobileOpen(false));
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setActiveKey(null);
+        setMobileOpen(false);
+      }
+    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
@@ -45,38 +54,41 @@ export function Header() {
     document.body.style.overflow = mobileOpen ? "hidden" : "";
   }, [mobileOpen]);
 
-  const openMega = () => {
+  const openMenu = (key: string) => {
     if (closeTimer.current) clearTimeout(closeTimer.current);
-    setMegaOpen(true);
+    setActiveKey(key);
+  };
+  const keepMenu = () => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
   };
   const scheduleClose = () => {
-    closeTimer.current = setTimeout(() => setMegaOpen(false), 140);
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    closeTimer.current = setTimeout(() => setActiveKey(null), 150);
   };
 
   return (
     <>
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded focus:bg-ink focus:px-4 focus:py-2 focus:text-white">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded focus:bg-ink focus:px-4 focus:py-2 focus:text-white"
+      >
         Skip to content
       </a>
 
-      {/* Utility bar */}
+      {/* Row 0: Minimal 1-line announcement bar (no duplicates) */}
       <div className="bg-chrome text-white">
         <div className="container-site flex h-9 items-center justify-between gap-4 text-xs">
-          <div className="hidden items-center gap-5 text-white/80 md:flex">
-            <Link href="/visit" className="inline-flex items-center gap-1.5 hover:text-white">
-              <MapPin className="h-3.5 w-3.5 text-highlight" /> Kathmandu Showroom · {site.hours}
-            </Link>
-            <Link href="/business" className="hover:text-white">Bulk &amp; Business Orders</Link>
-          </div>
-          <p className="mx-auto text-center text-white/95 md:mx-0">
-            Free delivery &amp; assembly in Kathmandu Valley · eSewa, Khalti, COD &amp; 0% EMI
+          <p className="mx-auto text-center text-white/90 md:mx-0 md:text-left">
+            Free delivery &amp; assembly in Kathmandu Valley
+            <span className="mx-2 text-white/35">·</span>
+            <span className="hidden sm:inline text-white/75">eSewa, Khalti, COD &amp; 0% EMI</span>
           </p>
-          <div className="hidden items-center gap-5 text-white/80 lg:flex">
-            <Link href="/track" className="inline-flex items-center gap-1.5 hover:text-white">
-              <Package className="h-3.5 w-3.5" /> Track Order
+          <div className="hidden items-center gap-5 text-white/80 md:flex">
+            <Link href="/track" className="inline-flex items-center gap-1.5 transition-colors hover:text-white">
+              <Package className="h-3.5 w-3.5 text-highlight" /> Track Order
             </Link>
-            <a href={site.phoneHref} className="inline-flex items-center gap-1.5 hover:text-white">
-              <Phone className="h-3.5 w-3.5" /> {site.phone}
+            <a href={site.phoneHref} className="inline-flex items-center gap-1.5 transition-colors hover:text-white">
+              <Phone className="h-3.5 w-3.5 text-highlight" /> {site.phone}
             </a>
           </div>
         </div>
@@ -86,70 +98,74 @@ export function Header() {
       <header
         className={cn(
           "sticky top-0 z-50 bg-canvas transition-shadow duration-300",
-          scrolled || megaOpen ? "shadow-[0_6px_24px_-16px_rgb(20_18_16/0.35)]" : "border-b border-line",
+          scrolled || activeItem ? "shadow-[0_8px_28px_-18px_rgb(8_20_36/0.35)]" : "border-b border-line",
         )}
         onMouseLeave={scheduleClose}
       >
-        {/* Row 1: Logo + Wide Search + Utility actions */}
-        <div className="container-site flex h-[4.25rem] items-center gap-4 lg:gap-8">
-          <button className="-ml-2 rounded-ctrl p-2 lg:hidden" aria-label="Open menu" onClick={() => setMobileOpen(true)}>
-            <Menu className="h-5 w-5" />
-          </button>
-
-          <Link href="/" aria-label={`${site.name} — home`} className="shrink-0">
-            <Logo />
-          </Link>
-
-          {/* Prominent search bar — always visible on desktop (key pattern in 11/15 favorite sites) */}
-          <form action="/search" role="search" className="relative mx-auto hidden max-w-xl flex-1 md:block">
-            <label htmlFor="site-search" className="sr-only">Search furniture</label>
-            <input
-              id="site-search"
-              name="q"
-              placeholder="Search sofas, beds, dining tables, office chairs…"
-              className="h-10 w-full rounded-ctrl border border-line bg-surface pl-4 pr-11 text-sm text-ink placeholder:text-muted transition-colors focus:border-ink/40 focus:bg-white focus:outline-none"
-            />
+        {/* Row 1: True 3-column grid for perfectly centered search */}
+        <div className="container-site grid h-[4.25rem] grid-cols-[auto_1fr_auto] items-center gap-4 lg:grid-cols-[1fr_minmax(0,34rem)_1fr] lg:gap-6">
+          {/* Left: Mobile menu + Stacked Logo */}
+          <div className="flex items-center gap-2">
             <button
-              type="submit"
-              aria-label="Search"
-              className="absolute right-1 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-ctrl text-ink-2 transition-colors hover:bg-ink hover:text-white"
+              className="-ml-2 rounded-ctrl p-2 text-ink transition-colors hover:bg-surface lg:hidden"
+              aria-label="Open menu"
+              onClick={() => setMobileOpen(true)}
             >
-              <Search className="h-4 w-4" />
+              <Menu className="h-5 w-5" />
             </button>
-          </form>
-
-          {/* Right actions */}
-          <div className="ml-auto flex items-center gap-1 sm:gap-2">
-            <Link href="/search" aria-label="Search" className="rounded-ctrl p-2 hover:bg-surface md:hidden">
-              <Search className="h-5 w-5" />
+            <Link href="/" aria-label={`${site.name} — home`} className="shrink-0">
+              <Logo />
             </Link>
+          </div>
+
+          {/* Center: Live Typeahead Search */}
+          <div className="hidden justify-center md:flex">
+            <HeaderSearch data={searchData} />
+          </div>
+
+          {/* Right: Consistent, balanced utility actions */}
+          <div className="flex items-center justify-end gap-1 sm:gap-1.5">
+            <Link href="/search" aria-label="Search" className="grid h-10 w-10 place-items-center rounded-ctrl text-ink transition-colors hover:bg-surface md:hidden">
+              <Search className="h-[19px] w-[19px]" strokeWidth={1.75} />
+            </Link>
+
             <Link
               href="/visit"
-              className="hidden items-center gap-1.5 rounded-ctrl px-2.5 py-2 text-sm text-ink-2 transition-colors hover:bg-surface hover:text-ink xl:inline-flex"
+              title="Kathmandu Showroom"
+              className="hidden h-10 items-center gap-1.5 rounded-ctrl px-3 text-sm font-medium text-ink-2 transition-colors hover:bg-surface hover:text-ink xl:inline-flex"
             >
-              <MapPin className="h-4 w-4 text-accent" /> Showroom
+              <MapPin className="h-4 w-4 text-ink" strokeWidth={1.75} />
+              <span>Showroom</span>
             </Link>
+
+            <span className="mx-1 hidden h-4 w-px bg-line xl:block" aria-hidden />
+
             <Link
               href="/account"
               aria-label="Account"
-              className="hidden items-center gap-1.5 rounded-ctrl px-2.5 py-2 text-sm text-ink-2 transition-colors hover:bg-surface hover:text-ink sm:inline-flex"
+              title="Account"
+              className="hidden h-10 w-10 place-items-center rounded-ctrl text-ink transition-colors hover:bg-surface sm:grid"
             >
-              <User className="h-4 w-4" /> <span className="hidden xl:inline">Account</span>
+              <User className="h-[19px] w-[19px]" strokeWidth={1.75} />
             </Link>
+
             <Link
               href="/wishlist"
               aria-label={`Wishlist${hydrated && wishCount ? `, ${wishCount} items` : ""}`}
-              className="relative rounded-ctrl p-2 text-ink-2 transition-colors hover:bg-surface hover:text-ink"
+              title="Wishlist"
+              className="relative grid h-10 w-10 place-items-center rounded-ctrl text-ink transition-colors hover:bg-surface"
             >
-              <Heart className="h-[19px] w-[19px]" />
+              <Heart className="h-[19px] w-[19px]" strokeWidth={1.75} />
               {hydrated && wishCount > 0 && <CountBadge>{wishCount}</CountBadge>}
             </Link>
+
             <button
               onClick={openCart}
               aria-label={`Cart${hydrated && cartCount ? `, ${cartCount} items` : ""}`}
-              className="relative inline-flex items-center gap-2 rounded-ctrl border border-line bg-surface px-3 py-2 text-sm font-medium text-ink transition-all duration-200 hover:-translate-y-0.5 hover:border-ink hover:bg-ink hover:text-white"
+              title="Shopping Cart"
+              className="relative inline-flex h-10 items-center gap-2 rounded-ctrl px-3 text-sm font-medium text-ink transition-all duration-200 hover:bg-ink hover:text-white"
             >
-              <ShoppingBag className="h-[18px] w-[18px]" />
+              <ShoppingBag className="h-[19px] w-[19px]" strokeWidth={1.75} />
               <span className="hidden sm:inline">Cart</span>
               {hydrated && cartCount > 0 && (
                 <span className="grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1.5 text-[0.7rem] font-semibold text-white">
@@ -160,65 +176,78 @@ export function Header() {
           </div>
         </div>
 
-        {/* Row 2: Dedicated category nav bar */}
+        {/* Row 2: Curated 9-item Category Navigation Bar */}
         <div className="hidden border-t border-line bg-canvas lg:block">
-          <div className="container-site flex h-11 items-center gap-1">
-            <button
-              className={cn(
-                "mr-2 inline-flex items-center gap-1.5 rounded-ctrl px-3 py-1.5 text-sm font-medium transition-colors hover:bg-surface",
-                megaOpen && "bg-surface text-accent",
-              )}
-              aria-expanded={megaOpen}
-              aria-controls="mega-menu"
-              onMouseEnter={openMega}
-              onClick={() => setMegaOpen((v) => !v)}
-            >
-              All Categories <ChevronDown className={cn("h-3.5 w-3.5 transition-transform duration-200", megaOpen && "rotate-180")} />
-            </button>
-            <span className="mr-2 h-4 w-px bg-line" aria-hidden />
-            <nav aria-label="Furniture categories" className="no-scrollbar flex flex-1 items-center justify-between gap-1 overflow-x-auto">
-              {categoryNav.map((l) => (
+          <nav aria-label="Primary categories" className="container-site flex h-11 items-center justify-center gap-1 xl:gap-2">
+            {topNav.map((item) => {
+              const isOpen = activeKey === item.key && Boolean(item.mega);
+              return (
                 <Link
-                  key={l.href}
-                  href={l.href}
-                  onMouseEnter={scheduleClose}
+                  key={item.key}
+                  href={item.href}
+                  aria-expanded={item.mega ? isOpen : undefined}
+                  aria-controls={item.mega ? `mega-${item.key}` : undefined}
+                  onMouseEnter={() => (item.mega ? openMenu(item.key) : scheduleClose())}
+                  onFocus={() => (item.mega ? openMenu(item.key) : setActiveKey(null))}
+                  onClick={() => setActiveKey(null)}
                   className={cn(
-                    "relative whitespace-nowrap rounded-ctrl px-2.5 py-1.5 text-[0.86rem] font-medium transition-colors after:absolute after:bottom-0.5 after:left-2.5 after:right-2.5 after:h-[1.5px] after:origin-left after:scale-x-0 after:bg-ink after:transition-transform after:duration-250 hover:bg-surface hover:after:scale-x-100",
-                    l.accent ? "text-accent-mid after:bg-accent-mid" : "text-ink-2 hover:text-ink",
+                    "relative inline-flex h-11 items-center gap-1.5 whitespace-nowrap px-3.5 text-[0.88rem] font-medium transition-colors after:absolute after:bottom-0 after:left-3.5 after:right-3.5 after:h-[2px] after:origin-left after:bg-ink after:transition-transform after:duration-250",
+                    isOpen ? "text-ink after:scale-x-100" : "text-ink-2 after:scale-x-0 hover:text-ink hover:after:scale-x-100",
+                    item.highlight && "text-ink",
                   )}
                 >
-                  {l.label}
+                  {item.highlight && <span className="h-1.5 w-1.5 rounded-full bg-highlight" aria-hidden />}
+                  <span>{item.label}</span>
+                  {item.mega && (
+                    <ChevronDown className={cn("h-3.5 w-3.5 text-muted transition-transform duration-200", isOpen && "rotate-180 text-ink")} />
+                  )}
                 </Link>
-              ))}
-            </nav>
-          </div>
+              );
+            })}
+          </nav>
         </div>
 
-        {/* Mega menu */}
+        {/* Per-category Mega Menu */}
         <AnimatePresence>
-          {megaOpen && (
+          {activeItem?.mega && (
             <motion.div
-              id="mega-menu"
+              id={`mega-${activeItem.key}`}
               initial={{ opacity: 0, y: -6 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
               className="absolute inset-x-0 top-full hidden border-b border-line bg-canvas shadow-float lg:block"
-              onMouseEnter={openMega}
+              onMouseEnter={keepMenu}
             >
               <div className="container-site grid grid-cols-12 gap-8 py-8">
-                <div className="col-span-8 grid grid-cols-4 gap-6">
-                  {megaMenu.map((col) => (
+                {/* Tailored Subcategory Columns */}
+                <div
+                  className={cn(
+                    "col-span-7 grid gap-8",
+                    activeItem.mega.columns.length === 1
+                      ? "grid-cols-1"
+                      : activeItem.mega.columns.length === 2
+                        ? "grid-cols-2"
+                        : "grid-cols-3",
+                  )}
+                >
+                  {activeItem.mega.columns.map((col) => (
                     <div key={col.title}>
-                      <p className="mb-3 text-xs font-semibold uppercase tracking-[0.1em] text-muted">{col.title}</p>
-                      <ul className="space-y-2">
+                      <p className="mb-3.5 text-xs font-semibold uppercase tracking-[0.09em] text-muted">{col.title}</p>
+                      <ul className="space-y-2.5">
                         {col.links.map((l) => (
                           <li key={l.href}>
-                            <Link href={l.href} onClick={() => setMegaOpen(false)} className="link-underline text-sm text-ink-2 hover:text-ink">
+                            <Link
+                              href={l.href}
+                              onClick={() => setActiveKey(null)}
+                              className="link-underline text-sm text-ink-2 transition-colors hover:text-ink"
+                            >
                               {l.label}
                             </Link>
-                            {l.note && (
-                              <span className="ml-2 rounded bg-accent-soft px-1.5 py-0.5 text-[0.68rem] font-medium text-accent">{l.note}</span>
+                            {l.badge && (
+                              <span className="ml-2 rounded bg-accent-soft px-1.5 py-0.5 text-[0.68rem] font-semibold text-ink">
+                                {l.badge}
+                              </span>
                             )}
                           </li>
                         ))}
@@ -226,29 +255,75 @@ export function Header() {
                     </div>
                   ))}
                 </div>
-                <Link href="/custom" onClick={() => setMegaOpen(false)} className="group col-span-4 overflow-hidden rounded-card border border-line bg-band">
-                  <div className="relative aspect-[16/9] overflow-hidden">
-                    <Image src="/images/bedroom-calm.jpg" alt="" fill sizes="30vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />
-                  </div>
-                  <div className="p-4">
-                    <p className="display-heading text-lg font-medium">Custom Made to Measure</p>
-                    <p className="mt-1 text-sm text-ink-2">Pick size, solid wood and upholstery. Crafted in 3–4 weeks.</p>
-                  </div>
-                </Link>
+
+                {/* Featured Room / Category Visual Card */}
+                <div className="col-span-5">
+                  <Link
+                    href={activeItem.mega.featured.href}
+                    onClick={() => setActiveKey(null)}
+                    className="group grid overflow-hidden rounded-card border border-line bg-surface transition-all duration-300 hover:border-ink/25 hover:shadow-card sm:grid-cols-12"
+                  >
+                    <div className="relative min-h-[180px] overflow-hidden sm:col-span-6">
+                      <Image
+                        src={activeItem.mega.featured.image}
+                        alt={activeItem.mega.featured.title}
+                        fill
+                        sizes="22vw"
+                        className="object-cover transition-transform duration-700 ease-out-soft group-hover:scale-105"
+                      />
+                    </div>
+                    <div className="flex flex-col justify-between p-5 sm:col-span-6">
+                      <div>
+                        <p className="display-heading text-base text-ink">{activeItem.mega.featured.title}</p>
+                        <p className="mt-1.5 text-xs leading-relaxed text-ink-2">{activeItem.mega.featured.subtitle}</p>
+                      </div>
+                      <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-ink">
+                        {activeItem.mega.featured.cta}
+                        <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1" />
+                      </span>
+                    </div>
+                  </Link>
+                </div>
+              </div>
+
+              {/* Clean bottom strip inside mega menu */}
+              <div className="border-t border-line bg-surface/70">
+                <div className="container-site flex h-11 items-center justify-between text-xs">
+                  <Link
+                    href={activeItem.mega.footerLink.href}
+                    onClick={() => setActiveKey(null)}
+                    className="group inline-flex items-center gap-1.5 font-semibold text-ink hover:text-accent-mid"
+                  >
+                    {activeItem.mega.footerLink.label}
+                    <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
+                  </Link>
+                  <p className="text-muted">
+                    Need sizing help? Visit our Kathmandu showroom or call{" "}
+                    <a href={site.phoneHref} className="font-medium text-ink hover:underline">
+                      {site.phone}
+                    </a>
+                  </p>
+                </div>
               </div>
             </motion.div>
           )}
         </AnimatePresence>
       </header>
 
-      {/* Mobile drawer */}
+      {/* Mobile Drawer with Category Accordions */}
       <AnimatePresence>
         {mobileOpen && (
           <>
-            <motion.div className="fixed inset-0 z-[60] bg-ink/40 backdrop-blur-xs" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setMobileOpen(false)} />
+            <motion.div
+              className="fixed inset-0 z-[60] bg-ink/40 backdrop-blur-xs"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setMobileOpen(false)}
+            />
             <motion.nav
               aria-label="Mobile navigation"
-              className="fixed inset-y-0 left-0 z-[61] flex w-[86%] max-w-sm flex-col overflow-y-auto bg-canvas"
+              className="fixed inset-y-0 left-0 z-[61] flex w-[88%] max-w-sm flex-col overflow-y-auto bg-canvas"
               initial={{ x: "-100%" }}
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
@@ -261,25 +336,72 @@ export function Header() {
                 </button>
               </div>
               <div className="border-b border-line p-4">
-                <form action="/search" role="search" className="relative">
-                  <input name="q" placeholder="Search furniture…" className="h-10 w-full rounded-ctrl border border-line bg-surface pl-3.5 pr-10 text-sm" />
-                  <Search className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
-                </form>
+                <HeaderSearch data={searchData} />
               </div>
-              <div className="flex-1 space-y-6 p-4">
-                <ul className="space-y-1">
-                  {categoryNav.map((l) => (
-                    <li key={l.href}>
-                      <Link href={l.href} onClick={() => setMobileOpen(false)} className={cn("block rounded-ctrl px-2 py-2 text-base font-medium hover:bg-surface", l.accent && "text-accent")}>
-                        {l.label}
+
+              <div className="flex-1 divide-y divide-line px-4">
+                {topNav.map((item) => {
+                  const expanded = mobileExpanded === item.key;
+                  if (!item.mega) {
+                    return (
+                      <Link
+                        key={item.key}
+                        href={item.href}
+                        onClick={() => setMobileOpen(false)}
+                        className="flex items-center gap-2 py-3.5 text-base font-medium text-ink"
+                      >
+                        {item.highlight && <span className="h-1.5 w-1.5 rounded-full bg-highlight" />}
+                        {item.label}
                       </Link>
-                    </li>
-                  ))}
-                </ul>
+                    );
+                  }
+                  return (
+                    <div key={item.key} className="py-1">
+                      <button
+                        onClick={() => setMobileExpanded(expanded ? null : item.key)}
+                        aria-expanded={expanded}
+                        className="flex w-full items-center justify-between py-3 text-base font-medium text-ink"
+                      >
+                        <span>{item.label}</span>
+                        <ChevronDown className={cn("h-4 w-4 text-muted transition-transform", expanded && "rotate-180 text-ink")} />
+                      </button>
+                      {expanded && (
+                        <div className="space-y-4 pb-4 pl-2">
+                          {item.mega.columns.map((col) => (
+                            <div key={col.title}>
+                              <p className="mb-2 text-[0.7rem] font-semibold uppercase tracking-[0.08em] text-muted">{col.title}</p>
+                              <ul className="space-y-2">
+                                {col.links.map((l) => (
+                                  <li key={l.href}>
+                                    <Link
+                                      href={l.href}
+                                      onClick={() => setMobileOpen(false)}
+                                      className="text-sm text-ink-2 hover:text-ink"
+                                    >
+                                      {l.label}
+                                    </Link>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
-              <div className="space-y-2 border-t border-line p-4 text-sm text-ink-2">
-                <a href={site.phoneHref} className="flex items-center gap-2"><Phone className="h-4 w-4" /> {site.phone}</a>
-                <p className="flex items-center gap-2"><MapPin className="h-4 w-4" /> {site.hours}</p>
+
+              <div className="space-y-2.5 border-t border-line bg-surface p-4 text-sm text-ink-2">
+                <Link href="/visit" onClick={() => setMobileOpen(false)} className="flex items-center gap-2 font-medium text-ink">
+                  <MapPin className="h-4 w-4" /> Kathmandu Showroom · {site.hours}
+                </Link>
+                <a href={site.phoneHref} className="flex items-center gap-2">
+                  <Phone className="h-4 w-4" /> {site.phone}
+                </a>
+                <Link href="/track" onClick={() => setMobileOpen(false)} className="flex items-center gap-2">
+                  <Package className="h-4 w-4" /> Track Order
+                </Link>
               </div>
             </motion.nav>
           </>
@@ -291,7 +413,7 @@ export function Header() {
 
 function CountBadge({ children }: { children: React.ReactNode }) {
   return (
-    <span className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-accent px-1 text-[0.65rem] font-semibold text-white">
+    <span className="absolute right-0.5 top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-accent px-1 text-[0.65rem] font-semibold text-white">
       {children}
     </span>
   );
