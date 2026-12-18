@@ -6,6 +6,16 @@ import { CatalogView } from "@/components/catalog/CatalogView";
 import { ButtonLink } from "@/components/ui/Button";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { getAllProductsFull, getCategories, getRoomBySlug, getRooms } from "@/lib/api";
+import type { RoomSlug } from "@/lib/types";
+
+const ROOM_CATEGORY_SLUGS: Record<RoomSlug, string[]> = {
+  "living-room": ["sofas", "chairs", "tables", "tv-units", "decor"],
+  bedroom: ["beds", "wardrobes", "mattresses", "tables", "chairs"],
+  "dining-room": ["dining", "chairs", "tables", "storage", "decor"],
+  office: ["office-chairs", "office-desks", "tables", "chairs", "safes"],
+  outdoor: ["outdoor", "chairs", "tables", "decor", "dining"],
+  hospitality: ["chairs", "dining", "sofas", "office-desks", "outdoor"],
+};
 
 export async function generateStaticParams() {
   const rooms = await getRooms();
@@ -32,11 +42,16 @@ async function RoomContent({ params }: { params: Promise<{ room: string }> }) {
   if (!room) notFound();
 
   const items = allProducts.filter((p) => p.rooms.includes(room.slug));
+  const cutoutSlugs = ROOM_CATEGORY_SLUGS[room.slug] ?? [];
+  const roomCutouts = cutoutSlugs
+    .map((s) => categories.find((c) => c.slug === s))
+    .filter((c): c is NonNullable<typeof c> => Boolean(c));
 
   return (
     <>
       <PageHeader
         tone="photo"
+        compact
         title={room.name}
         description={`${room.tagline}. Delivered and assembled free across Kathmandu Valley.`}
         image={{ src: room.image.src, alt: room.image.alt }}
@@ -56,6 +71,7 @@ async function RoomContent({ params }: { params: Promise<{ room: string }> }) {
         products={items}
         fallbackProducts={allProducts}
         categories={categories}
+        roomCutouts={roomCutouts}
         collectionName={room.name}
         showCategoryFilter={true}
       />

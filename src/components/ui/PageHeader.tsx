@@ -15,6 +15,7 @@ export function PageHeader({
   actions,
   image,
   cutout,
+  compact = false,
   tone = "light",
   className,
 }: {
@@ -24,6 +25,7 @@ export function PageHeader({
   actions?: ReactNode;
   image?: { src: string; alt: string };
   cutout?: { src: string; alt: string };
+  compact?: boolean;
   tone?: "light" | "navy" | "photo";
   className?: string;
 }) {
@@ -33,7 +35,12 @@ export function PageHeader({
         <div className="relative overflow-hidden rounded-[4px] bg-chrome text-white">
           <Image src={image.src} alt={image.alt} fill priority sizes="100vw" className="object-cover object-center" />
           <div className="absolute inset-0 bg-gradient-to-r from-[#081424]/90 via-[#081424]/65 to-[#081424]/30" />
-          <div className="relative flex min-h-[260px] flex-col justify-end p-6 sm:p-10 md:min-h-[320px] lg:p-12">
+          <div
+            className={cn(
+              "relative flex flex-col justify-end p-6 sm:p-9 lg:px-12",
+              compact ? "min-h-[205px] md:min-h-[245px] lg:py-9" : "min-h-[260px] md:min-h-[320px] lg:py-12",
+            )}
+          >
             {breadcrumbs && <Breadcrumbs items={breadcrumbs} tone="dark" className="mb-4" />}
             <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
               <div className="max-w-2xl">

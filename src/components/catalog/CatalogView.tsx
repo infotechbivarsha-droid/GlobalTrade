@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowRight, Check, SlidersHorizontal, Sparkles, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, LayoutGrid, SlidersHorizontal, Sparkles, X } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
@@ -41,6 +42,7 @@ export function CatalogView({
   products,
   fallbackProducts = [],
   categories,
+  roomCutouts,
   activeCategorySlug,
   collectionName,
   showCategoryFilter = true,
@@ -49,6 +51,7 @@ export function CatalogView({
   products: Product[];
   fallbackProducts?: Product[];
   categories: Category[];
+  roomCutouts?: Category[];
   activeCategorySlug?: string;
   collectionName: string;
   showCategoryFilter?: boolean;
@@ -373,7 +376,95 @@ export function CatalogView({
   );
 
   return (
-    <section className="container-site py-10 md:py-12">
+    <section className="container-site py-8 md:py-10">
+      {/* Room Quick-Filter Floating Cutout Strip */}
+      {roomCutouts && roomCutouts.length > 0 && (
+        <div className="mb-8 border-b border-line pb-7">
+          <div className="no-scrollbar flex items-stretch gap-3 overflow-x-auto pb-1 sm:grid sm:grid-cols-3 md:grid-cols-6">
+            <button
+              type="button"
+              onClick={() => setSelectedCategory("all")}
+              className={cn(
+                "group flex min-w-[120px] flex-col items-center justify-center rounded-card border px-3 py-3 text-center transition-all duration-200 sm:min-w-0",
+                selectedCategory === "all"
+                  ? "border-ink bg-surface shadow-xs"
+                  : "border-transparent bg-canvas hover:border-line hover:bg-surface/60",
+              )}
+            >
+              <span
+                className={cn(
+                  "grid h-14 w-14 place-items-center rounded-full transition-colors",
+                  selectedCategory === "all" ? "bg-cta text-white" : "bg-surface text-ink group-hover:bg-accent-soft",
+                )}
+              >
+                <LayoutGrid className="h-5 w-5" />
+              </span>
+              <span className="mt-2.5 text-xs font-semibold text-ink">All {collectionName}</span>
+              <span className="mt-0.5 text-[0.7rem] text-muted">{products.length} pieces</span>
+            </button>
+
+            {roomCutouts.map((c) => {
+              const inRoomCount = products.filter((p) => p.categorySlug === c.slug).length;
+              const isActive = selectedCategory === c.slug;
+
+              if (inRoomCount === 0) {
+                return (
+                  <Link
+                    key={c.id}
+                    href={`/${c.slug}`}
+                    className="group flex min-w-[120px] flex-col items-center justify-between rounded-card border border-transparent bg-canvas px-3 py-3 text-center transition-all duration-200 hover:border-line hover:bg-surface/60 sm:min-w-0"
+                  >
+                    <span className="relative h-20 w-full">
+                      <Image
+                        src={c.image.src}
+                        alt={c.image.alt}
+                        fill
+                        sizes="160px"
+                        className="object-contain mix-blend-multiply transition-transform duration-300 group-hover:-translate-y-1 group-hover:scale-105"
+                      />
+                    </span>
+                    <span className="mt-2 inline-flex items-center gap-0.5 text-xs font-medium text-ink">
+                      {c.name} <ArrowUpRight className="h-3 w-3 text-muted" />
+                    </span>
+                    <span className="mt-0.5 text-[0.7rem] text-muted">Browse all</span>
+                  </Link>
+                );
+              }
+
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => setSelectedCategory(isActive ? "all" : c.slug)}
+                  className={cn(
+                    "group flex min-w-[120px] flex-col items-center justify-between rounded-card border px-3 py-3 text-center transition-all duration-200 sm:min-w-0",
+                    isActive
+                      ? "border-ink bg-surface shadow-xs"
+                      : "border-transparent bg-canvas hover:border-line hover:bg-surface/60",
+                  )}
+                >
+                  <span className="relative h-20 w-full">
+                    <Image
+                      src={c.image.src}
+                      alt={c.image.alt}
+                      fill
+                      sizes="160px"
+                      className="object-contain mix-blend-multiply transition-transform duration-300 group-hover:-translate-y-1 group-hover:scale-105"
+                    />
+                  </span>
+                  <span className={cn("mt-2 text-xs text-ink", isActive ? "font-semibold" : "font-medium")}>
+                    {c.name}
+                  </span>
+                  <span className="mt-0.5 text-[0.7rem] text-muted">
+                    {inRoomCount} {inRoomCount === 1 ? "piece" : "pieces"}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       {/* Toolbar */}
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-line pb-4">
         <div className="flex flex-wrap items-center gap-2.5">
