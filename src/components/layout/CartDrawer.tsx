@@ -40,7 +40,7 @@ export function CartDrawer() {
             transition={{ type: "spring", damping: 34, stiffness: 320 }}
           >
             <div className="flex items-center justify-between border-b border-line px-5 py-4">
-              <p className="serif-heading text-xl font-medium">Your Cart</p>
+              <p className="display-heading text-xl font-medium">Your Cart</p>
               <button onClick={close} aria-label="Close cart" className="rounded-ctrl p-2 hover:bg-surface">
                 <X className="h-5 w-5" />
               </button>
@@ -49,7 +49,7 @@ export function CartDrawer() {
             {lines.length === 0 ? (
               <div className="flex flex-1 flex-col items-center justify-center gap-4 p-10 text-center">
                 <ShoppingBag className="h-10 w-10 text-muted" />
-                <p className="serif-heading text-xl font-medium">Your cart is empty</p>
+                <p className="display-heading text-xl font-medium">Your cart is empty</p>
                 <p className="text-sm text-ink-2">Explore our sofas, beds, dining sets and more.</p>
                 <ButtonLink href="/sofas" onClick={close}>Browse Sofas</ButtonLink>
               </div>

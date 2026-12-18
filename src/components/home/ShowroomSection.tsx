@@ -24,7 +24,7 @@ export function ShowroomSection() {
         </div>
 
         <div className="flex flex-col justify-center p-7 md:p-11 lg:col-span-6">
-          <h2 id="visit-title" className="serif-heading text-h2 font-medium text-ink">
+          <h2 id="visit-title" className="display-heading text-h2 font-medium text-ink">
             Experience Our Kathmandu Showroom
           </h2>
           <p className="mt-3 text-[0.95rem] text-ink-2">

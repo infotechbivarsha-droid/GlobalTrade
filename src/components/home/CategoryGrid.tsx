@@ -1,15 +1,40 @@
-import { ArrowRight } from "lucide-react";
+"use client";
+
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import type { Category } from "@/lib/types";
 
 /**
- * Clean 6×2 Shop by Category grid with isolated studio furniture cutouts
- * floating directly on pure white — no card boxes, borders, or room clutter.
+ * Horizontal slider for Shop by Category (replaces "View All").
+ * Plain isolated colorful studio cutouts directly on pure white,
+ * with crisp arrow controls and smooth snap scrolling.
  */
 export function CategoryGrid({ categories }: { categories: Category[] }) {
-  const top12 = categories.slice(0, 12);
+  const rail = useRef<HTMLUListElement>(null);
+  const [canPrev, setCanPrev] = useState(false);
+  const [canNext, setCanNext] = useState(true);
+
+  const sync = () => {
+    const el = rail.current;
+    if (!el) return;
+    setCanPrev(el.scrollLeft > 4);
+    setCanNext(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+  };
+
+  useEffect(() => {
+    sync();
+    window.addEventListener("resize", sync, { passive: true });
+    return () => window.removeEventListener("resize", sync);
+  }, []);
+
+  const step = (dir: -1 | 1) => {
+    const el = rail.current;
+    if (!el) return;
+    el.scrollBy({ left: dir * el.clientWidth * 0.72, behavior: "smooth" });
+  };
 
   return (
     <section className="container-site mt-14 md:mt-16" aria-labelledby="cat-title">
@@ -17,23 +42,45 @@ export function CategoryGrid({ categories }: { categories: Category[] }) {
         title={<span id="cat-title">Shop by Category</span>}
         description="Everything for your home, office and hospitality spaces."
         action={
-          <Link href="/sofas" className="inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:underline underline-offset-4">
-            View All ({categories.length}) <ArrowRight className="h-4 w-4" />
-          </Link>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => step(-1)}
+              disabled={!canPrev}
+              aria-label="Previous categories"
+              className="grid h-10 w-10 place-items-center rounded-ctrl border border-line bg-canvas text-ink transition-colors hover:border-accent hover:text-accent disabled:opacity-35 disabled:hover:border-line disabled:hover:text-ink"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+            <button
+              onClick={() => step(1)}
+              disabled={!canNext}
+              aria-label="Next categories"
+              className="grid h-10 w-10 place-items-center rounded-ctrl border border-line bg-canvas text-ink transition-colors hover:border-accent hover:text-accent disabled:opacity-35 disabled:hover:border-line disabled:hover:text-ink"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
+          </div>
         }
       />
 
-      <ul className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 lg:gap-x-6 lg:gap-y-10">
-        {top12.map((c) => (
-          <li key={c.id}>
+      <ul
+        ref={rail}
+        onScroll={sync}
+        className="no-scrollbar -mx-2 flex snap-x snap-mandatory gap-5 overflow-x-auto px-2 pb-3"
+      >
+        {categories.slice(0, 12).map((c) => (
+          <li
+            key={c.id}
+            className="w-[46%] shrink-0 snap-start sm:w-[30%] md:w-[22.5%] lg:w-[15.2%]"
+          >
             <Link href={`/${c.slug}`} className="group flex flex-col items-center text-center">
               <div className="relative aspect-[5/4] w-full">
                 <Image
                   src={c.image.src}
                   alt={c.image.alt}
                   fill
-                  sizes="(min-width: 1024px) 16vw, (min-width: 768px) 24vw, 48vw"
-                  className="object-contain transition-transform duration-500 ease-out-soft group-hover:-translate-y-1 group-hover:scale-[1.04]"
+                  sizes="(min-width: 1024px) 16vw, (min-width: 768px) 23vw, 46vw"
+                  className="object-contain transition-transform duration-500 ease-out-soft group-hover:-translate-y-1 group-hover:scale-[1.05]"
                 />
               </div>
               <p className="mt-2.5 text-sm font-medium text-ink transition-colors group-hover:text-accent">{c.name}</p>

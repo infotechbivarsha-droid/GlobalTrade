@@ -1,6 +1,6 @@
 "use client";
 
-import { Heart, Plus, Star } from "lucide-react";
+import { Heart, Plus } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
@@ -18,9 +18,10 @@ const badgeLabel: Record<ProductBadge, string> = {
 };
 
 /**
- * Clean storefront product card (Ferm Living × Wooden Street × Normann pattern):
- * Sharp 8px frame, studio surface, clear NPR price + MRP + % off, swatches,
- * and always-accessible outlined '+ Add to Cart' or 'Request Quote' action.
+ * Clean storefront product card:
+ * - Natural 3:2 frame so furniture arms, legs, and headboards are never cropped off
+ * - No star ratings; color swatches live neatly on the title row (top-right)
+ * - Direct '+ Add to Cart' or 'Request Quote' action
  */
 export function ProductCard({ product, priority = false, className }: { product: ProductSummary; priority?: boolean; className?: string }) {
   const [swatch, setSwatch] = useState(product.swatches[0]);
@@ -34,15 +35,15 @@ export function ProductCard({ product, priority = false, className }: { product:
 
   return (
     <article className={cn("group flex flex-col", className)}>
-      <div className="relative aspect-[4/4] overflow-hidden rounded-card bg-surface">
+      <div className="relative aspect-[3/2] overflow-hidden rounded-card bg-surface">
         <Link href={href} aria-label={product.name} className="absolute inset-0">
           <Image
             src={img.src}
             alt={img.alt}
             fill
             priority={priority}
-            sizes="(min-width: 1280px) 23vw, (min-width: 768px) 32vw, 50vw"
-            className="object-cover transition-transform duration-700 ease-out-soft group-hover:scale-[1.04]"
+            sizes="(min-width: 1280px) 23vw, (min-width: 768px) 32vw, 90vw"
+            className="object-cover transition-transform duration-700 ease-out-soft group-hover:scale-[1.03]"
           />
         </Link>
 
@@ -70,34 +71,14 @@ export function ProductCard({ product, priority = false, className }: { product:
         </button>
       </div>
 
-      {/* Meta */}
+      {/* Meta: Title + Color swatches right-aligned (replaces star rating) */}
       <div className="mt-3 flex flex-1 flex-col">
-        <div className="flex items-start justify-between gap-2">
-          <h3 className="truncate text-[0.95rem] font-medium text-ink">
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="min-w-0 truncate text-[0.95rem] font-medium text-ink">
             <Link href={href} className="hover:underline underline-offset-4">{product.name}</Link>
           </h3>
-          {product.rating && (
-            <span className="flex shrink-0 items-center gap-1 text-xs font-medium text-ink-2" aria-label={`Rated ${product.rating.average} out of 5`}>
-              <Star className="h-3.5 w-3.5 fill-highlight text-highlight" /> {product.rating.average}
-            </span>
-          )}
-        </div>
-        <p className="mt-0.5 truncate text-xs text-muted">{product.subtitle}</p>
-
-        {/* Price + swatches */}
-        <div className="mt-2.5 flex items-center justify-between gap-2">
-          <p className="flex items-baseline gap-2">
-            {product.quoteOnly ? (
-              <span className="text-sm font-semibold text-ink">Price on request</span>
-            ) : (
-              <>
-                <span className="text-[0.95rem] font-semibold text-ink tabular-nums">{formatNPR(product.price)}</span>
-                {off > 0 && <s className="text-xs text-muted tabular-nums">{formatNPR(product.compareAtPrice!)}</s>}
-              </>
-            )}
-          </p>
-          {product.swatches.length > 1 && (
-            <div className="flex items-center gap-1.5" role="radiogroup" aria-label="Finish">
+          {product.swatches.length > 0 && (
+            <div className="flex shrink-0 items-center gap-1.5" role="radiogroup" aria-label="Color options">
               {product.swatches.map((s) => (
                 <button
                   key={s.id}
@@ -107,7 +88,7 @@ export function ProductCard({ product, priority = false, className }: { product:
                   title={s.name}
                   onClick={() => setSwatch(s)}
                   className={cn(
-                    "h-4 w-4 rounded-full border border-ink/20 ring-offset-2 ring-offset-canvas transition-shadow",
+                    "h-3.5 w-3.5 rounded-full border border-ink/20 ring-offset-2 ring-offset-canvas transition-shadow",
                     swatch?.id === s.id && "ring-1 ring-ink",
                   )}
                   style={{ backgroundColor: s.hex }}
@@ -116,8 +97,21 @@ export function ProductCard({ product, priority = false, className }: { product:
             </div>
           )}
         </div>
+        <p className="mt-0.5 truncate text-xs text-muted">{product.subtitle}</p>
 
-        {/* Always-visible clean add-to-cart / quote button (Ferm Living + Guchaa pattern) */}
+        {/* Price */}
+        <p className="mt-2 flex items-baseline gap-2">
+          {product.quoteOnly ? (
+            <span className="text-sm font-semibold text-ink">Price on request</span>
+          ) : (
+            <>
+              <span className="text-[0.95rem] font-semibold text-ink tabular-nums">{formatNPR(product.price)}</span>
+              {off > 0 && <s className="text-xs text-muted tabular-nums">{formatNPR(product.compareAtPrice!)}</s>}
+            </>
+          )}
+        </p>
+
+        {/* Action */}
         <div className="mt-3 pt-1">
           {product.quoteOnly ? (
             <Link

@@ -17,7 +17,7 @@ export function ShopTheLook({ look, products }: { look: Look; products: ProductS
     <section className="container-site mt-16 md:mt-20" aria-labelledby="look-title">
       <div className="grid gap-8 lg:grid-cols-12 lg:items-center">
         <div className="lg:col-span-4">
-          <h2 id="look-title" className="serif-heading text-h2 font-medium text-ink">
+          <h2 id="look-title" className="display-heading text-h2 font-medium text-ink">
             Shop the Room: {look.title}
           </h2>
           <p className="mt-2.5 text-[0.95rem] text-ink-2">

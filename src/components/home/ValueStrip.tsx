@@ -1,31 +1,30 @@
 import { CreditCard, Ruler, ShieldCheck, Truck } from "lucide-react";
 
 const items = [
-  { icon: Truck, title: "Free Valley Delivery & Assembly", body: "Delivered & set up by our own team" },
-  { icon: ShieldCheck, title: "2-Year Warranty", body: "Guaranteed on frames & mechanisms" },
-  { icon: Ruler, title: "Custom Sizes & Finishes", body: "Solid wood & upholstery to order" },
-  { icon: CreditCard, title: "eSewa, Khalti, COD & 0% EMI", body: "Flexible payment & bank EMI" },
+  { icon: Truck, label: "Free Valley Delivery", note: "Delivered & assembled by our team" },
+  { icon: ShieldCheck, label: "2-Year Warranty", note: "On solid wood frames & hardware" },
+  { icon: Ruler, label: "Custom Made to Fit", note: "Tailored sizes, woods & upholstery" },
+  { icon: CreditCard, label: "Flexible Local Payment", note: "eSewa, Khalti, COD & 0% Bank EMI" },
 ];
 
-/** Slim trust & payment strip directly beneath the hero (HomeTown / Wooden Street / Wakefit pattern) */
+/**
+ * Clean architectural trust strip on pure white — hairline rules,
+ * fine unboxed stroke icons, crisp typography (no boxy AI-template icon tiles).
+ */
 export function ValueStrip() {
   return (
-    <section aria-label="Store highlights" className="border-b border-line bg-surface">
-      <div className="container-site">
-        <ul className="grid divide-y divide-line sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
-          {items.map(({ icon: Icon, title, body }) => (
-            <li key={title} className="flex items-center gap-3.5 py-4 lg:px-5 lg:first:pl-0 lg:last:pr-0">
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-ctrl bg-accent-soft text-accent">
-                <Icon className="h-[19px] w-[19px]" />
-              </span>
-              <div className="min-w-0">
-                <p className="text-sm font-semibold text-ink">{title}</p>
-                <p className="text-xs text-muted">{body}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </div>
+    <section aria-label="Store highlights" className="container-site mt-7 md:mt-8">
+      <ul className="grid divide-y divide-line border-y border-line sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+        {items.map(({ icon: Icon, label, note }) => (
+          <li key={label} className="flex items-start gap-3.5 py-5 sm:px-5 lg:first:pl-1 lg:last:pr-1">
+            <Icon className="mt-0.5 h-5 w-5 shrink-0 text-accent" strokeWidth={1.6} />
+            <div className="min-w-0">
+              <p className="text-[0.9rem] font-semibold tracking-[-0.01em] text-ink">{label}</p>
+              <p className="mt-0.5 text-xs text-muted">{note}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

@@ -25,7 +25,7 @@ export function SectionHeading({
       )}
     >
       <div className={cn("max-w-2xl", align === "center" && "mx-auto")}>
-        <h2 className={cn("serif-heading text-h2 font-medium", tone === "dark" ? "text-ink" : "text-white")}>{title}</h2>
+        <h2 className={cn("display-heading text-h2 font-medium", tone === "dark" ? "text-ink" : "text-white")}>{title}</h2>
         {description && (
           <p className={cn("mt-2 text-[0.95rem]", tone === "dark" ? "text-ink-2" : "text-white/75", align === "center" && "mx-auto")}>
             {description}

@@ -40,7 +40,7 @@ export function PromoPair() {
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/88 via-black/50 to-black/15" />
             <div className="relative max-w-md">
-              <h3 className="serif-heading text-2xl font-medium text-white md:text-[1.75rem]">{c.title}</h3>
+              <h3 className="display-heading text-2xl font-medium text-white md:text-[1.75rem]">{c.title}</h3>
               <p className="mt-2 text-sm text-white/85">{c.body}</p>
               <span className="mt-5 inline-flex items-center gap-1.5 rounded-ctrl bg-white px-4 py-2 text-xs font-semibold text-ink transition-colors group-hover:bg-accent group-hover:text-white">
                 {c.cta} <ArrowRight className="h-3.5 w-3.5" />

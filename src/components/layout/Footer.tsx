@@ -54,7 +54,7 @@ export function Footer() {
         {/* Newsletter band */}
         <div className="grid gap-6 border-b border-white/10 py-12 md:grid-cols-2 md:items-center">
           <div>
-            <h2 className="serif-heading text-2xl font-medium md:text-3xl">Get new arrivals and showroom offers first.</h2>
+            <h2 className="display-heading text-2xl font-medium md:text-3xl">Get new arrivals and showroom offers first.</h2>
             <p className="mt-1.5 text-sm text-white/65">One email a month — seasonal collections, Dashain &amp; Tihar offers, and custom-order slots.</p>
           </div>
           <form className="flex w-full max-w-md gap-2 md:ml-auto" action="/api/newsletter" method="post">

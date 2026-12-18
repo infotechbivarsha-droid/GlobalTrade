@@ -26,7 +26,7 @@ export function BusinessBanner() {
 
         <div className="relative grid gap-8 p-8 md:p-12 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-7">
-            <h2 id="biz-title" className="serif-heading text-h2 font-medium text-white">
+            <h2 id="biz-title" className="display-heading text-h2 font-medium text-white">
               Furnishing a Café, Hotel or Office?
             </h2>
             <p className="mt-3 max-w-xl text-[0.95rem] text-white/85">

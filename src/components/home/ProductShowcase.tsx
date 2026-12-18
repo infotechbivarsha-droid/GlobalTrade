@@ -20,7 +20,7 @@ export function ProductShowcase({ tabs }: { tabs: Tab[] }) {
     <section className="container-site mt-16 md:mt-20" aria-labelledby="showcase-title">
       <div className="mb-7 flex flex-col gap-4 md:mb-9 md:flex-row md:items-end md:justify-between">
         <div>
-          <h2 id="showcase-title" className="serif-heading text-h2 font-medium text-ink">
+          <h2 id="showcase-title" className="display-heading text-h2 font-medium text-ink">
             Best Sellers &amp; New Arrivals
           </h2>
           <p className="mt-1.5 text-[0.95rem] text-ink-2">

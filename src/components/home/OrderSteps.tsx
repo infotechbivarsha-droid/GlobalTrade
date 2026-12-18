@@ -24,7 +24,7 @@ export function OrderSteps() {
               <span className="grid h-10 w-10 place-items-center rounded-ctrl bg-accent-soft text-accent">
                 <Icon className="h-5 w-5" />
               </span>
-              <span className="serif-heading text-2xl font-medium text-ink/20">{n}</span>
+              <span className="display-heading text-2xl font-medium text-ink/20">{n}</span>
             </div>
             <h3 className="text-base font-semibold text-ink">{title}</h3>
             <p className="mt-1.5 text-sm text-ink-2">{body}</p>

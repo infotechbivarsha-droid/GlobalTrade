@@ -73,7 +73,7 @@ export function Logo({ className, tone = "dark" }: { className?: string; tone?: 
     <span className={cn("inline-flex items-center gap-2.5", className)}>
       <LogoMark className={cn("h-8 w-8", tone === "dark" ? "text-accent" : "text-highlight")} />
       <span className="flex flex-col leading-none">
-        <span className={cn("serif-heading text-[1.15rem] font-medium tracking-[-0.01em]", tone === "dark" ? "text-ink" : "text-white")}>
+        <span className={cn("display-heading text-[1.15rem] font-medium tracking-[-0.01em]", tone === "dark" ? "text-ink" : "text-white")}>
           Global Trade Concern
         </span>
         <span className={cn("mt-1 text-[0.58rem] font-medium uppercase tracking-[0.28em]", tone === "dark" ? "text-muted" : "text-white/65")}>

@@ -8,10 +8,8 @@ import { IMAGES } from "@/lib/data/mock";
 import { cn } from "@/lib/utils";
 
 /**
- * Full-width compact landscape hero carousel (~500px desktop).
- * Matches the dominant pattern across all 15 reference sites:
- * strong interior photography, clean dark left scrim, disciplined serif headline,
- * immediate CTA — so categories start right below the fold.
+ * Contained hero banner with clean side margins, NO eyebrow/tag badge,
+ * and bottom-left editorial copy over a smooth bottom-left scrim.
  */
 export function HeroBanner() {
   const slides = IMAGES.heroSlides;
@@ -31,11 +29,11 @@ export function HeroBanner() {
   return (
     <section
       aria-label="Featured collections"
-      className="relative overflow-hidden bg-chrome"
+      className="container-site pt-4 md:pt-5"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
-      <div className="relative h-[440px] sm:h-[490px] lg:h-[530px]">
+      <div className="relative h-[440px] overflow-hidden rounded-card bg-chrome sm:h-[500px] lg:h-[550px]">
         {slides.map((slide, i) => (
           <div
             key={slide.id}
@@ -50,26 +48,22 @@ export function HeroBanner() {
               alt={slide.image.alt}
               fill
               priority={i === 0}
-              sizes="100vw"
+              sizes="(min-width: 1280px) 1344px, 96vw"
               className="object-cover object-center"
             />
-            <div className="absolute inset-0 bg-gradient-to-r from-black/72 via-black/42 to-black/15" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/82 via-black/32 to-black/5" />
+            <div className="absolute inset-0 bg-gradient-to-r from-black/55 via-black/18 to-transparent" />
           </div>
         ))}
 
-        {/* Content */}
-        <div className="container-site relative z-10 flex h-full items-center">
+        {/* Bottom-left content — no eyebrow badge */}
+        <div className="relative z-10 flex h-full items-end p-6 sm:p-10 lg:p-14">
           <div className="max-w-xl text-white">
-            <span className="inline-block rounded-ctrl bg-accent px-3 py-1 text-xs font-medium text-white">
-              {s.tag}
-            </span>
-            <h1 className="serif-heading mt-4 text-hero font-medium text-white">
-              {s.title}
-            </h1>
-            <p className="mt-4 max-w-lg text-[0.98rem] leading-relaxed text-white/85">
+            <h1 className="display-heading text-hero text-white">{s.title}</h1>
+            <p className="mt-3 max-w-lg text-[0.95rem] leading-relaxed text-white/85 sm:text-base">
               {s.subtitle}
             </p>
-            <div className="mt-7 flex flex-wrap gap-3">
+            <div className="mt-6 flex flex-wrap gap-3">
               <ButtonLink href={s.ctaHref} variant="light" size="lg">
                 {s.ctaLabel} <ArrowRight className="h-4 w-4" />
               </ButtonLink>
@@ -80,39 +74,39 @@ export function HeroBanner() {
           </div>
         </div>
 
-        {/* Prev / Next arrows */}
-        <div className="pointer-events-none absolute inset-x-0 top-1/2 z-10 hidden -translate-y-1/2 justify-between px-4 md:flex">
-          <button
-            onClick={prev}
-            aria-label="Previous slide"
-            className="pointer-events-auto grid h-10 w-10 place-items-center rounded-ctrl bg-black/35 text-white backdrop-blur-xs transition-colors hover:bg-black/65"
-          >
-            <ChevronLeft className="h-5 w-5" />
-          </button>
-          <button
-            onClick={next}
-            aria-label="Next slide"
-            className="pointer-events-auto grid h-10 w-10 place-items-center rounded-ctrl bg-black/35 text-white backdrop-blur-xs transition-colors hover:bg-black/65"
-          >
-            <ChevronRight className="h-5 w-5" />
-          </button>
-        </div>
-
-        {/* Slide bars */}
-        <div className="absolute bottom-5 left-1/2 z-10 flex -translate-x-1/2 items-center gap-2" role="tablist" aria-label="Hero slides">
-          {slides.map((slide, i) => (
+        {/* Bottom-right slide controls (keeps photo center uncluttered) */}
+        <div className="absolute bottom-6 right-6 z-10 flex items-center gap-3 sm:bottom-10 sm:right-10 lg:bottom-12 lg:right-14">
+          <div className="hidden items-center gap-1.5 sm:flex" role="tablist" aria-label="Hero slides">
+            {slides.map((slide, i) => (
+              <button
+                key={slide.id}
+                role="tab"
+                aria-selected={i === idx}
+                aria-label={`Slide ${i + 1}: ${slide.title}`}
+                onClick={() => setIdx(i)}
+                className={cn(
+                  "h-1.5 rounded-full transition-all duration-300",
+                  i === idx ? "w-7 bg-white" : "w-2.5 bg-white/40 hover:bg-white/75",
+                )}
+              />
+            ))}
+          </div>
+          <div className="flex items-center gap-1.5">
             <button
-              key={slide.id}
-              role="tab"
-              aria-selected={i === idx}
-              aria-label={`Slide ${i + 1}: ${slide.tag}`}
-              onClick={() => setIdx(i)}
-              className={cn(
-                "h-1.5 rounded-full transition-all duration-300",
-                i === idx ? "w-8 bg-white" : "w-3 bg-white/45 hover:bg-white/75",
-              )}
-            />
-          ))}
+              onClick={prev}
+              aria-label="Previous slide"
+              className="grid h-9 w-9 place-items-center rounded-ctrl border border-white/25 bg-black/30 text-white backdrop-blur-xs transition-colors hover:bg-white hover:text-ink"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+            <button
+              onClick={next}
+              aria-label="Next slide"
+              className="grid h-9 w-9 place-items-center rounded-ctrl border border-white/25 bg-black/30 text-white backdrop-blur-xs transition-colors hover:bg-white hover:text-ink"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
+          </div>
         </div>
       </div>
     </section>

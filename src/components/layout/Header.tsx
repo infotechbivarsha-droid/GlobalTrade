@@ -231,7 +231,7 @@ export function Header() {
                     <Image src="/images/bedroom-calm.jpg" alt="" fill sizes="30vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />
                   </div>
                   <div className="p-4">
-                    <p className="serif-heading text-lg font-medium">Custom Made to Measure</p>
+                    <p className="display-heading text-lg font-medium">Custom Made to Measure</p>
                     <p className="mt-1 text-sm text-ink-2">Pick size, solid wood and upholstery. Crafted in 3–4 weeks.</p>
                   </div>
                 </Link>

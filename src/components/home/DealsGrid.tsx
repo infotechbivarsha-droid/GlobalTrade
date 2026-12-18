@@ -38,7 +38,7 @@ export function DealsGrid({ products }: { products: ProductSummary[] }) {
       <div className="container-site">
         <div className="mb-7 flex flex-col gap-4 md:mb-9 md:flex-row md:items-end md:justify-between">
           <div>
-            <h2 id="budget-title" className="serif-heading text-h2 font-medium text-ink">
+            <h2 id="budget-title" className="display-heading text-h2 font-medium text-ink">
               Shop by Budget
             </h2>
             <p className="mt-1.5 text-[0.95rem] text-ink-2">
