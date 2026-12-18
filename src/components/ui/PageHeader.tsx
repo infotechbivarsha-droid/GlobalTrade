@@ -67,7 +67,7 @@ export function PageHeader({
 
   if (cutout) {
     return (
-      <section className={cn("border-b border-line bg-gradient-to-r from-[#F4F7FB] via-[#F9FBFD] to-white", className)}>
+      <section className={cn("border-b border-line bg-canvas", className)}>
         <div className="container-site grid items-center gap-6 py-7 md:py-9 lg:grid-cols-12">
           <div className="lg:col-span-7">
             {breadcrumbs && <Breadcrumbs items={breadcrumbs} tone="light" className="mb-3" />}
