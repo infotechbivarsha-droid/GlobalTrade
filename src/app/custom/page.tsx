@@ -72,7 +72,7 @@ export default async function CustomPage() {
           <div className="lg:col-span-5">
             <h2 className="display-heading text-h2 text-ink">Real Swatches You Can Touch</h2>
             <p className="mt-2.5 text-[0.95rem] text-ink-2">
-              Over 120 upholstery fabrics, leathers, and timber finishes are ready to compare at our Kathmandu showroom.
+              Over 120 upholstery fabrics, leathers, and timber finishes are ready to compare at our Imadol showroom.
             </p>
             <div className="mt-6 grid grid-cols-2 gap-3">
               {materialSwatches.map((m) => (
@@ -86,7 +86,7 @@ export default async function CustomPage() {
               ))}
             </div>
             <ul className="mt-6 space-y-2 text-sm text-ink-2">
-              <li className="flex items-center gap-2"><Check className="h-4 w-4 text-success" /> Free swatch review at our Kathmandu showroom</li>
+              <li className="flex items-center gap-2"><Check className="h-4 w-4 text-success" /> Free swatch review at our Imadol showroom</li>
               <li className="flex items-center gap-2"><Check className="h-4 w-4 text-success" /> Same 2-year structural warranty as imported pieces</li>
               <li className="flex items-center gap-2"><Check className="h-4 w-4 text-success" /> Transparent quote before production begins</li>
             </ul>

@@ -178,7 +178,7 @@ export function Header({ searchData }: { searchData: SearchData }) {
 
             <Link
               href="/visit"
-              title="Kathmandu Showroom"
+              title="Imadol, Lalitpur Showroom"
               className={cn(
                 "hidden h-10 items-center gap-1.5 rounded-ctrl px-3 text-sm font-medium transition-colors xl:inline-flex",
                 scrolled ? "text-white/85 hover:bg-white/10 hover:text-white" : "text-ink-2 hover:bg-surface hover:text-ink",
@@ -452,7 +452,7 @@ export function Header({ searchData }: { searchData: SearchData }) {
               </div>
               <div className="space-y-3 border-t border-line bg-surface p-4 text-sm text-ink-2">
                 <Link href="/visit" onClick={() => setMobileOpen(false)} className="flex items-center gap-2 font-medium text-ink">
-                  <MapPin className="h-4 w-4" /> Kathmandu Showroom · {site.hours}
+                  <MapPin className="h-4 w-4" /> Imadol Showroom · {site.hours}
                 </Link>
                 <a href={site.phoneHref} className="flex items-center gap-2">
                   <Phone className="h-4 w-4" /> {site.phone}

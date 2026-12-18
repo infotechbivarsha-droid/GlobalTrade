@@ -2,7 +2,6 @@ import { BusinessBanner } from "@/components/home/BusinessBanner";
 import { CategoryGrid } from "@/components/home/CategoryGrid";
 import { DealsGrid } from "@/components/home/DealsGrid";
 import { HeroBanner } from "@/components/home/HeroBanner";
-import { OrderSteps } from "@/components/home/OrderSteps";
 import { ProductShowcase } from "@/components/home/ProductShowcase";
 import { PromoPair } from "@/components/home/PromoPair";
 import { RoomGrid } from "@/components/home/RoomGrid";
@@ -60,7 +59,6 @@ export default async function HomePage() {
       <DealsGrid products={allProducts.items} />
       <BusinessBanner />
       <ShopTheLook look={look} products={lookProducts} />
-      <OrderSteps />
       <ShowroomSection />
       <Testimonials items={testimonials} />
     </>

@@ -10,15 +10,17 @@ import {
   ChevronRight,
   CreditCard,
   Heart,
+  Maximize2,
   Minus,
   Plus,
   Ruler,
   ShieldCheck,
   Truck,
+  X,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { WhatsAppIcon } from "@/components/icons/Brand";
 import { ProductCard } from "@/components/product/ProductCard";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
@@ -27,7 +29,7 @@ import { useHydrated } from "@/components/ui/motion";
 import { whatsappLink } from "@/lib/site";
 import type { Brand, Category, Product, ProductBadge, ProductSummary } from "@/lib/types";
 import { cn, discountPercent, formatNPR } from "@/lib/utils";
-import { useCart, useWishlist } from "@/store";
+import { useCart, useToast, useWishlist } from "@/store";
 
 const badgeLabel: Record<ProductBadge, string> = {
   new: "New Arrival",
@@ -65,11 +67,37 @@ export function ProductDetail({
   const [roomW, setRoomW] = useState(String(product.dimensions.width + 90));
   const [roomD, setRoomD] = useState(String(product.dimensions.depth + 100));
   const [addedFlash, setAddedFlash] = useState(false);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
 
   const hydrated = useHydrated();
   const add = useCart((s) => s.add);
   const wished = useWishlist((s) => s.ids.includes(product.id));
   const toggleWish = useWishlist((s) => s.toggle);
+  const showToast = useToast((s) => s.show);
+
+  useEffect(() => {
+    if (!lightboxOpen) return;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setLightboxOpen(false);
+      if (e.key === "ArrowLeft") setImgIdx((i) => (i - 1 + product.images.length) % product.images.length);
+      if (e.key === "ArrowRight") setImgIdx((i) => (i + 1) % product.images.length);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [lightboxOpen, product.images.length]);
+
+  const handleToggleWish = () => {
+    const nextSaved = !wished;
+    toggleWish(product.id);
+    showToast(
+      nextSaved ? `Saved ${product.name} to wishlist` : `Removed ${product.name}`,
+      nextSaved ? { label: "View", href: "/wishlist" } : undefined,
+    );
+  };
 
   const swatch = product.swatches[swatchIdx] ?? product.swatches[0];
   const variant = product.variants[swatchIdx] ?? product.variants[0];
@@ -108,7 +136,7 @@ export function ProductDetail({
   const formatDim = (cm: number) => (unit === "cm" ? `${cm} cm` : cmToFtIn(cm));
 
   return (
-    <div className="pb-20">
+    <div className="pb-24 lg:pb-20">
       {/* Breadcrumb bar */}
       <div className="border-b border-line bg-canvas">
         <div className="container-site py-3.5">
@@ -127,16 +155,32 @@ export function ProductDetail({
         <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
           {/* Left: Gallery */}
           <div className="lg:col-span-7">
-            <div className="relative aspect-[3/2] overflow-hidden rounded-card bg-[#ECEFF2]">
-              <Image
-                src={activeImg.src}
-                alt={activeImg.alt}
-                fill
-                priority
-                quality={92}
-                sizes="(min-width: 1024px) 56vw, 100vw"
-                className="object-cover transition-all duration-500"
-              />
+            <div className="group/gal relative aspect-[3/2] overflow-hidden rounded-card bg-[#ECEFF2]">
+              <button
+                type="button"
+                onClick={() => setLightboxOpen(true)}
+                aria-label={`Zoom ${activeImg.alt}`}
+                className="absolute inset-0 cursor-zoom-in"
+              >
+                <Image
+                  src={activeImg.src}
+                  alt={activeImg.alt}
+                  fill
+                  priority
+                  quality={92}
+                  sizes="(min-width: 1024px) 56vw, 100vw"
+                  className="object-cover transition-transform duration-500 group-hover/gal:scale-[1.02]"
+                />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setLightboxOpen(true)}
+                aria-label="Open full-screen zoom"
+                className="absolute bottom-3.5 right-3.5 inline-flex items-center gap-1.5 rounded-ctrl border border-line bg-white/95 px-2.5 py-1.5 text-xs font-medium text-ink shadow-xs transition-colors hover:bg-ink hover:text-white"
+              >
+                <Maximize2 className="h-3.5 w-3.5" /> Zoom
+              </button>
 
               {/* Badges */}
               <div className="pointer-events-none absolute left-3.5 top-3.5 flex flex-wrap gap-1.5">
@@ -294,7 +338,7 @@ export function ProductDetail({
                     Request a Project Quote <ArrowRight className="h-4 w-4" />
                   </ButtonLink>
                   <button
-                    onClick={() => toggleWish(product.id)}
+                    onClick={handleToggleWish}
                     aria-pressed={hydrated ? wished : false}
                     aria-label="Save to wishlist"
                     className="grid h-12 w-12 shrink-0 place-items-center rounded-ctrl border border-line bg-canvas text-ink transition-colors hover:border-ink hover:bg-surface"
@@ -338,7 +382,7 @@ export function ProductDetail({
                   </button>
 
                   <button
-                    onClick={() => toggleWish(product.id)}
+                    onClick={handleToggleWish}
                     aria-pressed={hydrated ? wished : false}
                     aria-label="Save to wishlist"
                     className="grid h-12 w-12 shrink-0 place-items-center rounded-ctrl border border-line bg-canvas text-ink transition-colors hover:border-ink hover:bg-surface"
@@ -349,22 +393,22 @@ export function ProductDetail({
               )}
 
               <div className="grid gap-2.5 sm:grid-cols-2">
-                <a
-                  href={whatsappLink(
-                    `Hi Global Trade Concern! I'm interested in the ${product.name} (${swatch?.name ?? "standard finish"}${product.quoteOnly ? "" : `, ${formatNPR(product.price)}`}). Is it available at the Kathmandu showroom?`,
-                  )}
-                  target="_blank"
-                  rel="noopener"
-                  className="inline-flex h-11 items-center justify-center gap-2 rounded-ctrl bg-[#1f8f4e] px-4 text-xs font-semibold text-white transition-all hover:-translate-y-0.5 hover:bg-[#197841]"
-                >
-                  <WhatsAppIcon className="h-4 w-4 text-white" /> Enquire on WhatsApp
-                </a>
-                <Link
-                  href="/visit"
-                  className="inline-flex h-11 items-center justify-center gap-2 rounded-ctrl border border-ink/20 bg-surface px-4 text-xs font-semibold text-ink transition-colors hover:border-ink hover:bg-ink hover:text-white"
-                >
-                  <CalendarDays className="h-4 w-4" /> See at Kathmandu Showroom
-                </Link>
+                  <a
+                    href={whatsappLink(
+                      `Hi Global Trade Concern! I'm interested in the ${product.name} (${swatch?.name ?? "standard finish"}${product.quoteOnly ? "" : `, ${formatNPR(product.price)}`}). Is it available at the Imadol showroom?`,
+                    )}
+                    target="_blank"
+                    rel="noopener"
+                    className="inline-flex h-11 items-center justify-center gap-2 rounded-ctrl bg-[#1f8f4e] px-4 text-xs font-semibold text-white transition-all hover:-translate-y-0.5 hover:bg-[#197841]"
+                  >
+                    <WhatsAppIcon className="h-4 w-4 text-white" /> Enquire on WhatsApp
+                  </a>
+                  <Link
+                    href="/visit"
+                    className="inline-flex h-11 items-center justify-center gap-2 rounded-ctrl border border-ink/20 bg-surface px-4 text-xs font-semibold text-ink transition-colors hover:border-ink hover:bg-ink hover:text-white"
+                  >
+                    <CalendarDays className="h-4 w-4" /> See at Imadol Showroom
+                  </Link>
               </div>
             </div>
 
@@ -611,6 +655,103 @@ export function ProductDetail({
             ))}
           </div>
         </section>
+      )}
+      {/* Mobile Sticky Buy Bar */}
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-canvas/95 px-4 py-3 shadow-[0_-10px_28px_-14px_rgb(8_20_36/0.25)] backdrop-blur-md lg:hidden">
+        <div className="flex items-center gap-3">
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-xs text-muted">{swatch?.name ?? product.name}</p>
+            <p className="display-heading text-base font-semibold text-ink tabular-nums">
+              {product.quoteOnly ? "Price on request" : formatNPR(product.price)}
+            </p>
+          </div>
+          <a
+            href={whatsappLink(
+              `Hi Global Trade Concern! I'm interested in the ${product.name} (${swatch?.name ?? "standard finish"}).`,
+            )}
+            target="_blank"
+            rel="noopener"
+            aria-label="Enquire on WhatsApp"
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-ctrl bg-[#1f8f4e] text-white"
+          >
+            <WhatsAppIcon className="h-5 w-5" />
+          </a>
+          {product.quoteOnly ? (
+            <ButtonLink href={`/quote?product=${product.slug}&type=business`} size="md" className="bg-accent-mid px-4 text-xs hover:bg-cta">
+              Request Quote
+            </ButtonLink>
+          ) : (
+            <button
+              onClick={handleAdd}
+              className="inline-flex h-11 items-center justify-center gap-1.5 rounded-ctrl bg-cta px-5 text-xs font-semibold text-white active:scale-[0.98]"
+            >
+              {addedFlash ? <Check className="h-4 w-4 text-highlight" /> : <Plus className="h-4 w-4" />}
+              {addedFlash ? "Added" : "Add to Cart"}
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Full-Screen Image Lightbox */}
+      {lightboxOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${product.name} zoom view`}
+          className="fixed inset-0 z-[85] flex flex-col bg-[#081424]/95 p-4 text-white backdrop-blur-sm sm:p-8"
+          onClick={() => setLightboxOpen(false)}
+        >
+          <div className="flex items-center justify-between gap-4" onClick={(e) => e.stopPropagation()}>
+            <div>
+              <p className="display-heading text-base font-medium text-white">{product.name}</p>
+              <p className="text-xs text-white/65">
+                {imgIdx === 0 ? "Studio View" : "In Room"} · {imgIdx + 1} / {product.images.length}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setLightboxOpen(false)}
+              aria-label="Close zoom view"
+              className="grid h-10 w-10 place-items-center rounded-full border border-white/20 bg-white/10 text-white hover:bg-white hover:text-ink"
+            >
+              <X className="h-5 w-5" />
+            </button>
+          </div>
+
+          <div className="relative my-auto flex flex-1 items-center justify-center py-6" onClick={(e) => e.stopPropagation()}>
+            <div className="relative aspect-[3/2] max-h-[76vh] w-full max-w-5xl overflow-hidden rounded-card bg-[#ECEFF2]">
+              <Image
+                src={activeImg.src}
+                alt={activeImg.alt}
+                fill
+                quality={92}
+                sizes="95vw"
+                className="object-contain"
+              />
+            </div>
+
+            {product.images.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  onClick={prevImg}
+                  aria-label="Previous image"
+                  className="absolute left-2 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-white/25 bg-black/45 text-white hover:bg-white hover:text-ink sm:left-4"
+                >
+                  <ChevronLeft className="h-5 w-5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={nextImg}
+                  aria-label="Next image"
+                  className="absolute right-2 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-white/25 bg-black/45 text-white hover:bg-white hover:text-ink sm:right-4"
+                >
+                  <ChevronRight className="h-5 w-5" />
+                </button>
+              </>
+            )}
+          </div>
+        </div>
       )}
     </div>
   );

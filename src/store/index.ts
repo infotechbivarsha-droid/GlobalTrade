@@ -114,3 +114,26 @@ export const useOrders = create<OrdersState>()(
     { name: "gtc-orders" },
   ),
 );
+
+interface ToastState {
+  message: string | null;
+  action?: { label: string; href: string };
+  show: (message: string, action?: { label: string; href: string }) => void;
+  dismiss: () => void;
+}
+
+let toastTimer: ReturnType<typeof setTimeout> | null = null;
+
+export const useToast = create<ToastState>()((set) => ({
+  message: null,
+  action: undefined,
+  show: (message, action) => {
+    if (toastTimer) clearTimeout(toastTimer);
+    set({ message, action });
+    toastTimer = setTimeout(() => set({ message: null, action: undefined }), 2800);
+  },
+  dismiss: () => {
+    if (toastTimer) clearTimeout(toastTimer);
+    set({ message: null, action: undefined });
+  },
+}));

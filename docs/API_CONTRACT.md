@@ -35,7 +35,6 @@ Cart lives client-side (localStorage) until checkout.
 | POST | `/leads/quote` | `QuoteRequest` |
 | POST | `/leads/showroom-visit` | `ShowroomVisitRequest` |
 | POST | `/leads/custom-order` | `QuoteRequest & { dimensions?, material?, images?: string[] }` |
-| POST | `/newsletter` | `{ email }` |
 
 ## Account
 | Method | Path | Returns |

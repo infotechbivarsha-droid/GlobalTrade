@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#081424" />
+  <g transform="translate(8,8) scale(0.75)">
+    <defs>
+      <clipPath id="pane">
+        <rect x="19" y="16" width="26" height="32" />
+      </clipPath>
+    </defs>
+    <rect x="3" y="8" width="58" height="7" rx="1.5" fill="#c9a45c" />
+    <rect x="3" y="49" width="58" height="7" rx="1.5" fill="#c9a45c" />
+    <rect x="11" y="15" width="7" height="34" fill="#c9a45c" />
+    <rect x="46" y="15" width="7" height="34" fill="#c9a45c" />
+    <g clip-path="url(#pane)" stroke="#c9a45c" stroke-width="3.6" fill="none">
+      <path d="M6 16 L38 48 M19 16 L51 48 M-7 16 L25 48 M58 16 L26 48 M45 16 L13 48 M71 16 L39 48" />
+    </g>
+  </g>
+</svg>

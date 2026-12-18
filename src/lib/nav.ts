@@ -107,7 +107,7 @@ export const categoryNav: CategoryNavItem[] = [
       ],
       feature: {
         title: "Tailored Sofas & Sectionals",
-        subtitle: "Pick exact length, corner side, foam firmness, and upholstery at our Kathmandu showroom.",
+        subtitle: "Pick exact length, corner side, foam firmness, and upholstery at our Imadol showroom.",
         href: "/sofas",
         image: "/images/hero-slide-3.jpg",
         cta: "Explore Sofas",

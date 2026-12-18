@@ -1,35 +1,8 @@
 import { cn } from "@/lib/utils";
-import { site } from "@/lib/site";
 
-type Mark = "window" | "dovetail" | "route";
-
-export function LogoMark({ mark = site.logoMark, className, small = false }: { mark?: Mark; className?: string; small?: boolean }) {
+/** Carved Newari Tikijhyal lattice window mark — Global Trade Concern */
+export function LogoMark({ className, small = false }: { className?: string; small?: boolean }) {
   const common = { viewBox: "0 0 64 64", className: cn("shrink-0", className), "aria-hidden": true, focusable: false } as const;
-
-  if (mark === "dovetail") {
-    return (
-      <svg {...common}>
-        <defs>
-          <clipPath id="gtc-sq">
-            <rect x="4" y="4" width="56" height="56" rx="8" />
-          </clipPath>
-        </defs>
-        <g clipPath="url(#gtc-sq)">
-          <path fill="currentColor" d="M0 0 H64 V24 H42 L47 44 H17 L22 24 H0 Z" />
-          <path fill="currentColor" opacity=".55" d="M0 27.5 H19.2 L13.4 47.5 H50.6 L44.8 27.5 H64 V64 H0 Z" />
-        </g>
-      </svg>
-    );
-  }
-
-  if (mark === "route") {
-    return (
-      <svg {...common}>
-        <path d="M47.5 15.5 A22 22 0 1 0 54 32 H34" fill="none" stroke="currentColor" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
-        <path fill="var(--color-highlight)" d="M51 3 L53.2 10.8 L61 13 L53.2 15.2 L51 23 L48.8 15.2 L41 13 L48.8 10.8 Z" />
-      </svg>
-    );
-  }
 
   if (small) {
     return (

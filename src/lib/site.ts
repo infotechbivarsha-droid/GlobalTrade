@@ -24,8 +24,6 @@ export const site = {
     facebook: "https://facebook.com/",
     tiktok: "https://tiktok.com/",
   },
-  /** Which logo concept is live: "window" | "dovetail" | "route" */
-  logoMark: "window" as "window" | "dovetail" | "route",
 };
 
 export const whatsappLink = (text?: string) =>

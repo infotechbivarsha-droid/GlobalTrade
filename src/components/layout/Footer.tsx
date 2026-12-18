@@ -99,7 +99,7 @@ export function Footer() {
         </div>
 
         {/* Bottom bar */}
-        <div className="flex flex-col gap-4 border-t border-white/10 py-6 text-xs text-white/60 md:flex-row md:items-center md:justify-between">
+        <div className="flex flex-col gap-4 border-t border-white/10 py-6 text-xs text-white/60 md:flex-row md:items-center md:justify-between lg:pr-16">
           <ul className="flex flex-wrap gap-1.5" aria-label="Accepted payments">
             {payments.map((p) => (
               <li key={p} className="rounded border border-white/15 px-2.5 py-1 text-white/75">{p}</li>

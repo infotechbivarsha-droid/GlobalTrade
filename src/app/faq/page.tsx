@@ -39,7 +39,7 @@ const faqs: FaqItem[] = [
   {
     group: "Custom Orders & Warranty",
     q: "Can I change the size, color, or fabric of a sofa or bed?",
-    a: "Yes. Over 120 fabric, velvet, bouclé, leather, and wood stain swatches are available at our Kathmandu showroom. We tailor lengths, L-shape orientations, and storage options to fit your room.",
+    a: "Yes. Over 120 fabric, velvet, bouclé, leather, and wood stain swatches are available at our Imadol showroom. We tailor lengths, L-shape orientations, and storage options to fit your room.",
   },
   {
     group: "Custom Orders & Warranty",
@@ -63,7 +63,7 @@ export default function FaqPage() {
           <div className="mt-12 rounded-card bg-chrome p-7 text-white md:flex md:items-center md:justify-between">
             <div>
               <h2 className="display-heading text-xl text-white">Still have a question?</h2>
-              <p className="mt-1 text-sm text-white/75">Talk directly with our Kathmandu showroom desk.</p>
+              <p className="mt-1 text-sm text-white/75">Talk directly with our Imadol showroom desk.</p>
             </div>
             <div className="mt-4 flex flex-wrap gap-2.5 md:mt-0">
               <a

@@ -13,7 +13,7 @@ export default function EmiPage() {
           heading: "How 0% EMI Works in Nepal",
           body: [
             "Orders above Rs. 25,000 can be split into 6 or 12 equal monthly installments at 0% interest using credit cards issued by partner Nepali banks.",
-            "Select '0% Bank EMI / Card' during online checkout or complete the EMI slip directly at our Kathmandu showroom in under 5 minutes.",
+            "Select '0% Bank EMI / Card' during online checkout or complete the EMI slip directly at our Imadol showroom in under 5 minutes.",
           ],
         },
         {

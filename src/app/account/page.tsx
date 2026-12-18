@@ -12,7 +12,7 @@ export default function AccountPage() {
     <>
       <PageHeader
         title="My Account"
-        description="Track recent deliveries, manage saved pieces, and reach our Kathmandu showroom team."
+        description="Track recent deliveries, manage saved pieces, and reach our Imadol showroom team."
         breadcrumbs={[{ label: "Home", href: "/" }, { label: "Account" }]}
       />
       <AccountClient />

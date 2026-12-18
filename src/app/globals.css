@@ -110,47 +110,10 @@
   .link-underline:focus-visible {
     background-size: 100% 1px;
   }
-  .reveal {
-    transition:
-      opacity 0.65s var(--ease-out-soft) var(--reveal-delay, 0s),
-      transform 0.65s var(--ease-out-soft) var(--reveal-delay, 0s);
-  }
-  .js .reveal:not([data-inview]) {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .js .reveal:not([data-inview]) {
-      opacity: 1;
-      transform: none;
-    }
-    .reveal {
-      transition: none;
-    }
-  }
   .no-scrollbar {
     scrollbar-width: none;
   }
   .no-scrollbar::-webkit-scrollbar {
     display: none;
-  }
-  /* Dedicated sleek horizontal scroller for Shop by Category */
-  .category-scroller {
-    scrollbar-width: thin;
-    scrollbar-color: var(--color-ink) var(--color-line);
-  }
-  .category-scroller::-webkit-scrollbar {
-    height: 5px;
-  }
-  .category-scroller::-webkit-scrollbar-track {
-    background: var(--color-line);
-    border-radius: 999px;
-  }
-  .category-scroller::-webkit-scrollbar-thumb {
-    background: var(--color-ink);
-    border-radius: 999px;
-  }
-  .category-scroller::-webkit-scrollbar-thumb:hover {
-    background: var(--color-accent-mid);
   }
 }

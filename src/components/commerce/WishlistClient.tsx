@@ -26,7 +26,7 @@ export function WishlistClient({ allProducts }: { allProducts: ProductSummary[] 
           </div>
           <h2 className="display-heading mt-5 text-2xl text-ink">No saved pieces yet</h2>
           <p className="mx-auto mt-2 max-w-md text-sm text-ink-2">
-            Tap the heart icon on any sofa, bed, or chair to shortlist favourites before visiting our Kathmandu showroom or checking out.
+            Tap the heart icon on any sofa, bed, or chair to shortlist favourites before visiting our Imadol showroom or checking out.
           </p>
           <ButtonLink href="/bestsellers" size="lg" className="mt-7">
             Explore Best Sellers <ArrowRight className="h-4 w-4" />

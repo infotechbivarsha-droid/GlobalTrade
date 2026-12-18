@@ -1,9 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import { DM_Sans, Geist } from "next/font/google";
+import { Suspense } from "react";
 import { CartDrawer } from "@/components/layout/CartDrawer";
 import { FloatingContact } from "@/components/layout/FloatingContact";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
+import { ToastHost } from "@/components/ui/ToastHost";
 import { getCategories, getProducts } from "@/lib/api";
 import { site } from "@/lib/site";
 import "./globals.css";
@@ -57,9 +59,6 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
 
   return (
     <html lang="en-NP" className={`${dmSans.variable} ${geist.variable}`} suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
-      </head>
       <body className="flex min-h-svh flex-col bg-canvas text-ink">
         <Header searchData={{ categories, products: productList.items }} />
         <main id="main" className="flex-1">
@@ -67,7 +66,10 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         </main>
         <Footer />
         <CartDrawer />
-        <FloatingContact />
+        <ToastHost />
+        <Suspense fallback={null}>
+          <FloatingContact />
+        </Suspense>
       </body>
     </html>
   );

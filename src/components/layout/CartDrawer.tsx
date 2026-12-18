@@ -61,7 +61,7 @@ export function CartDrawer() {
                 <ul className="flex-1 divide-y divide-line overflow-y-auto px-5">
                   {lines.map((l) => (
                     <li key={l.productId + (l.variantId ?? "")} className="flex gap-4 py-4">
-                      <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-ctrl bg-surface">
+                      <div className="relative h-20 w-24 shrink-0 overflow-hidden rounded-[6px] bg-[#ECEFF2]">
                         <Image src={l.image.src} alt={l.image.alt} fill sizes="80px" className="object-cover" />
                       </div>
                       <div className="flex flex-1 flex-col">
@@ -87,7 +87,7 @@ export function CartDrawer() {
                   </div>
                   <p className="text-xs text-muted">eSewa · Khalti · ConnectIPS · Cash on Delivery · 0% EMI at checkout</p>
                   <ButtonLink href="/checkout" onClick={close} size="lg" className="w-full">Proceed to Checkout</ButtonLink>
-                  <ButtonLink href="/cart" onClick={close} variant="outline" className="w-full">View Cart</ButtonLink>
+                  <ButtonLink href="/cart" onClick={close} className="w-full bg-accent-soft text-ink hover:bg-ink hover:text-white">View Cart</ButtonLink>
                 </div>
               </>
             )}

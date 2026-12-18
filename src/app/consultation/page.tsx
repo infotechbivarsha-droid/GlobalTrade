@@ -5,7 +5,7 @@ import { IMAGES } from "@/lib/data/mock";
 
 export const metadata: Metadata = {
   title: "Free Interior Advice & Layout Consultation",
-  description: "Book a complimentary 30-minute furniture layout and finish consultation with our Kathmandu showroom advisors.",
+  description: "Book a complimentary 30-minute furniture layout and finish consultation with our Imadol showroom advisors.",
 };
 
 export default function ConsultationPage() {

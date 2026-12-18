@@ -7,7 +7,7 @@ import { useState } from "react";
 import { useHydrated } from "@/components/ui/motion";
 import type { ProductBadge, ProductSummary } from "@/lib/types";
 import { cn, discountPercent, formatNPR } from "@/lib/utils";
-import { useCart, useWishlist } from "@/store";
+import { useCart, useToast, useWishlist } from "@/store";
 
 const badgeLabel: Record<ProductBadge, string> = {
   new: "New",
@@ -28,6 +28,7 @@ export function ProductCard({ product, priority = false, className }: { product:
   const hydrated = useHydrated();
   const wished = useWishlist((s) => s.ids.includes(product.id));
   const toggleWish = useWishlist((s) => s.toggle);
+  const showToast = useToast((s) => s.show);
   const add = useCart((s) => s.add);
   const off = discountPercent(product.price, product.compareAtPrice);
   const href = `/product/${product.slug}`;
@@ -68,12 +69,24 @@ export function ProductCard({ product, priority = false, className }: { product:
 
         {/* Wishlist */}
         <button
-          onClick={() => toggleWish(product.id)}
+          onClick={() => {
+            const nextSaved = !wished;
+            toggleWish(product.id);
+            showToast(
+              nextSaved ? `Saved ${product.name} to wishlist` : `Removed ${product.name}`,
+              nextSaved ? { label: "View", href: "/wishlist" } : undefined,
+            );
+          }}
           aria-pressed={hydrated ? wished : false}
           aria-label={wished ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`}
-          className="absolute right-2.5 top-2.5 grid h-8 w-8 place-items-center rounded-full bg-white/95 shadow-xs transition-all duration-200 hover:scale-110 hover:bg-ink hover:text-white active:scale-95"
+          className="group/wish absolute right-2.5 top-2.5 grid h-8 w-8 place-items-center rounded-full bg-white/95 text-ink shadow-xs transition-all duration-200 hover:scale-110 hover:bg-ink hover:text-white active:scale-95"
         >
-          <Heart className={cn("h-4 w-4 transition-colors", hydrated && wished ? "fill-accent text-accent" : "currentColor")} />
+          <Heart
+            className={cn(
+              "h-4 w-4 transition-colors",
+              hydrated && wished && "fill-accent text-accent group-hover/wish:fill-highlight group-hover/wish:text-highlight",
+            )}
+          />
         </button>
       </div>
 

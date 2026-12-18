@@ -21,7 +21,7 @@ export function ShopTheLook({ look, products }: { look: Look; products: ProductS
             Shop the Room: {look.title}
           </h2>
           <p className="mt-2.5 text-[0.95rem] text-ink-2">
-            Tap any hotspot to see the exact piece styled by our Kathmandu showroom team.
+            Tap any hotspot to see the exact piece styled by our Imadol showroom team.
           </p>
 
           <ul className="mt-6 divide-y divide-line border-y border-line">

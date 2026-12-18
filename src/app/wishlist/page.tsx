@@ -15,7 +15,7 @@ export default async function WishlistPage() {
     <>
       <PageHeader
         title="Saved Wishlist"
-        description="Keep track of pieces you love, compare finishes, and bring your list to our Kathmandu showroom."
+        description="Keep track of pieces you love, compare finishes, and bring your list to our Imadol showroom."
         breadcrumbs={[{ label: "Home", href: "/" }, { label: "Wishlist" }]}
       />
       <WishlistClient allProducts={all.items} />

@@ -63,8 +63,11 @@ export function CatalogView({
   const urlStock = sp.get("stock");
   const urlMaterial = sp.get("material");
   const urlSort = sp.get("sort");
+  const urlSubTag =
+    sp.get("style") ?? sp.get("size") ?? sp.get("seats") ?? sp.get("shape") ?? sp.get("type") ?? "";
 
   const [selectedCategory, setSelectedCategory] = useState<string>(activeCategorySlug ?? "all");
+  const [subTag, setSubTag] = useState<string>(urlSubTag);
   const [priceBand, setPriceBand] = useState<PriceBand>(() => {
     if (urlMaxPrice && Number(urlMaxPrice) <= 50000) return "under50";
     if (urlMaxPrice && Number(urlMaxPrice) <= 125000) return "mid";
@@ -97,43 +100,63 @@ export function CatalogView({
     return Array.from(map.values());
   }, [products]);
 
-  const filtered = useMemo(() => {
+  const { filtered, subTagSoftFallback } = useMemo(() => {
     const q = urlQ.trim().toLowerCase();
-    let list = products.filter((p) => {
-      if (showCategoryFilter && selectedCategory !== "all" && p.categorySlug !== selectedCategory) return false;
-      if (q) {
-        const hay = `${p.name} ${p.subtitle} ${p.categorySlug} ${p.materials.join(" ")} ${p.description}`.toLowerCase();
-        if (!hay.includes(q)) return false;
+    const applyBase = (items: Product[]) =>
+      items.filter((p) => {
+        if (showCategoryFilter && selectedCategory !== "all" && p.categorySlug !== selectedCategory) return false;
+        if (q) {
+          const hay = `${p.name} ${p.subtitle} ${p.categorySlug} ${p.materials.join(" ")} ${p.description}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        if (priceBand === "quote") {
+          if (!p.quoteOnly) return false;
+        } else if (priceBand !== "all") {
+          if (p.quoteOnly) return false;
+          if (priceBand === "under50" && p.price >= 50000) return false;
+          if (priceBand === "mid" && (p.price < 50000 || p.price > 125000)) return false;
+          if (priceBand === "premium" && p.price <= 125000) return false;
+        }
+        if (onlyReadyStock && !p.badges.includes("ready_stock" as ProductBadge)) return false;
+        if (onlyCustom && !p.badges.includes("custom" as ProductBadge)) return false;
+        if (onlySale && !(p.compareAtPrice && p.compareAtPrice > p.price)) return false;
+        if (selectedMaterial) {
+          const hay = `${p.materials.join(" ")} ${p.subtitle}`.toLowerCase();
+          if (!hay.includes(selectedMaterial.toLowerCase())) return false;
+        }
+        if (selectedColor && !p.swatches.some((s) => s.id === selectedColor)) return false;
+        return true;
+      });
+
+    let list = applyBase(products);
+    let softFallback = false;
+
+    if (subTag) {
+      const needle = subTag.replaceAll("-", " ").toLowerCase();
+      const matched = list.filter((p) =>
+        `${p.name} ${p.subtitle} ${p.materials.join(" ")} ${p.description}`
+          .replaceAll("-", " ")
+          .toLowerCase()
+          .includes(needle),
+      );
+      if (matched.length > 0) {
+        list = matched;
+      } else if (list.length > 0) {
+        softFallback = true;
       }
-      if (priceBand === "quote") {
-        if (!p.quoteOnly) return false;
-      } else if (priceBand !== "all") {
-        if (p.quoteOnly) return false;
-        if (priceBand === "under50" && p.price >= 50000) return false;
-        if (priceBand === "mid" && (p.price < 50000 || p.price > 125000)) return false;
-        if (priceBand === "premium" && p.price <= 125000) return false;
-      }
-      if (onlyReadyStock && !p.badges.includes("ready_stock" as ProductBadge)) return false;
-      if (onlyCustom && !p.badges.includes("custom" as ProductBadge)) return false;
-      if (onlySale && !(p.compareAtPrice && p.compareAtPrice > p.price)) return false;
-      if (selectedMaterial) {
-        const hay = `${p.materials.join(" ")} ${p.subtitle}`.toLowerCase();
-        if (!hay.includes(selectedMaterial.toLowerCase())) return false;
-      }
-      if (selectedColor && !p.swatches.some((s) => s.id === selectedColor)) return false;
-      return true;
-    });
+    }
 
     if (sort === "price_asc") list = [...list].sort((a, b) => (a.price || Infinity) - (b.price || Infinity));
     if (sort === "price_desc") list = [...list].sort((a, b) => b.price - a.price);
     if (sort === "newest") list = [...list].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
-    return list;
+    return { filtered: list, subTagSoftFallback: softFallback };
   }, [
     products,
     showCategoryFilter,
     selectedCategory,
     urlQ,
+    subTag,
     priceBand,
     onlyReadyStock,
     onlyCustom,
@@ -145,6 +168,7 @@ export function CatalogView({
 
   const activeFiltersCount =
     (showCategoryFilter && selectedCategory !== "all" ? 1 : 0) +
+    (subTag ? 1 : 0) +
     (priceBand !== "all" ? 1 : 0) +
     (onlyReadyStock ? 1 : 0) +
     (onlyCustom ? 1 : 0) +
@@ -154,6 +178,7 @@ export function CatalogView({
 
   const resetAll = () => {
     if (showCategoryFilter) setSelectedCategory("all");
+    setSubTag("");
     setPriceBand("all");
     setOnlyReadyStock(false);
     setOnlyCustom(false);
@@ -485,6 +510,14 @@ export function CatalogView({
               </>
             ) : null}
           </p>
+          {subTag && (
+            <button
+              onClick={() => setSubTag("")}
+              className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1 text-xs font-semibold capitalize text-ink transition-colors hover:bg-ink hover:text-white"
+            >
+              {subTag.replaceAll("-", " ")} <X className="h-3 w-3" />
+            </button>
+          )}
           {activeFiltersCount > 0 && (
             <button onClick={resetAll} className="text-xs font-medium text-accent underline underline-offset-4 hover:text-ink">
               Reset filters ({activeFiltersCount})
@@ -517,6 +550,17 @@ export function CatalogView({
         </aside>
 
         <div>
+          {subTag && subTagSoftFallback && (
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-ctrl border border-line bg-band px-4 py-3 text-xs text-ink-2">
+              <span>
+                Showing all <strong className="text-ink">{collectionName}</strong> — custom{" "}
+                <strong className="capitalize text-ink">{subTag.replaceAll("-", " ")}</strong> pieces are also available on order at our Imadol showroom.
+              </span>
+              <Link href="/custom" className="font-semibold text-ink underline underline-offset-4">
+                Request Custom Size →
+              </Link>
+            </div>
+          )}
           {filtered.length === 0 ? (
             <div className="rounded-card border border-line bg-band px-6 py-14 text-center">
               <p className="display-heading text-xl text-ink">No matching furniture found</p>

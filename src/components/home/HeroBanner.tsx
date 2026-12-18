@@ -75,8 +75,8 @@ export function HeroBanner() {
           </div>
         </div>
 
-        {/* Bottom-right slide controls (keeps photo center uncluttered) */}
-        <div className="absolute bottom-6 right-6 z-10 flex items-center gap-3 sm:bottom-10 sm:right-10 lg:bottom-12 lg:right-14">
+        {/* Slide controls — top-right on mobile (avoids stacked CTAs), bottom-right on tablet/desktop */}
+        <div className="absolute right-4 top-4 z-10 flex items-center gap-3 sm:bottom-10 sm:right-10 sm:top-auto lg:bottom-12 lg:right-14">
           <div className="hidden items-center gap-1.5 sm:flex" role="tablist" aria-label="Hero slides">
             {slides.map((slide, i) => (
               <button
