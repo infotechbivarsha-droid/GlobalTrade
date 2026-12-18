@@ -41,8 +41,14 @@ export function ShowroomSection() {
             <ButtonLink href="/visit" size="md">
               <CalendarDays className="h-4 w-4" /> Book a Showroom Visit
             </ButtonLink>
-            <ButtonLink href={whatsappLink("Hi Global Trade Concern! I'd like to visit the showroom.")} target="_blank" rel="noopener" variant="outline" size="md">
-              <WhatsAppIcon className="h-4 w-4 text-[#1f8f4e]" /> Ask on WhatsApp
+            <ButtonLink
+              href={whatsappLink("Hi Global Trade Concern! I'd like to visit the showroom.")}
+              target="_blank"
+              rel="noopener"
+              size="md"
+              className="bg-[#1f8f4e] text-white hover:bg-[#197841] hover:shadow-[0_12px_24px_-10px_rgb(31_143_78/0.55)]"
+            >
+              <WhatsAppIcon className="h-4 w-4 text-white" /> Ask on WhatsApp
             </ButtonLink>
           </div>
         </div>

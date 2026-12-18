@@ -66,7 +66,7 @@ export function Footer() {
               placeholder="Enter your email address"
               className="h-11 flex-1 rounded-ctrl border border-white/20 bg-white/5 px-4 text-sm text-white placeholder:text-white/50 focus:border-white/50 focus:outline-none"
             />
-            <button className="group/sub inline-flex h-11 items-center gap-1.5 rounded-ctrl bg-white px-5 text-sm font-semibold text-ink transition-all duration-200 hover:-translate-y-0.5 hover:bg-surface">
+            <button className="group/sub inline-flex h-11 items-center gap-1.5 rounded-ctrl bg-highlight px-5 text-sm font-semibold text-ink transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#d7b46e]">
               Subscribe <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover/sub:translate-x-0.5" />
             </button>
           </form>

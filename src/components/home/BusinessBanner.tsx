@@ -42,7 +42,7 @@ export function BusinessBanner() {
           </div>
 
           <div className="flex flex-wrap gap-3 lg:col-span-5 lg:justify-end">
-            <ButtonLink href="/quote?type=business" variant="light" size="lg">
+            <ButtonLink href="/quote?type=business" variant="highlight" size="lg">
               Request a Project Quote <ArrowRight className="h-4 w-4" />
             </ButtonLink>
             <ButtonLink href="/projects" variant="ghostLight" size="lg">

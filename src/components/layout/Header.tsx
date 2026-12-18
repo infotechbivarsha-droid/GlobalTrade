@@ -86,7 +86,7 @@ export function Header({ searchData }: { searchData: SearchData }) {
       </a>
 
       {/* Row 0: Minimal 1-line announcement bar — socials left · delivery centered · support right */}
-      <div className="bg-chrome text-white">
+      <div className="border-b border-white/10 bg-[#050E1B] text-white">
         <div className="container-site flex h-10 items-center justify-center text-xs md:grid md:grid-cols-[1fr_auto_1fr] md:gap-4">
           <div className="hidden items-center gap-3.5 justify-self-start md:flex" aria-label="Social media">
             {socials.map(({ Icon, href, label }) => (
@@ -124,32 +124,33 @@ export function Header({ searchData }: { searchData: SearchData }) {
         </div>
       </div>
 
-      {/* Main sticky header */}
+      {/* Main sticky header — Midnight Navy (#081424) */}
       <header
         className={cn(
-          "sticky top-0 z-50 bg-canvas transition-shadow duration-300",
-          scrolled || menuOpen ? "shadow-[0_8px_28px_-18px_rgb(8_20_36/0.35)]" : "border-b border-line",
+          "sticky top-0 z-50 bg-chrome text-white transition-shadow duration-300",
+          scrolled || menuOpen ? "shadow-[0_14px_34px_-12px_rgb(3_10_20/0.7)]" : "border-b border-white/10",
         )}
         onMouseLeave={scheduleClose}
       >
         {/* Row 1: True 3-column grid for mathematically centered live search */}
-        <div className="container-site grid h-[4.25rem] grid-cols-[auto_1fr_auto] items-center gap-4 lg:grid-cols-[1fr_minmax(0,34rem)_1fr] lg:gap-6">
+        <div className="container-site grid h-[4.5rem] grid-cols-[auto_1fr_auto] items-center gap-4 lg:grid-cols-[1fr_minmax(0,34rem)_1fr] lg:gap-6">
           <div className="flex items-center gap-2">
             <button
-              className="-ml-2 rounded-ctrl p-2 text-ink transition-colors hover:bg-surface lg:hidden"
+              className="-ml-2 rounded-ctrl p-2 text-white transition-colors hover:bg-white/10 lg:hidden"
               aria-label="Open menu"
               onClick={() => setMobileOpen(true)}
             >
               <Menu className="h-5 w-5" />
             </button>
             <Link href="/" aria-label={`${site.name} — home`} className="shrink-0">
-              <Logo />
+              <Logo tone="light" />
             </Link>
           </div>
 
           <div className="hidden justify-center md:flex">
             <HeaderSearch
               data={searchData}
+              variant="dark"
               open={searchOpen}
               onOpenChange={(next) => {
                 setSearchOpen(next);
@@ -159,26 +160,26 @@ export function Header({ searchData }: { searchData: SearchData }) {
           </div>
 
           <div className="flex items-center justify-end gap-1 sm:gap-1.5">
-            <Link href="/search" aria-label="Search" className="grid h-10 w-10 place-items-center rounded-ctrl text-ink transition-colors hover:bg-surface md:hidden">
+            <Link href="/search" aria-label="Search" className="grid h-10 w-10 place-items-center rounded-ctrl text-white transition-colors hover:bg-white/10 md:hidden">
               <Search className="h-[19px] w-[19px]" strokeWidth={1.75} />
             </Link>
 
             <Link
               href="/visit"
               title="Kathmandu Showroom"
-              className="hidden h-10 items-center gap-1.5 rounded-ctrl px-3 text-sm font-medium text-ink-2 transition-colors hover:bg-surface hover:text-ink xl:inline-flex"
+              className="hidden h-10 items-center gap-1.5 rounded-ctrl px-3 text-sm font-medium text-white/85 transition-colors hover:bg-white/10 hover:text-white xl:inline-flex"
             >
-              <MapPin className="h-4 w-4 text-ink" strokeWidth={1.75} />
+              <MapPin className="h-4 w-4 text-highlight" strokeWidth={1.75} />
               <span>Showroom</span>
             </Link>
 
-            <span className="mx-1 hidden h-4 w-px bg-line xl:block" aria-hidden />
+            <span className="mx-1 hidden h-4 w-px bg-white/15 xl:block" aria-hidden />
 
             <Link
               href="/account"
               aria-label="Account"
               title="Account"
-              className="hidden h-10 w-10 place-items-center rounded-ctrl text-ink transition-colors hover:bg-surface sm:grid"
+              className="hidden h-10 w-10 place-items-center rounded-ctrl text-white/90 transition-colors hover:bg-white/10 hover:text-white sm:grid"
             >
               <User className="h-[19px] w-[19px]" strokeWidth={1.75} />
             </Link>
@@ -187,7 +188,7 @@ export function Header({ searchData }: { searchData: SearchData }) {
               href="/wishlist"
               aria-label={`Wishlist${hydrated && wishCount ? `, ${wishCount} items` : ""}`}
               title="Wishlist"
-              className="relative grid h-10 w-10 place-items-center rounded-ctrl text-ink transition-colors hover:bg-surface"
+              className="relative grid h-10 w-10 place-items-center rounded-ctrl text-white/90 transition-colors hover:bg-white/10 hover:text-white"
             >
               <Heart className="h-[19px] w-[19px]" strokeWidth={1.75} />
               {hydrated && wishCount > 0 && <CountBadge>{wishCount}</CountBadge>}
@@ -197,12 +198,12 @@ export function Header({ searchData }: { searchData: SearchData }) {
               onClick={openCart}
               aria-label={`Cart${hydrated && cartCount ? `, ${cartCount} items` : ""}`}
               title="Shopping Cart"
-              className="relative inline-flex h-10 items-center gap-2 rounded-ctrl px-3 text-sm font-medium text-ink transition-all duration-200 hover:bg-ink hover:text-white"
+              className="relative inline-flex h-10 items-center gap-2 rounded-ctrl bg-white/10 px-3.5 text-sm font-medium text-white transition-all duration-200 hover:bg-highlight hover:text-ink"
             >
               <ShoppingBag className="h-[19px] w-[19px]" strokeWidth={1.75} />
               <span className="hidden sm:inline">Cart</span>
               {hydrated && cartCount > 0 && (
-                <span className="grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1.5 text-[0.7rem] font-semibold text-white">
+                <span className="grid h-5 min-w-5 place-items-center rounded-full bg-highlight px-1.5 text-[0.7rem] font-semibold text-ink">
                   {cartCount}
                 </span>
               )}
@@ -211,12 +212,12 @@ export function Header({ searchData }: { searchData: SearchData }) {
         </div>
 
         {/* Row 2: All Categories mega trigger + direct category links with contextual hover panels */}
-        <div className="hidden border-t border-line bg-canvas lg:block">
+        <div className="hidden border-t border-white/12 bg-chrome lg:block">
           <div className="container-site flex h-11 items-center gap-1">
             <button
               className={cn(
-                "mr-2 inline-flex items-center gap-1.5 rounded-ctrl px-3 py-1.5 text-sm font-medium text-ink transition-colors hover:bg-surface",
-                activeMenu === "all" && "bg-surface",
+                "mr-2 inline-flex items-center gap-1.5 rounded-ctrl px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-white/10",
+                activeMenu === "all" && "bg-white/12",
               )}
               aria-expanded={activeMenu === "all"}
               aria-controls="nav-mega-panel"
@@ -225,7 +226,7 @@ export function Header({ searchData }: { searchData: SearchData }) {
             >
               All Categories <ChevronDown className={cn("h-3.5 w-3.5 transition-transform duration-200", activeMenu === "all" && "rotate-180")} />
             </button>
-            <span className="mr-2 h-4 w-px bg-line" aria-hidden />
+            <span className="mr-2 h-4 w-px bg-white/15" aria-hidden />
             <nav aria-label="Furniture categories" className="no-scrollbar flex flex-1 items-center justify-between gap-1 overflow-x-auto">
               {categoryNav.map((l) => {
                 const isActive = activeMenu === l.href;
@@ -236,9 +237,9 @@ export function Header({ searchData }: { searchData: SearchData }) {
                     onMouseEnter={() => (l.menu ? openMenu(l.href) : scheduleClose())}
                     onClick={() => setActiveMenu(null)}
                     className={cn(
-                      "relative inline-flex items-center gap-1.5 whitespace-nowrap rounded-ctrl px-2.5 py-1.5 text-[0.86rem] font-medium transition-colors after:absolute after:bottom-0.5 after:left-2.5 after:right-2.5 after:h-[1.5px] after:origin-left after:scale-x-0 after:bg-ink after:transition-transform after:duration-250 hover:bg-surface hover:text-ink hover:after:scale-x-100",
-                      l.accent ? "text-ink" : "text-ink-2",
-                      isActive && "bg-surface text-ink after:scale-x-100",
+                      "relative inline-flex items-center gap-1.5 whitespace-nowrap rounded-ctrl px-2.5 py-1.5 text-[0.86rem] font-medium transition-colors after:absolute after:bottom-0.5 after:left-2.5 after:right-2.5 after:h-[1.5px] after:origin-left after:scale-x-0 after:bg-highlight after:transition-transform after:duration-250 hover:bg-white/10 hover:text-white hover:after:scale-x-100",
+                      l.accent ? "text-white" : "text-white/80",
+                      isActive && "bg-white/12 text-white after:scale-x-100",
                     )}
                   >
                     {l.accent && <span className="h-1.5 w-1.5 rounded-full bg-highlight" aria-hidden />}
@@ -259,7 +260,7 @@ export function Header({ searchData }: { searchData: SearchData }) {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
               transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-              className="absolute inset-x-0 top-full hidden border-b border-line bg-canvas shadow-float lg:block"
+              className="absolute inset-x-0 top-full hidden border-b border-line bg-canvas text-ink shadow-float lg:block"
               onMouseEnter={cancelClose}
             >
               {activeMenu === "all" ? (
@@ -427,7 +428,7 @@ export function Header({ searchData }: { searchData: SearchData }) {
 
 function CountBadge({ children }: { children: React.ReactNode }) {
   return (
-    <span className="absolute right-0.5 top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-accent px-1 text-[0.65rem] font-semibold text-white">
+    <span className="absolute right-0.5 top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-highlight px-1 text-[0.65rem] font-semibold text-ink">
       {children}
     </span>
   );

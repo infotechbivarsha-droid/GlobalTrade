@@ -42,7 +42,7 @@ export function PromoPair() {
             <div className="relative max-w-md">
               <h3 className="display-heading text-2xl font-medium text-white md:text-[1.75rem]">{c.title}</h3>
               <p className="mt-2 text-sm text-white/85">{c.body}</p>
-              <span className="mt-5 inline-flex items-center gap-1.5 rounded-ctrl bg-white px-4 py-2 text-xs font-semibold text-ink transition-all duration-250 group-hover:bg-accent group-hover:text-white">
+              <span className="mt-5 inline-flex items-center gap-1.5 rounded-ctrl bg-highlight px-4 py-2 text-xs font-semibold text-ink transition-all duration-250 group-hover:bg-[#d7b46e]">
                 {c.cta} <ArrowRight className="h-3.5 w-3.5 transition-transform duration-250 group-hover:translate-x-1" />
               </span>
             </div>

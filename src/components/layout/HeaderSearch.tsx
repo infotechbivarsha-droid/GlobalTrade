@@ -22,11 +22,13 @@ export interface SearchData {
 export function HeaderSearch({
   data,
   className,
+  variant = "light",
   open: controlledOpen,
   onOpenChange,
 }: {
   data: SearchData;
   className?: string;
+  variant?: "light" | "dark";
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
 }) {
@@ -149,7 +151,10 @@ export function HeaderSearch({
           aria-autocomplete="list"
           placeholder="Search sofas, beds, dining tables, office chairs…"
           className={cn(
-            "h-11 w-full rounded-full border border-line bg-surface pl-5 text-sm text-ink placeholder:text-muted transition-all duration-200 hover:border-ink/30 hover:bg-white focus:border-ink/50 focus:bg-white focus:shadow-[0_0_0_3px_rgb(8_20_36/0.07)] focus:outline-none [&::-webkit-search-cancel-button]:hidden",
+            "h-11 w-full rounded-full border pl-5 text-sm text-ink placeholder:text-muted transition-all duration-200 focus:outline-none [&::-webkit-search-cancel-button]:hidden",
+            variant === "dark"
+              ? "border-white/15 bg-white shadow-[0_2px_12px_rgb(0_0_0/0.2)] hover:border-white/40 focus:border-highlight focus:shadow-[0_0_0_3px_rgb(201_164_92/0.35)]"
+              : "border-line bg-surface hover:border-ink/30 hover:bg-white focus:border-ink/50 focus:bg-white focus:shadow-[0_0_0_3px_rgb(8_20_36/0.07)]",
             query ? "pr-20" : "pr-12",
           )}
         />

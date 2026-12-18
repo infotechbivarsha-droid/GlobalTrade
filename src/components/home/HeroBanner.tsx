@@ -65,7 +65,7 @@ export function HeroBanner() {
               {s.subtitle}
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <ButtonLink href={s.ctaHref} variant="light" size="lg">
+              <ButtonLink href={s.ctaHref} variant="highlight" size="lg">
                 {s.ctaLabel} <ArrowRight className="h-4 w-4" />
               </ButtonLink>
               <ButtonLink href={s.secondaryHref} variant="ghostLight" size="lg">

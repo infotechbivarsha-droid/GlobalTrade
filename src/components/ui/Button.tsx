@@ -13,8 +13,9 @@ export const buttonStyles = cva(
         accent: "bg-accent text-white hover:bg-accent-hover hover:shadow-[0_12px_24px_-10px_rgb(8_20_36/0.55)]",
         dark: "bg-ink text-white hover:bg-accent-hover hover:shadow-[0_12px_24px_-10px_rgb(8_20_36/0.55)]",
         outline: "border border-ink/25 bg-white text-ink hover:border-ink hover:bg-ink hover:text-white hover:shadow-[0_10px_22px_-12px_rgb(8_20_36/0.35)]",
+        highlight: "bg-highlight text-ink font-semibold hover:bg-[#d7b46e] hover:shadow-[0_12px_26px_-10px_rgb(201_164_92/0.5)]",
         light: "bg-white text-ink hover:bg-surface hover:shadow-[0_12px_26px_-10px_rgb(0_0_0/0.4)]",
-        ghostLight: "border border-white/45 text-white hover:border-white hover:bg-white hover:text-ink",
+        ghostLight: "border border-white/40 bg-white/10 text-white backdrop-blur-xs hover:border-white hover:bg-white/20",
         link: "rounded-none px-0 text-ink underline-offset-4 hover:translate-y-0 hover:underline",
       },
       size: {

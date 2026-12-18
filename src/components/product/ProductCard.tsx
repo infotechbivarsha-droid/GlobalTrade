@@ -40,7 +40,7 @@ export function ProductCard({ product, priority = false, className }: { product:
         className,
       )}
     >
-      <div className="relative aspect-[3/2] overflow-hidden rounded-[6px] bg-surface">
+      <div className="relative aspect-[3/2] overflow-hidden rounded-[6px] bg-[#ECEFF2]">
         <Link href={href} aria-label={product.name} className="absolute inset-0">
           <Image
             src={img.src}
@@ -122,7 +122,7 @@ export function ProductCard({ product, priority = false, className }: { product:
           {product.quoteOnly ? (
             <Link
               href={`/quote?product=${product.slug}`}
-              className="flex h-9 w-full items-center justify-center rounded-ctrl border border-ink/25 text-xs font-medium text-ink transition-all duration-200 hover:border-ink hover:bg-ink hover:text-white hover:shadow-[0_8px_18px_-10px_rgb(8_20_36/0.5)]"
+              className="flex h-9 w-full items-center justify-center rounded-ctrl bg-accent-mid text-xs font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-cta hover:shadow-[0_8px_18px_-10px_rgb(8_20_36/0.55)] active:translate-y-0 active:scale-[0.98]"
             >
               Request Quote
             </Link>
@@ -139,7 +139,7 @@ export function ProductCard({ product, priority = false, className }: { product:
                   unitPrice: product.price,
                 })
               }
-              className="group/add flex h-9 w-full items-center justify-center gap-1.5 rounded-ctrl border border-line bg-white text-xs font-medium text-ink transition-all duration-200 hover:border-cta hover:bg-cta hover:text-white hover:shadow-[0_8px_18px_-10px_rgb(8_20_36/0.5)] active:scale-[0.98]"
+              className="group/add flex h-9 w-full items-center justify-center gap-1.5 rounded-ctrl bg-cta text-xs font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-cta-hover hover:shadow-[0_10px_20px_-10px_rgb(8_20_36/0.6)] active:translate-y-0 active:scale-[0.98]"
             >
               <Plus className="h-3.5 w-3.5 transition-transform duration-250 group-hover/add:rotate-90" /> Add to Cart
             </button>

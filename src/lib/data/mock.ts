@@ -6,7 +6,7 @@ import type { Brand, Category, ImageAsset, Product, Room, ShopTheLook, Testimoni
  */
 
 const img = (src: string, alt: string, width: number, height: number): ImageAsset => ({ src, alt, width, height });
-const P = "/images/products";
+const P = "/images/products-studio";
 
 export const IMAGES = {
   heroSlides: [
