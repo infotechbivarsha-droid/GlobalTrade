@@ -68,24 +68,26 @@ export function PageHeader({
   if (cutout) {
     return (
       <section className={cn("border-b border-line bg-canvas", className)}>
-        <div className="container-site grid items-center gap-6 py-7 md:py-9 lg:grid-cols-12">
-          <div className="lg:col-span-7">
-            {breadcrumbs && <Breadcrumbs items={breadcrumbs} tone="light" className="mb-3" />}
-            <h1 className="display-heading text-h2 text-ink md:text-[2.5rem]">{title}</h1>
-            {description && (
-              <p className="mt-2.5 max-w-xl text-[0.95rem] leading-relaxed text-ink-2">{description}</p>
-            )}
-            {actions && <div className="mt-5 flex flex-wrap gap-3">{actions}</div>}
-          </div>
-          <div className="relative mx-auto h-40 w-full max-w-sm sm:h-48 lg:col-span-5 lg:ml-auto lg:mr-0 lg:h-56 lg:max-w-[460px]">
-            <Image
-              src={cutout.src}
-              alt={cutout.alt}
-              fill
-              priority
-              sizes="(min-width: 1024px) 460px, 80vw"
-              className="object-contain object-center mix-blend-multiply lg:object-right"
-            />
+        <div className="container-site py-4 md:py-5">
+          <div className="grid items-center gap-6 lg:grid-cols-12 lg:px-14">
+            <div className="lg:col-span-7">
+              {breadcrumbs && <Breadcrumbs items={breadcrumbs} tone="light" className="mb-2" />}
+              <h1 className="display-heading text-h2 text-ink md:text-[2.2rem]">{title}</h1>
+              {description && (
+                <p className="mt-1.5 max-w-lg text-sm leading-relaxed text-ink-2">{description}</p>
+              )}
+              {actions && <div className="mt-4 flex flex-wrap gap-3">{actions}</div>}
+            </div>
+            <div className="relative mx-auto h-28 w-full max-w-xs sm:h-36 lg:col-span-5 lg:ml-auto lg:mr-0 lg:h-40 lg:max-w-[360px]">
+              <Image
+                src={cutout.src}
+                alt={cutout.alt}
+                fill
+                priority
+                sizes="(min-width: 1024px) 360px, 75vw"
+                className="object-contain object-center mix-blend-multiply lg:object-right"
+              />
+            </div>
           </div>
         </div>
       </section>
