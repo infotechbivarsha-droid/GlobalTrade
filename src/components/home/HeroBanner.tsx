@@ -89,11 +89,11 @@ export function HeroBanner() {
 
         {/* Bottom-left content — no eyebrow badge */}
         <div className="relative z-10 flex h-full items-end p-6 sm:p-10 lg:p-14">
-          <div className="max-w-xl text-white">
-            <h1 data-hero-item className="display-heading text-hero text-white">
+          <div className="max-w-2xl text-white">
+            <h1 data-hero-item className="display-heading text-hero text-balance text-white">
               {s.title}
             </h1>
-            <p data-hero-item className="mt-3 max-w-lg text-[0.95rem] leading-relaxed text-white/85 sm:text-base">
+            <p data-hero-item className="mt-3 max-w-xl text-[0.95rem] leading-relaxed text-white/85 sm:text-base">
               {s.subtitle}
             </p>
             <div data-hero-item className="mt-6 flex flex-wrap gap-3">
