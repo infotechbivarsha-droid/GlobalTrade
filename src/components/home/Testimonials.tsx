@@ -98,23 +98,23 @@ export function Testimonials({ items }: { items: Testimonial[] }) {
 
                 <div
                   className={cn(
-                    "mt-7 flex flex-wrap items-center justify-between gap-3 border-t pt-5",
+                    "mt-7 flex items-center justify-between gap-2.5 border-t pt-5",
                     featured ? "border-white/12" : "border-line",
                   )}
                 >
-                  <div className="flex items-center gap-3">
+                  <div className="flex min-w-0 items-center gap-2.5">
                     <span
                       aria-hidden
                       className={cn(
-                        "grid h-10 w-10 shrink-0 place-items-center rounded-full text-xs font-bold tracking-wider",
+                        "grid h-9 w-9 shrink-0 place-items-center rounded-full text-xs font-bold tracking-wider",
                         featured ? "bg-highlight text-ink" : "bg-accent-soft text-ink",
                       )}
                     >
                       {m.initials}
                     </span>
-                    <div>
-                      <p className={cn("text-sm font-semibold", featured ? "text-white" : "text-ink")}>{t.name}</p>
-                      <p className={cn("text-xs", featured ? "text-white/65" : "text-muted")}>{t.location}</p>
+                    <div className="min-w-0">
+                      <p className={cn("truncate text-sm font-semibold", featured ? "text-white" : "text-ink")}>{t.name}</p>
+                      <p className={cn("truncate text-xs", featured ? "text-white/65" : "text-muted")}>{t.location}</p>
                     </div>
                   </div>
 
@@ -122,13 +122,13 @@ export function Testimonials({ items }: { items: Testimonial[] }) {
                     <Link
                       href={m.href}
                       className={cn(
-                        "inline-flex items-center gap-1 rounded-ctrl px-2.5 py-1.5 text-xs font-medium transition-colors",
+                        "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-ctrl px-2.5 py-1.5 text-[0.72rem] font-medium transition-colors",
                         featured
-                          ? "border border-white/20 bg-white/8 text-white hover:bg-highlight hover:text-ink hover:border-highlight"
+                          ? "border border-white/20 bg-white/8 text-white hover:border-highlight hover:bg-highlight hover:text-ink"
                           : "bg-surface text-ink-2 hover:bg-ink hover:text-white",
                       )}
                     >
-                      {t.productName} <ArrowUpRight className="h-3.5 w-3.5" />
+                      {t.productName} <ArrowUpRight className="h-3 w-3" />
                     </Link>
                   )}
                 </div>
