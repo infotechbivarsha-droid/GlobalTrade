@@ -718,7 +718,7 @@ export function ProductDetail({
           role="dialog"
           aria-modal="true"
           aria-label={`${product.name} zoom view`}
-          className="fixed inset-0 z-[85] flex flex-col bg-[#081424]/95 p-4 text-white backdrop-blur-sm sm:p-8"
+          className="fixed inset-0 z-[85] flex flex-col bg-chrome/95 p-4 text-white backdrop-blur-sm sm:p-8"
           onClick={() => setLightboxOpen(false)}
         >
           <div className="flex items-center justify-between gap-4" onClick={(e) => e.stopPropagation()}>

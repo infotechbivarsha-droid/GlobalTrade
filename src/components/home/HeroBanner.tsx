@@ -82,8 +82,8 @@ export function HeroBanner() {
               sizes="(min-width: 1280px) 1400px, 96vw"
               className="object-cover object-center will-change-transform"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#081424]/82 via-[#081424]/25 to-transparent" />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#081424]/55 via-[#081424]/15 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-chrome/82 via-chrome/25 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-r from-chrome/55 via-chrome/15 to-transparent" />
           </div>
         ))}
 

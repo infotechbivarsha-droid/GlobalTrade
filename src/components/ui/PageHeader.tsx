@@ -35,7 +35,7 @@ export function PageHeader({
       <section className={cn("container-site pt-4 md:pt-5", className)}>
         <div className="relative overflow-hidden rounded-[4px] bg-chrome text-white">
           <Image src={image.src} alt={image.alt} fill priority sizes="100vw" className="object-cover object-center" />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#081424]/90 via-[#081424]/65 to-[#081424]/30" />
+          <div className="absolute inset-0 bg-gradient-to-r from-chrome/90 via-chrome/65 to-chrome/30" />
           <div
             className={cn(
               "relative flex flex-col justify-end p-6 sm:p-9 lg:px-12",

@@ -38,7 +38,7 @@ export default async function RoomsIndexPage() {
                   sizes="(min-width: 1024px) 31vw, (min-width: 640px) 48vw, 96vw"
                   className="object-cover transition-transform duration-700 ease-out-soft group-hover:scale-[1.06]"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#081424]/88 via-[#081424]/25 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-chrome/88 via-chrome/25 to-transparent" />
                 <div className="relative">
                   <h2 className="display-heading text-2xl font-medium text-white">{r.name}</h2>
                   <p className="mt-1 text-sm text-white/80">{r.tagline}</p>
