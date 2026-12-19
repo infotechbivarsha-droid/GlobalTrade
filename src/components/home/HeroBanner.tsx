@@ -58,7 +58,7 @@ export function HeroBanner() {
     <section
       ref={scope}
       aria-label="Featured collections"
-      className="container-site pt-4 md:pt-5"
+      className="container-site pt-2 md:pt-2.5"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
