@@ -2,26 +2,26 @@
 
 /* ─────────────────────────────────────────────────────────────
    Global Trade Concern — Design System
-   Classic Navy Blue (#0F2544 / #142F56) · Pure White Canvas · DM Sans + Geist
+   Deep Navy Blue (#0B1D36 / #0F2544) · Pure White Canvas · DM Sans + Geist
    ───────────────────────────────────────────────────────────── */
 
 @theme {
-  /* Colour — Tailored Heritage Navy Blue + Crisp White */
+  /* Colour — Deep Tailored Navy Blue + Crisp White */
   --color-canvas: #ffffff;
   --color-surface: #f4f6fa;
   --color-band: #eef2f7;
   --color-line: #dce3ee;
-  --color-ink: #0b1c36;
+  --color-ink: #09172b;
   --color-ink-2: #3b4b63;
   --color-muted: #617189;
 
-  --color-chrome: #0f2544;
-  --color-accent: #142f56;
-  --color-accent-hover: #1d4072;
-  --color-accent-mid: #1f4478;
+  --color-chrome: #0b1d36;
+  --color-accent: #0f2544;
+  --color-accent-hover: #173560;
+  --color-accent-mid: #183864;
   --color-accent-soft: #e7eef7;
-  --color-cta: #142f56;
-  --color-cta-hover: #1d4072;
+  --color-cta: #0f2544;
+  --color-cta-hover: #173560;
   --color-highlight: #c9a45c;
   --color-success: #216e4e;
 
@@ -42,8 +42,8 @@
   --radius-card: 0.625rem;
   --radius-ctrl: 0.375rem;
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
-  --shadow-float: 0 18px 42px -16px rgb(15 37 68 / 0.28);
-  --shadow-card: 0 16px 36px -20px rgb(15 37 68 / 0.22);
+  --shadow-float: 0 18px 42px -16px rgb(11 29 54 / 0.28);
+  --shadow-card: 0 16px 36px -20px rgb(11 29 54 / 0.22);
   --container-site: 100rem;
 }
 
