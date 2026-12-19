@@ -315,7 +315,7 @@ export function Header({ searchData }: { searchData: SearchData }) {
                   <div className="col-span-8 grid grid-cols-4 gap-6">
                     {megaMenu.map((col) => (
                       <div key={col.title}>
-                        <p className="mb-3 text-xs font-semibold uppercase tracking-[0.1em] text-muted">{col.title}</p>
+                        <p className="mb-3 border-b border-line pb-2 text-xs font-bold uppercase tracking-[0.09em] text-ink">{col.title}</p>
                         <ul className="space-y-2">
                           {col.links.map((l) => (
                             <li key={l.href}>
@@ -355,7 +355,7 @@ export function Header({ searchData }: { searchData: SearchData }) {
                   >
                     {activeCategory.menu.columns.map((col) => (
                       <div key={col.title}>
-                        <p className="mb-3 text-xs font-semibold uppercase tracking-[0.1em] text-muted">{col.title}</p>
+                        <p className="mb-3 border-b border-line pb-2 text-xs font-bold uppercase tracking-[0.09em] text-ink">{col.title}</p>
                         <ul className="space-y-2">
                           {col.links.map((l) => (
                             <li key={l.href}>
