@@ -1,18 +1,18 @@
-import { ArrowUpRight, CheckCircle2, Quote } from "lucide-react";
+import { ArrowUpRight, Quote } from "lucide-react";
 import Link from "next/link";
 import type { Testimonial } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-const metaById: Record<string, { initials: string; role: string; href: string }> = {
-  t1: { initials: "PS", role: "Homeowner", href: "/product/lisbon-3-seater-leather-sofa" },
-  t2: { initials: "RK", role: "Custom Order", href: "/product/kora-platform-bed" },
-  t3: { initials: "HB", role: "Café Fit-Out", href: "/business" },
+const metaById: Record<string, { initials: string; href: string }> = {
+  t1: { initials: "PS", href: "/product/lisbon-3-seater-leather-sofa" },
+  t2: { initials: "RK", href: "/product/kora-platform-bed" },
+  t3: { initials: "HB", href: "/business" },
 };
 
 /**
  * Clean text-first customer testimonials (no staged client photos):
- * - 1 featured #081424 Midnight Navy card + 2 crisp pure-white cards on a soft #F1F5F9 band
- * - Monogram initials, verified buyer location, and direct link to the piece they bought
+ * - Symmetric 3-column layout with the featured #081424 Midnight Navy card centered
+ * - Monogram initials, buyer location, and direct link to the piece they bought
  */
 export function Testimonials({ items }: { items: Testimonial[] }) {
   return (
@@ -42,10 +42,10 @@ export function Testimonials({ items }: { items: Testimonial[] }) {
           </dl>
         </div>
 
-        {/* 3-column editorial testimonial cards — zero photos, pure customer voice */}
+        {/* Symmetric 3-column editorial testimonial cards — dark navy card centered */}
         <div className="grid gap-5 lg:grid-cols-3">
           {items.map((t, idx) => {
-            const featured = idx === 0;
+            const featured = idx === 1;
             const m = metaById[t.id] ?? {
               initials: t.name
                 .split(" ")
@@ -53,7 +53,6 @@ export function Testimonials({ items }: { items: Testimonial[] }) {
                 .join("")
                 .slice(0, 2)
                 .toUpperCase(),
-              role: "Verified Buyer",
               href: "/bestsellers",
             };
 
@@ -68,23 +67,7 @@ export function Testimonials({ items }: { items: Testimonial[] }) {
                 )}
               >
                 <div>
-                  <div className="flex items-center justify-between gap-3">
-                    <Quote
-                      className={cn(
-                        "h-7 w-7",
-                        featured ? "text-highlight" : "text-highlight/90",
-                      )}
-                    />
-                    <span
-                      className={cn(
-                        "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[0.72rem] font-medium",
-                        featured ? "bg-white/10 text-white/90" : "bg-surface text-ink-2",
-                      )}
-                    >
-                      <CheckCircle2 className={cn("h-3.5 w-3.5", featured ? "text-highlight" : "text-success")} />
-                      {m.role} · {t.location}
-                    </span>
-                  </div>
+                  <Quote className={cn("h-7 w-7", featured ? "text-highlight" : "text-highlight/90")} />
 
                   <blockquote
                     className={cn(
