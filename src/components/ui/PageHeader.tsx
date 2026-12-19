@@ -1,6 +1,7 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { Breadcrumbs, type Crumb } from "@/components/ui/Breadcrumbs";
+import { PageHeaderMotion } from "@/components/ui/PageHeaderMotion";
 import { cn } from "@/lib/utils";
 
 /**
@@ -75,17 +76,17 @@ export function PageHeader({
   if (cutout) {
     return (
       <section className={cn("border-b border-line bg-canvas", className)}>
-        <div className="container-site py-4 md:py-5">
+        <PageHeaderMotion className="container-site py-4 md:py-5">
           <div className="grid items-center gap-6 lg:grid-cols-12 lg:px-14">
             <div className="lg:col-span-7">
               {breadcrumbs && <Breadcrumbs items={breadcrumbs} tone="light" className="mb-2" />}
-              <h1 className="display-heading text-h2 text-ink md:text-[2.2rem]">{title}</h1>
+              <h1 data-ph-text className="display-heading text-h2 text-ink md:text-[2.2rem]">{title}</h1>
               {description && (
-                <p className="mt-1.5 max-w-lg text-sm leading-relaxed text-ink-2">{description}</p>
+                <p data-ph-text className="mt-1.5 max-w-lg text-sm leading-relaxed text-ink-2">{description}</p>
               )}
-              {actions && <div className="mt-4 flex flex-wrap gap-3">{actions}</div>}
+              {actions && <div data-ph-text className="mt-4 flex flex-wrap gap-3">{actions}</div>}
             </div>
-            <div className="relative mx-auto h-28 w-full max-w-xs sm:h-36 lg:col-span-5 lg:ml-auto lg:mr-0 lg:h-40 lg:max-w-[360px]">
+            <div data-ph-cutout className="relative mx-auto h-28 w-full max-w-xs sm:h-36 lg:col-span-5 lg:ml-auto lg:mr-0 lg:h-40 lg:max-w-[360px]">
               <Image
                 src={cutout.src}
                 alt={cutout.alt}
@@ -96,7 +97,7 @@ export function PageHeader({
               />
             </div>
           </div>
-        </div>
+        </PageHeaderMotion>
       </section>
     );
   }

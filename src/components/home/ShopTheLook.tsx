@@ -14,9 +14,9 @@ export function ShopTheLook({ look, products }: { look: Look; products: ProductS
   const byId = Object.fromEntries(products.map((p) => [p.id, p]));
 
   return (
-    <section className="container-site mt-16 md:mt-20" aria-labelledby="look-title">
+    <section data-gsap-section="look" className="container-site mt-16 md:mt-20" aria-labelledby="look-title">
       <div className="grid gap-8 lg:grid-cols-12 lg:items-center">
-        <div className="lg:col-span-4">
+        <div data-gsap-split-left className="lg:col-span-4">
           <h2 id="look-title" className="display-heading text-h2 font-medium text-ink">
             Shop the Room: {look.title}
           </h2>
@@ -56,7 +56,7 @@ export function ShopTheLook({ look, products }: { look: Look; products: ProductS
           </ul>
         </div>
 
-        <div className="relative lg:col-span-8">
+        <div data-gsap-split-right className="relative lg:col-span-8">
           <div className="relative aspect-[16/10] overflow-hidden rounded-card bg-surface">
             <Image src={look.image.src} alt={look.image.alt} fill sizes="(min-width: 1024px) 64vw, 100vw" className="object-cover" />
           </div>

@@ -20,12 +20,13 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { WhatsAppIcon } from "@/components/icons/Brand";
 import { ProductCard } from "@/components/product/ProductCard";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { ButtonLink } from "@/components/ui/Button";
 import { useHydrated } from "@/components/ui/motion";
+import { gsap, useGSAP } from "@/lib/gsap";
 import { whatsappLink } from "@/lib/site";
 import type { Brand, Category, Product, ProductBadge, ProductSummary } from "@/lib/types";
 import { cn, discountPercent, formatNPR } from "@/lib/utils";
@@ -68,6 +69,32 @@ export function ProductDetail({
   const [roomD, setRoomD] = useState(String(product.dimensions.depth + 100));
   const [addedFlash, setAddedFlash] = useState(false);
   const [lightboxOpen, setLightboxOpen] = useState(false);
+  const pdpRef = useRef<HTMLDivElement>(null);
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.from("[data-pdp-gallery]", {
+          y: 18,
+          opacity: 0,
+          duration: 0.6,
+          ease: "power3.out",
+          clearProps: "transform,opacity",
+        });
+        gsap.from("[data-pdp-panel] > *", {
+          y: 14,
+          opacity: 0,
+          duration: 0.5,
+          stagger: 0.055,
+          delay: 0.06,
+          ease: "power3.out",
+          clearProps: "transform,opacity",
+        });
+      });
+    },
+    { scope: pdpRef },
+  );
 
   const hydrated = useHydrated();
   const add = useCart((s) => s.add);
@@ -136,7 +163,7 @@ export function ProductDetail({
   const formatDim = (cm: number) => (unit === "cm" ? `${cm} cm` : cmToFtIn(cm));
 
   return (
-    <div className="pb-24 lg:pb-20">
+    <div ref={pdpRef} className="pb-24 lg:pb-20">
       {/* Breadcrumb bar */}
       <div className="border-b border-line bg-canvas">
         <div className="container-site py-3.5">
@@ -154,7 +181,7 @@ export function ProductDetail({
       <section className="container-site pt-8 md:pt-10">
         <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
           {/* Left: Gallery */}
-          <div className="lg:col-span-7">
+          <div data-pdp-gallery className="lg:col-span-7">
             <div className="group/gal relative aspect-[3/2] overflow-hidden rounded-card bg-[#ECEFF2]">
               <button
                 type="button"
@@ -242,7 +269,7 @@ export function ProductDetail({
           </div>
 
           {/* Right: Sticky Purchase & Enquiry Panel */}
-          <div className="lg:sticky lg:top-32 lg:col-span-5">
+          <div data-pdp-panel className="lg:sticky lg:top-32 lg:col-span-5">
             <h1 className="display-heading text-h2 text-ink md:text-[2.1rem]">{product.name}</h1>
             <p className="mt-1 text-sm text-ink-2">{product.subtitle}</p>
 

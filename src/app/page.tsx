@@ -2,6 +2,7 @@ import { BusinessBanner } from "@/components/home/BusinessBanner";
 import { CategoryGrid } from "@/components/home/CategoryGrid";
 import { DealsGrid } from "@/components/home/DealsGrid";
 import { HeroBanner } from "@/components/home/HeroBanner";
+import { HomeMotion } from "@/components/home/HomeMotion";
 import { ProductShowcase } from "@/components/home/ProductShowcase";
 import { PromoPair } from "@/components/home/PromoPair";
 import { RoomGrid } from "@/components/home/RoomGrid";
@@ -42,7 +43,7 @@ export default async function HomePage() {
   };
 
   return (
-    <>
+    <HomeMotion>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <HeroBanner />
       <ValueStrip />
@@ -61,6 +62,6 @@ export default async function HomePage() {
       <ShopTheLook look={look} products={lookProducts} />
       <ShowroomSection />
       <Testimonials items={testimonials} />
-    </>
+    </HomeMotion>
   );
 }

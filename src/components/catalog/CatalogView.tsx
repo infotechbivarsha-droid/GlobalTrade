@@ -4,10 +4,11 @@ import { ArrowRight, ArrowUpRight, Check, LayoutGrid, SlidersHorizontal, Sparkle
 import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { WhatsAppIcon } from "@/components/icons/Brand";
 import { ProductCard } from "@/components/product/ProductCard";
 import { ButtonLink } from "@/components/ui/Button";
+import { gsap, useGSAP } from "@/lib/gsap";
 import { whatsappLink } from "@/lib/site";
 import type { Category, Product, ProductBadge, ProductSummary } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -83,6 +84,7 @@ export function CatalogView({
     return "featured";
   });
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const gridRef = useRef<HTMLDivElement>(null);
 
   const materialsList = useMemo(() => {
     const set = new Set<string>();
@@ -165,6 +167,33 @@ export function CatalogView({
     selectedColor,
     sort,
   ]);
+
+  const filterKey = `${selectedCategory}|${subTag}|${priceBand}|${onlyReadyStock}|${onlyCustom}|${onlySale}|${selectedMaterial}|${selectedColor}|${sort}|${urlQ}`;
+
+  useGSAP(
+    () => {
+      const grid = gridRef.current;
+      if (!grid) return;
+      const cards = grid.querySelectorAll(":scope > article");
+      if (!cards.length) return;
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.fromTo(
+          cards,
+          { y: 16, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.42,
+            stagger: 0.045,
+            ease: "power3.out",
+            clearProps: "transform,opacity",
+          },
+        );
+      });
+    },
+    { scope: gridRef, dependencies: [filterKey] },
+  );
 
   const activeFiltersCount =
     (showCategoryFilter && selectedCategory !== "all" ? 1 : 0) +
@@ -578,7 +607,7 @@ export function CatalogView({
               </div>
             </div>
           ) : (
-            <div className="-mx-2.5 grid grid-cols-1 gap-x-3 gap-y-6 sm:grid-cols-2 xl:grid-cols-3">
+            <div ref={gridRef} className="-mx-2.5 grid grid-cols-1 gap-x-3 gap-y-6 sm:grid-cols-2 xl:grid-cols-3">
               {filtered.map((p, i) => (
                 <ProductCard key={p.id} product={toSummary(p)} priority={i < 3} />
               ))}

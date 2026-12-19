@@ -13,15 +13,17 @@ const sectors = [
 /** Full-width contained campaign banner for B2B & Projects (Article / Wooden Street / Orange Tree pattern) */
 export function BusinessBanner() {
   return (
-    <section className="container-site mt-16 md:mt-20" aria-labelledby="biz-title">
-      <div className="group/biz relative flex min-h-[340px] items-center overflow-hidden rounded-card bg-chrome text-white transition-shadow duration-500 hover:shadow-float md:min-h-[410px]">
-        <Image
-          src={IMAGES.business.src}
-          alt={IMAGES.business.alt}
-          fill
-          sizes="100vw"
-          className="object-cover object-center transition-transform duration-1000 ease-out-soft group-hover/biz:scale-[1.03]"
-        />
+    <section data-gsap-section="business" className="container-site mt-16 md:mt-20" aria-labelledby="biz-title">
+      <div data-gsap-fade className="group/biz relative flex min-h-[340px] items-center overflow-hidden rounded-card bg-chrome text-white transition-shadow duration-500 hover:shadow-float md:min-h-[410px]">
+        <span data-gsap-parallax className="pointer-events-none absolute -inset-y-8 inset-x-0 block will-change-transform">
+          <Image
+            src={IMAGES.business.src}
+            alt={IMAGES.business.alt}
+            fill
+            sizes="100vw"
+            className="object-cover object-center transition-transform duration-1000 ease-out-soft group-hover/biz:scale-[1.03]"
+          />
+        </span>
         <div className="absolute inset-0 bg-gradient-to-r from-[#081424]/90 via-[#081424]/68 to-[#081424]/30" />
 
         <div className="relative grid w-full gap-8 p-8 md:p-14 lg:grid-cols-12 lg:items-center lg:p-16">
@@ -34,7 +36,11 @@ export function BusinessBanner() {
             </p>
             <ul className="mt-6 flex flex-wrap gap-2">
               {sectors.map(({ icon: Icon, label }) => (
-                <li key={label} className="inline-flex items-center gap-2 rounded-ctrl border border-white/25 bg-black/45 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-xs transition-colors duration-200 hover:border-white/55 hover:bg-white/15">
+                <li
+                  key={label}
+                  data-gsap-stagger
+                  className="inline-flex items-center gap-2 rounded-ctrl border border-white/25 bg-black/45 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-xs transition-colors duration-200 hover:border-white/55 hover:bg-white/15"
+                >
                   <Icon className="h-3.5 w-3.5 text-highlight" /> {label}
                 </li>
               ))}

@@ -2,19 +2,21 @@
 
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ButtonLink } from "@/components/ui/Button";
 import { IMAGES } from "@/lib/data/mock";
+import { gsap, useGSAP } from "@/lib/gsap";
 import { cn } from "@/lib/utils";
 
 /**
  * Contained hero banner with clean side margins, NO eyebrow/tag badge,
- * and bottom-left editorial copy over a smooth bottom-left scrim.
+ * bottom-left editorial copy, and restrained GSAP slide entrance choreography.
  */
 export function HeroBanner() {
   const slides = IMAGES.heroSlides;
   const [idx, setIdx] = useState(0);
   const [paused, setPaused] = useState(false);
+  const scope = useRef<HTMLElement>(null);
 
   useEffect(() => {
     if (paused) return;
@@ -22,12 +24,39 @@ export function HeroBanner() {
     return () => clearInterval(t);
   }, [paused, slides.length]);
 
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.fromTo(
+          "[data-hero-item]",
+          { y: 20, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.65,
+            stagger: 0.09,
+            ease: "power3.out",
+            clearProps: "transform,opacity",
+          },
+        );
+        gsap.fromTo(
+          `[data-hero-slide="${idx}"] img`,
+          { scale: 1.07 },
+          { scale: 1, duration: 1.4, ease: "power2.out", clearProps: "transform" },
+        );
+      });
+    },
+    { scope, dependencies: [idx] },
+  );
+
   const s = slides[idx];
   const prev = () => setIdx((i) => (i - 1 + slides.length) % slides.length);
   const next = () => setIdx((i) => (i + 1) % slides.length);
 
   return (
     <section
+      ref={scope}
       aria-label="Featured collections"
       className="container-site pt-4 md:pt-5"
       onMouseEnter={() => setPaused(true)}
@@ -37,6 +66,7 @@ export function HeroBanner() {
         {slides.map((slide, i) => (
           <div
             key={slide.id}
+            data-hero-slide={i}
             aria-hidden={i !== idx}
             className={cn(
               "absolute inset-0 transition-opacity duration-700 ease-out-soft",
@@ -50,7 +80,7 @@ export function HeroBanner() {
               priority={i === 0}
               quality={92}
               sizes="(min-width: 1280px) 1400px, 96vw"
-              className="object-cover object-center"
+              className="object-cover object-center will-change-transform"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#081424]/82 via-[#081424]/25 to-transparent" />
             <div className="absolute inset-0 bg-gradient-to-r from-[#081424]/55 via-[#081424]/15 to-transparent" />
@@ -60,11 +90,13 @@ export function HeroBanner() {
         {/* Bottom-left content — no eyebrow badge */}
         <div className="relative z-10 flex h-full items-end p-6 sm:p-10 lg:p-14">
           <div className="max-w-xl text-white">
-            <h1 className="display-heading text-hero text-white">{s.title}</h1>
-            <p className="mt-3 max-w-lg text-[0.95rem] leading-relaxed text-white/85 sm:text-base">
+            <h1 data-hero-item className="display-heading text-hero text-white">
+              {s.title}
+            </h1>
+            <p data-hero-item className="mt-3 max-w-lg text-[0.95rem] leading-relaxed text-white/85 sm:text-base">
               {s.subtitle}
             </p>
-            <div className="mt-6 flex flex-wrap gap-3">
+            <div data-hero-item className="mt-6 flex flex-wrap gap-3">
               <ButtonLink href={s.ctaHref} variant="highlight" size="lg">
                 {s.ctaLabel} <ArrowRight className="h-4 w-4" />
               </ButtonLink>

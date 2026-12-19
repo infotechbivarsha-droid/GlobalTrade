@@ -33,36 +33,38 @@ export function RoomGrid({ rooms }: { rooms: Room[] }) {
   };
 
   return (
-    <section className="container-site mt-16 md:mt-20" aria-labelledby="rooms-title">
-      <SectionHeading
-        title={<span id="rooms-title">Shop by Room</span>}
-        description="Coordinated furniture curated for every space."
-        action={
-          <div className="flex items-center gap-3">
-            <Link href="/rooms" className="inline-flex items-center gap-1 text-sm font-medium text-accent hover:underline underline-offset-4">
-              All Rooms <ArrowRight className="h-4 w-4" />
-            </Link>
-            <div className="flex items-center gap-1.5">
-              <button
-                onClick={() => step(-1)}
-                disabled={!canPrev}
-                aria-label="Previous rooms"
-                className="grid h-9 w-9 place-items-center rounded-ctrl border border-line bg-canvas text-ink transition-all duration-200 hover:-translate-y-0.5 hover:border-ink hover:bg-ink hover:text-white disabled:opacity-35 disabled:hover:translate-y-0 disabled:hover:border-line disabled:hover:bg-canvas disabled:hover:text-ink"
-              >
-                <ChevronLeft className="h-4 w-4" />
-              </button>
-              <button
-                onClick={() => step(1)}
-                disabled={!canNext}
-                aria-label="Next rooms"
-                className="grid h-9 w-9 place-items-center rounded-ctrl border border-line bg-canvas text-ink transition-all duration-200 hover:-translate-y-0.5 hover:border-ink hover:bg-ink hover:text-white disabled:opacity-35 disabled:hover:translate-y-0 disabled:hover:border-line disabled:hover:bg-canvas disabled:hover:text-ink"
-              >
-                <ChevronRight className="h-4 w-4" />
-              </button>
+    <section data-gsap-section="rooms" className="container-site mt-16 md:mt-20" aria-labelledby="rooms-title">
+      <div data-gsap-heading>
+        <SectionHeading
+          title={<span id="rooms-title">Shop by Room</span>}
+          description="Coordinated furniture curated for every space."
+          action={
+            <div className="flex items-center gap-3">
+              <Link href="/rooms" className="inline-flex items-center gap-1 text-sm font-medium text-accent hover:underline underline-offset-4">
+                All Rooms <ArrowRight className="h-4 w-4" />
+              </Link>
+              <div className="flex items-center gap-1.5">
+                <button
+                  onClick={() => step(-1)}
+                  disabled={!canPrev}
+                  aria-label="Previous rooms"
+                  className="grid h-9 w-9 place-items-center rounded-ctrl border border-line bg-canvas text-ink transition-all duration-200 hover:-translate-y-0.5 hover:border-ink hover:bg-ink hover:text-white disabled:opacity-35 disabled:hover:translate-y-0 disabled:hover:border-line disabled:hover:bg-canvas disabled:hover:text-ink"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </button>
+                <button
+                  onClick={() => step(1)}
+                  disabled={!canNext}
+                  aria-label="Next rooms"
+                  className="grid h-9 w-9 place-items-center rounded-ctrl border border-line bg-canvas text-ink transition-all duration-200 hover:-translate-y-0.5 hover:border-ink hover:bg-ink hover:text-white disabled:opacity-35 disabled:hover:translate-y-0 disabled:hover:border-line disabled:hover:bg-canvas disabled:hover:text-ink"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+              </div>
             </div>
-          </div>
-        }
-      />
+          }
+        />
+      </div>
 
       <ul
         ref={rail}
@@ -70,7 +72,7 @@ export function RoomGrid({ rooms }: { rooms: Room[] }) {
         className="no-scrollbar -mx-1 flex snap-x snap-mandatory gap-5 overflow-x-auto px-1 pb-2 pt-1"
       >
         {rooms.map((r) => (
-          <li key={r.slug} className="w-[74%] shrink-0 snap-start sm:w-[44%] md:w-[31%] lg:w-[22.8%]">
+          <li key={r.slug} data-gsap-stagger-x className="w-[74%] shrink-0 snap-start sm:w-[44%] md:w-[31%] lg:w-[22.8%]">
             <Link href={`/rooms/${r.slug}`} className="group block transition-transform duration-300 ease-out-soft hover:-translate-y-1">
               <div className="relative aspect-[4/5] overflow-hidden rounded-card bg-surface transition-shadow duration-300 group-hover:shadow-card">
                 <Image

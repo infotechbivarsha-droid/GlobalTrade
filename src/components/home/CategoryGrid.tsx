@@ -22,11 +22,13 @@ export function CategoryGrid({ categories }: { categories: Category[] }) {
   const extraCount = Math.max(0, categories.length - INITIAL_COUNT);
 
   return (
-    <section className="container-site mt-14 md:mt-16" aria-labelledby="cat-title">
-      <SectionHeading
-        title={<span id="cat-title">Shop by Category</span>}
-        description="Everything for your home, office and hospitality spaces."
-      />
+    <section data-gsap-section="categories" className="container-site mt-14 md:mt-16" aria-labelledby="cat-title">
+      <div data-gsap-heading>
+        <SectionHeading
+          title={<span id="cat-title">Shop by Category</span>}
+          description="Everything for your home, office and hospitality spaces."
+        />
+      </div>
 
       <ul className="grid grid-cols-2 gap-x-5 gap-y-7 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
         {visible.map((c, idx) => {
@@ -34,6 +36,7 @@ export function CategoryGrid({ categories }: { categories: Category[] }) {
           return (
             <motion.li
               key={c.id}
+              data-gsap-stagger={!isExtra ? "" : undefined}
               initial={isExtra ? { opacity: 0, y: 12 } : false}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.28, delay: isExtra ? (idx - INITIAL_COUNT) * 0.04 : 0, ease: [0.22, 1, 0.36, 1] }}

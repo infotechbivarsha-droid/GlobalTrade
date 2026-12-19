@@ -16,11 +16,11 @@ const metaById: Record<string, { initials: string; href: string }> = {
  */
 export function Testimonials({ items }: { items: Testimonial[] }) {
   return (
-    <section className="mt-16 border-t border-line bg-band py-16 md:mt-20 md:py-20" aria-labelledby="reviews-title">
+    <section data-gsap-section="testimonials" className="mt-16 border-t border-line bg-band py-16 md:mt-20 md:py-20" aria-labelledby="reviews-title">
       <div className="container-site">
         {/* Header + concise proof metrics */}
         <div className="mb-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-          <div className="max-w-xl">
+          <div data-gsap-heading className="max-w-xl">
             <h2 id="reviews-title" className="display-heading text-h2 text-ink">
               What Our Customers Say
             </h2>
@@ -30,13 +30,19 @@ export function Testimonials({ items }: { items: Testimonial[] }) {
           </div>
           <dl className="grid grid-cols-3 gap-6 border-t border-line pt-5 lg:border-t-0 lg:pt-0">
             {[
-              ["1,200+", "Homes furnished"],
-              ["45+", "Cafés & offices"],
-              ["98%", "On-time delivery"],
-            ].map(([num, label]) => (
+              { count: 1200, suffix: "+", display: "1,200+", label: "Homes furnished" },
+              { count: 45, suffix: "+", display: "45+", label: "Cafés & offices" },
+              { count: 98, suffix: "%", display: "98%", label: "On-time delivery" },
+            ].map(({ count, suffix, display, label }) => (
               <div key={label}>
                 <dt className="text-xs text-muted">{label}</dt>
-                <dd className="display-heading mt-0.5 text-2xl text-accent md:text-[1.75rem]">{num}</dd>
+                <dd
+                  data-gsap-count={count}
+                  data-gsap-suffix={suffix}
+                  className="display-heading mt-0.5 text-2xl tabular-nums text-accent md:text-[1.75rem]"
+                >
+                  {display}
+                </dd>
               </div>
             ))}
           </dl>
@@ -59,6 +65,7 @@ export function Testimonials({ items }: { items: Testimonial[] }) {
             return (
               <article
                 key={t.id}
+                data-gsap-stagger
                 className={cn(
                   "group flex flex-col justify-between rounded-card p-7 transition-all duration-300 ease-out-soft hover:-translate-y-1 md:p-8",
                   featured
