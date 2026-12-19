@@ -1,7 +1,6 @@
 "use client";
 
 import { ChevronDown } from "lucide-react";
-import { motion } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
@@ -13,8 +12,8 @@ const INITIAL_COUNT = 12;
 
 /**
  * Clean 6-column Shop by Category grid:
- * - Shows 2 crisp rows (12 categories) upfront with zero nested scrollbars or scroll-trapping
- * - One smooth toggle reveals the remaining categories inline
+ * - Shows 2 crisp rows (12 categories) upfront with zero scroll-reveal flicker
+ * - Clean inline toggle reveals the remaining categories
  */
 export function CategoryGrid({ categories }: { categories: Category[] }) {
   const [expanded, setExpanded] = useState(false);
@@ -22,46 +21,35 @@ export function CategoryGrid({ categories }: { categories: Category[] }) {
   const extraCount = Math.max(0, categories.length - INITIAL_COUNT);
 
   return (
-    <section data-gsap-section="categories" className="container-site mt-14 md:mt-16" aria-labelledby="cat-title">
-      <div data-gsap-heading>
-        <SectionHeading
-          title={<span id="cat-title">Shop by Category</span>}
-          description="Everything for your home, office and hospitality spaces."
-        />
-      </div>
+    <section className="container-site mt-14 md:mt-16" aria-labelledby="cat-title">
+      <SectionHeading
+        title={<span id="cat-title">Shop by Category</span>}
+        description="Everything for your home, office and hospitality spaces."
+      />
 
       <ul className="grid grid-cols-2 gap-x-5 gap-y-7 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
-        {visible.map((c, idx) => {
-          const isExtra = idx >= INITIAL_COUNT;
-          return (
-            <motion.li
-              key={c.id}
-              data-gsap-stagger={!isExtra ? "" : undefined}
-              initial={isExtra ? { opacity: 0, y: 12 } : false}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.28, delay: isExtra ? (idx - INITIAL_COUNT) * 0.04 : 0, ease: [0.22, 1, 0.36, 1] }}
+        {visible.map((c) => (
+          <li key={c.id}>
+            <Link
+              href={`/${c.slug}`}
+              className="group flex flex-col items-center rounded-card px-2 py-2 text-center transition-colors duration-300 hover:bg-surface/80"
             >
-              <Link
-                href={`/${c.slug}`}
-                className="group flex flex-col items-center rounded-card px-2 py-2 text-center transition-colors duration-300 hover:bg-surface/80"
-              >
-                <div className="relative aspect-[5/4] w-full">
-                  <Image
-                    src={c.image.src}
-                    alt={c.image.alt}
-                    fill
-                    sizes="(min-width: 1024px) 16vw, (min-width: 768px) 23vw, 46vw"
-                    className="object-contain mix-blend-multiply transition-transform duration-500 ease-out-soft group-hover:-translate-y-1.5 group-hover:scale-[1.06]"
-                  />
-                </div>
-                <p className="mt-2.5 text-sm font-medium text-ink transition-colors group-hover:text-accent">
-                  <span className="link-underline">{c.name}</span>
-                </p>
-                <p className="mt-0.5 text-xs text-muted">{c.productCount} items</p>
-              </Link>
-            </motion.li>
-          );
-        })}
+              <div className="relative aspect-[5/4] w-full">
+                <Image
+                  src={c.image.src}
+                  alt={c.image.alt}
+                  fill
+                  sizes="(min-width: 1024px) 16vw, (min-width: 768px) 23vw, 46vw"
+                  className="object-contain mix-blend-multiply transition-transform duration-500 ease-out-soft group-hover:-translate-y-1.5 group-hover:scale-[1.06]"
+                />
+              </div>
+              <p className="mt-2.5 text-sm font-medium text-ink transition-colors group-hover:text-accent">
+                <span className="link-underline">{c.name}</span>
+              </p>
+              <p className="mt-0.5 text-xs text-muted">{c.productCount} items</p>
+            </Link>
+          </li>
+        ))}
       </ul>
 
       {extraCount > 0 && (
