@@ -60,8 +60,8 @@ export default async function HomePage() {
       <DealsGrid products={allProducts.items} />
       <BusinessBanner />
       <ShopTheLook look={look} products={lookProducts} />
-      <ShowroomSection />
       <Testimonials items={testimonials} />
+      <ShowroomSection />
     </HomeMotion>
   );
 }

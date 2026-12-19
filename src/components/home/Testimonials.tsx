@@ -16,7 +16,7 @@ const metaById: Record<string, { initials: string; href: string }> = {
  */
 export function Testimonials({ items }: { items: Testimonial[] }) {
   return (
-    <section data-gsap-section="testimonials" className="mt-16 border-t border-line bg-band py-16 md:mt-20 md:py-20" aria-labelledby="reviews-title">
+    <section data-gsap-section="testimonials" className="mt-16 border-y border-line bg-band py-16 md:mt-20 md:py-20" aria-labelledby="reviews-title">
       <div className="container-site">
         {/* Header + concise proof metrics */}
         <div className="mb-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">

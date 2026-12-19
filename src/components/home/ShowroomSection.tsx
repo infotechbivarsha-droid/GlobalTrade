@@ -14,7 +14,7 @@ export function ShowroomSection() {
   const [view, setView] = useState<"map" | "photo">("map");
 
   return (
-    <section data-gsap-section="showroom" className="container-site mt-16 md:mt-20" aria-labelledby="visit-title">
+    <section data-gsap-section="showroom" className="container-site my-16 md:my-20" aria-labelledby="visit-title">
       <div data-gsap-fade className="group/showroom grid overflow-hidden rounded-card border border-line bg-band transition-shadow duration-300 hover:shadow-card lg:grid-cols-12">
         <div className="relative min-h-[340px] overflow-hidden bg-surface lg:col-span-6 lg:min-h-[400px]">
           {view === "map" ? (
