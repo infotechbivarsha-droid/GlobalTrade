@@ -2,26 +2,26 @@
 
 /* ─────────────────────────────────────────────────────────────
    Global Trade Concern — Design System
-   Royal Satin Blue (#002866 / #002F78) · Pure White Canvas · DM Sans + Geist
+   Classic Navy Blue (#0F2544 / #142F56) · Pure White Canvas · DM Sans + Geist
    ───────────────────────────────────────────────────────────── */
 
 @theme {
-  /* Colour — Royal Satin Blue (sampled from user reference) + Crisp White */
+  /* Colour — Tailored Heritage Navy Blue + Crisp White */
   --color-canvas: #ffffff;
-  --color-surface: #f4f7fc;
-  --color-band: #eef3fb;
-  --color-line: #dce5f4;
-  --color-ink: #001c47;
-  --color-ink-2: #2f4363;
-  --color-muted: #5b6d8a;
+  --color-surface: #f4f6fa;
+  --color-band: #eef2f7;
+  --color-line: #dce3ee;
+  --color-ink: #0b1c36;
+  --color-ink-2: #3b4b63;
+  --color-muted: #617189;
 
-  --color-chrome: #002866;
-  --color-accent: #002f78;
-  --color-accent-hover: #013e96;
-  --color-accent-mid: #01397b;
-  --color-accent-soft: #e6effc;
-  --color-cta: #002f78;
-  --color-cta-hover: #013e96;
+  --color-chrome: #0f2544;
+  --color-accent: #142f56;
+  --color-accent-hover: #1d4072;
+  --color-accent-mid: #1f4478;
+  --color-accent-soft: #e7eef7;
+  --color-cta: #142f56;
+  --color-cta-hover: #1d4072;
   --color-highlight: #c9a45c;
   --color-success: #216e4e;
 
@@ -42,8 +42,8 @@
   --radius-card: 0.625rem;
   --radius-ctrl: 0.375rem;
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
-  --shadow-float: 0 18px 42px -16px rgb(0 40 102 / 0.3);
-  --shadow-card: 0 16px 36px -20px rgb(0 40 102 / 0.24);
+  --shadow-float: 0 18px 42px -16px rgb(15 37 68 / 0.28);
+  --shadow-card: 0 16px 36px -20px rgb(15 37 68 / 0.22);
   --container-site: 100rem;
 }
 
