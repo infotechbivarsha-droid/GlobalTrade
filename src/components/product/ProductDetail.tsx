@@ -243,15 +243,7 @@ export function ProductDetail({
 
           {/* Right: Sticky Purchase & Enquiry Panel */}
           <div className="lg:sticky lg:top-32 lg:col-span-5">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
-              <span>
-                {brand ? `${brand.name} · ` : ""}
-                {product.origin === "Nepal" ? "Crafted in Nepal" : `Imported from ${product.origin}`}
-              </span>
-              {variant?.sku && <span className="font-mono text-[0.7rem]">SKU: {variant.sku}</span>}
-            </div>
-
-            <h1 className="display-heading mt-2 text-h2 text-ink md:text-[2.1rem]">{product.name}</h1>
+            <h1 className="display-heading text-h2 text-ink md:text-[2.1rem]">{product.name}</h1>
             <p className="mt-1 text-sm text-ink-2">{product.subtitle}</p>
 
             {/* Price */}
@@ -495,6 +487,7 @@ export function ProductDetail({
                       ? [["Seat Height", `${product.dimensions.seatHeight} cm (${cmToFtIn(product.dimensions.seatHeight)})`]]
                       : []),
                     ["Materials", product.materials.join(", ")],
+                    ...(brand ? [["Brand", brand.name]] : []),
                     ["Origin", product.origin],
                     ["Warranty", `${product.warrantyYears} years structural warranty`],
                     ["SKU", variant?.sku ?? product.id.toUpperCase()],
