@@ -32,7 +32,7 @@ export function PageHeader({
 }) {
   if (tone === "photo" && image) {
     return (
-      <section className={cn("container-site pt-2 md:pt-2.5", className)}>
+      <section className={cn("container-site pt-3 md:pt-[15px]", className)}>
         <div className="relative overflow-hidden rounded-[4px] bg-chrome text-white">
           <Image src={image.src} alt={image.alt} fill priority sizes="100vw" className="object-cover object-center" />
           <div className="absolute inset-0 bg-gradient-to-r from-chrome/90 via-chrome/65 to-chrome/30" />
