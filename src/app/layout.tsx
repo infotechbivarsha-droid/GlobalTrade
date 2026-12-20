@@ -58,7 +58,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const [categories, productList] = await Promise.all([getCategories(), getProducts({ pageSize: 50 })]);
 
   return (
-    <html lang="en-NP" className={`${dmSans.variable} ${geist.variable}`} suppressHydrationWarning>
+    <html lang="en-NP" className={`${dmSans.variable} ${geist.variable}`}>
       <body className="flex min-h-svh flex-col bg-canvas text-ink">
         <Header searchData={{ categories, products: productList.items }} />
         <main id="main" className="flex-1">
