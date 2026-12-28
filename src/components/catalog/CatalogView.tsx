@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, ArrowUpRight, Check, LayoutGrid, SlidersHorizontal, Sparkles, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, FileText, LayoutGrid, SlidersHorizontal, Sparkles, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -10,34 +10,19 @@ import { ProductCard } from "@/components/product/ProductCard";
 import { ButtonLink } from "@/components/ui/Button";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { whatsappLink } from "@/lib/site";
-import type { Category, Product, ProductBadge, ProductSummary } from "@/lib/types";
-import { cn } from "@/lib/utils";
+import type { Category, Product, ProductBadge } from "@/lib/types";
+import { cn, toProductSummary } from "@/lib/utils";
 
-type SortKey = "featured" | "newest" | "price_asc" | "price_desc";
-type PriceBand = "all" | "under50" | "mid" | "premium" | "quote";
+type SortKey = "featured" | "newest" | "name_asc";
 
-const priceBands: { key: PriceBand; label: string }[] = [
-  { key: "all", label: "All Prices" },
-  { key: "under50", label: "Under Rs. 50,000" },
-  { key: "mid", label: "Rs. 50,000 – 1,25,000" },
-  { key: "premium", label: "Above Rs. 1,25,000" },
-  { key: "quote", label: "Bulk & Quote Only" },
-];
-
-const toSummary = (p: Product): ProductSummary => ({
-  id: p.id,
-  slug: p.slug,
-  name: p.name,
-  subtitle: p.subtitle,
-  categorySlug: p.categorySlug,
-  price: p.price,
-  compareAtPrice: p.compareAtPrice,
-  quoteOnly: p.quoteOnly,
-  swatches: p.swatches,
-  images: p.images,
-  badges: p.badges,
-  rating: p.rating,
-});
+const BRAND_LABELS: Record<string, { slug: string; name: string }> = {
+  b1: { slug: "godrej", name: "Godrej Security" },
+  b2: { slug: "chandi", name: "Chandi Steel" },
+  b3: { slug: "kks", name: "KKS Steel & Safes" },
+  b4: { slug: "nce", name: "NCE Office Seating" },
+  b5: { slug: "gtc-import", name: "GTC Direct Import" },
+  b6: { slug: "gtc-custom", name: "GTC Custom Steel" },
+};
 
 export function CatalogView({
   products,
@@ -60,31 +45,45 @@ export function CatalogView({
 }) {
   const sp = useSearchParams();
   const urlQ = sp.get("q") ?? initialQuery;
-  const urlMaxPrice = sp.get("maxPrice");
   const urlStock = sp.get("stock");
   const urlMaterial = sp.get("material");
+  const urlOrigin = sp.get("origin");
+  const urlBrand = sp.get("brand");
   const urlSort = sp.get("sort");
   const urlSubTag =
     sp.get("style") ?? sp.get("size") ?? sp.get("seats") ?? sp.get("shape") ?? sp.get("type") ?? "";
 
   const [selectedCategory, setSelectedCategory] = useState<string>(activeCategorySlug ?? "all");
+  const [selectedOrigin, setSelectedOrigin] = useState<string>(urlOrigin ?? "");
+  const [selectedBrand, setSelectedBrand] = useState<string>(urlBrand ?? "");
   const [subTag, setSubTag] = useState<string>(urlSubTag);
-  const [priceBand, setPriceBand] = useState<PriceBand>(() => {
-    if (urlMaxPrice && Number(urlMaxPrice) <= 50000) return "under50";
-    if (urlMaxPrice && Number(urlMaxPrice) <= 125000) return "mid";
-    return "all";
-  });
   const [onlyReadyStock, setOnlyReadyStock] = useState(urlStock === "ready");
   const [onlyCustom, setOnlyCustom] = useState(false);
-  const [onlySale, setOnlySale] = useState(false);
   const [selectedMaterial, setSelectedMaterial] = useState<string>(urlMaterial ?? "");
   const [selectedColor, setSelectedColor] = useState<string>("");
   const [sort, setSort] = useState<SortKey>(() => {
-    if (urlSort === "price_asc" || urlSort === "price_desc" || urlSort === "newest") return urlSort;
+    if (urlSort === "newest" || urlSort === "name_asc") return urlSort;
     return "featured";
   });
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const gridRef = useRef<HTMLDivElement>(null);
+
+  const originsList = useMemo(() => {
+    const set = new Set<string>();
+    products.forEach((p) => {
+      if (p.origin) set.add(p.origin);
+    });
+    return Array.from(set);
+  }, [products]);
+
+  const brandsList = useMemo(() => {
+    const seen = new Map<string, string>();
+    products.forEach((p) => {
+      const info = p.brandId ? BRAND_LABELS[p.brandId] : undefined;
+      if (info && !seen.has(info.slug)) seen.set(info.slug, info.name);
+    });
+    return Array.from(seen.entries()).map(([slug, name]) => ({ slug, name }));
+  }, [products]);
 
   const materialsList = useMemo(() => {
     const set = new Set<string>();
@@ -107,21 +106,17 @@ export function CatalogView({
     const applyBase = (items: Product[]) =>
       items.filter((p) => {
         if (showCategoryFilter && selectedCategory !== "all" && p.categorySlug !== selectedCategory) return false;
-        if (q) {
-          const hay = `${p.name} ${p.subtitle} ${p.categorySlug} ${p.materials.join(" ")} ${p.description}`.toLowerCase();
-          if (!hay.includes(q)) return false;
+        if (selectedOrigin && (p.origin ?? "").toLowerCase() !== selectedOrigin.toLowerCase()) return false;
+        if (selectedBrand) {
+          const info = p.brandId ? BRAND_LABELS[p.brandId] : undefined;
+          if (!info || info.slug !== selectedBrand.toLowerCase()) return false;
         }
-        if (priceBand === "quote") {
-          if (!p.quoteOnly) return false;
-        } else if (priceBand !== "all") {
-          if (p.quoteOnly) return false;
-          if (priceBand === "under50" && p.price >= 50000) return false;
-          if (priceBand === "mid" && (p.price < 50000 || p.price > 125000)) return false;
-          if (priceBand === "premium" && p.price <= 125000) return false;
+        if (q) {
+          const hay = `${p.name} ${p.subtitle} ${p.categorySlug} ${p.origin ?? ""} ${p.materials.join(" ")} ${p.description}`.toLowerCase();
+          if (!hay.includes(q)) return false;
         }
         if (onlyReadyStock && !p.badges.includes("ready_stock" as ProductBadge)) return false;
         if (onlyCustom && !p.badges.includes("custom" as ProductBadge)) return false;
-        if (onlySale && !(p.compareAtPrice && p.compareAtPrice > p.price)) return false;
         if (selectedMaterial) {
           const hay = `${p.materials.join(" ")} ${p.subtitle}`.toLowerCase();
           if (!hay.includes(selectedMaterial.toLowerCase())) return false;
@@ -148,27 +143,26 @@ export function CatalogView({
       }
     }
 
-    if (sort === "price_asc") list = [...list].sort((a, b) => (a.price || Infinity) - (b.price || Infinity));
-    if (sort === "price_desc") list = [...list].sort((a, b) => b.price - a.price);
     if (sort === "newest") list = [...list].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    if (sort === "name_asc") list = [...list].sort((a, b) => a.name.localeCompare(b.name));
 
     return { filtered: list, subTagSoftFallback: softFallback };
   }, [
     products,
     showCategoryFilter,
     selectedCategory,
+    selectedOrigin,
+    selectedBrand,
     urlQ,
     subTag,
-    priceBand,
     onlyReadyStock,
     onlyCustom,
-    onlySale,
     selectedMaterial,
     selectedColor,
     sort,
   ]);
 
-  const filterKey = `${selectedCategory}|${subTag}|${priceBand}|${onlyReadyStock}|${onlyCustom}|${onlySale}|${selectedMaterial}|${selectedColor}|${sort}|${urlQ}`;
+  const filterKey = `${selectedCategory}|${selectedOrigin}|${selectedBrand}|${subTag}|${onlyReadyStock}|${onlyCustom}|${selectedMaterial}|${selectedColor}|${sort}|${urlQ}`;
 
   useGSAP(
     () => {
@@ -197,21 +191,21 @@ export function CatalogView({
 
   const activeFiltersCount =
     (showCategoryFilter && selectedCategory !== "all" ? 1 : 0) +
+    (selectedOrigin ? 1 : 0) +
+    (selectedBrand ? 1 : 0) +
     (subTag ? 1 : 0) +
-    (priceBand !== "all" ? 1 : 0) +
     (onlyReadyStock ? 1 : 0) +
     (onlyCustom ? 1 : 0) +
-    (onlySale ? 1 : 0) +
     (selectedMaterial ? 1 : 0) +
     (selectedColor ? 1 : 0);
 
   const resetAll = () => {
     if (showCategoryFilter) setSelectedCategory("all");
+    setSelectedOrigin("");
+    setSelectedBrand("");
     setSubTag("");
-    setPriceBand("all");
     setOnlyReadyStock(false);
     setOnlyCustom(false);
-    setOnlySale(false);
     setSelectedMaterial("");
     setSelectedColor("");
   };
@@ -272,7 +266,7 @@ export function CatalogView({
             </div>
             <div className="-mx-2.5 grid grid-cols-1 gap-x-3 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
               {fallbackProducts.slice(0, 8).map((p) => (
-                <ProductCard key={p.id} product={toSummary(p)} />
+                <ProductCard key={p.id} product={toProductSummary(p)} />
               ))}
             </div>
           </div>
@@ -322,35 +316,74 @@ export function CatalogView({
         </div>
       )}
 
-      <div className={cn(showCategoryFilter && "border-t border-line pt-5")}>
-        <p className="mb-2.5 text-xs font-semibold uppercase tracking-[0.09em] text-muted">Price Range</p>
-        <div className="space-y-1">
-          {priceBands.map((b) => {
-            const active = priceBand === b.key;
-            return (
+      {originsList.length > 1 && (
+        <div className={cn(showCategoryFilter && "border-t border-line pt-5")}>
+          <p className="mb-2.5 text-xs font-semibold uppercase tracking-[0.09em] text-muted">Chair Origin (Nepal / India / China)</p>
+          <div className="flex flex-wrap gap-1.5">
+            <button
+              onClick={() => setSelectedOrigin("")}
+              className={cn(
+                "rounded-ctrl border px-2.5 py-1 text-xs font-medium transition-colors",
+                !selectedOrigin ? "border-cta bg-cta text-white" : "border-line bg-canvas text-ink-2 hover:border-ink/35 hover:text-ink",
+              )}
+            >
+              All Origins
+            </button>
+            {originsList.map((orig) => (
               <button
-                key={b.key}
-                onClick={() => setPriceBand(b.key)}
+                key={orig}
+                onClick={() => setSelectedOrigin(selectedOrigin === orig ? "" : orig)}
                 className={cn(
-                  "flex w-full items-center justify-between rounded-ctrl px-2.5 py-1.5 text-left text-sm transition-colors",
-                  active ? "bg-accent-soft font-semibold text-ink" : "text-ink-2 hover:bg-surface hover:text-ink",
+                  "rounded-ctrl border px-2.5 py-1 text-xs font-medium transition-colors",
+                  selectedOrigin === orig
+                    ? "border-cta bg-cta text-white"
+                    : "border-line bg-canvas text-ink-2 hover:border-ink/35 hover:text-ink",
                 )}
               >
-                <span>{b.label}</span>
-                {active && <Check className="h-3.5 w-3.5 text-ink" />}
+                {orig}
               </button>
-            );
-          })}
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
-      <div className="border-t border-line pt-5">
+      {brandsList.length > 1 && (
+        <div className="border-t border-line pt-5">
+          <p className="mb-2.5 text-xs font-semibold uppercase tracking-[0.09em] text-muted">Brand / Supplier</p>
+          <div className="space-y-1">
+            <button
+              onClick={() => setSelectedBrand("")}
+              className={cn(
+                "flex w-full items-center justify-between rounded-ctrl px-2.5 py-1.5 text-left text-sm transition-colors",
+                !selectedBrand ? "bg-accent-soft font-semibold text-ink" : "text-ink-2 hover:bg-surface hover:text-ink",
+              )}
+            >
+              <span>All Brands</span>
+              {!selectedBrand && <Check className="h-3.5 w-3.5 text-ink" />}
+            </button>
+            {brandsList.map((b) => (
+              <button
+                key={b.slug}
+                onClick={() => setSelectedBrand(selectedBrand === b.slug ? "" : b.slug)}
+                className={cn(
+                  "flex w-full items-center justify-between rounded-ctrl px-2.5 py-1.5 text-left text-sm transition-colors",
+                  selectedBrand === b.slug ? "bg-accent-soft font-semibold text-ink" : "text-ink-2 hover:bg-surface hover:text-ink",
+                )}
+              >
+                <span>{b.name}</span>
+                {selectedBrand === b.slug && <Check className="h-3.5 w-3.5 text-ink" />}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div className={cn((showCategoryFilter || originsList.length > 1 || brandsList.length > 1) && "border-t border-line pt-5")}>
         <p className="mb-2.5 text-xs font-semibold uppercase tracking-[0.09em] text-muted">Availability</p>
         <div className="space-y-2.5">
           {[
-            { label: "Ready Stock (2–4 days)", checked: onlyReadyStock, onChange: setOnlyReadyStock },
+            { label: "Ready Stock (Fast Dispatch)", checked: onlyReadyStock, onChange: setOnlyReadyStock },
             { label: "Customisable to Measure", checked: onlyCustom, onChange: setOnlyCustom },
-            { label: "Special Offers / Sale", checked: onlySale, onChange: setOnlySale },
           ].map((item) => (
             <label key={item.label} className="flex cursor-pointer items-center gap-2.5 text-sm text-ink-2 hover:text-ink">
               <input
@@ -363,6 +396,19 @@ export function CatalogView({
             </label>
           ))}
         </div>
+      </div>
+
+      <div className="rounded-card bg-chrome p-4 text-white">
+        <p className="text-xs font-semibold text-highlight">Office &amp; Bulk Orders</p>
+        <p className="mt-1 text-xs leading-relaxed text-white/80">
+          Need bulk prices or a VAT bill for {collectionName.toLowerCase()}?
+        </p>
+        <Link
+          href={`/quote?type=business&category=${encodeURIComponent(collectionName)}`}
+          className="mt-3 inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-ctrl bg-highlight px-3 text-xs font-semibold text-ink transition hover:bg-[#d7b46e]"
+        >
+          <FileText className="h-3.5 w-3.5" /> Request for Quotation
+        </Link>
       </div>
 
       {swatchesList.length > 0 && (
@@ -417,13 +463,13 @@ export function CatalogView({
         <Sparkles className="h-4 w-4 text-highlight" />
         <p className="display-heading mt-2.5 text-base font-medium text-white">Need a custom dimension?</p>
         <p className="mt-1 text-xs leading-relaxed text-white/75">
-          We craft custom sofas, beds, wardrobes &amp; dining tables to your exact room layout.
+          We fabricate custom 18G/20G steel daraz, personal lockers, filing cabinets &amp; office tables to your exact layout.
         </p>
         <Link
           href="/custom"
           className="mt-4 inline-flex items-center gap-1.5 rounded-ctrl bg-highlight px-3.5 py-2 text-xs font-semibold text-ink transition-colors hover:bg-[#d7b46e]"
         >
-          Start Custom Order <ArrowRight className="h-3.5 w-3.5" />
+          Configure Custom Steel <ArrowRight className="h-3.5 w-3.5" />
         </Link>
       </div>
     </div>
@@ -566,8 +612,7 @@ export function CatalogView({
           >
             <option value="featured">Featured</option>
             <option value="newest">Newest Arrivals</option>
-            <option value="price_asc">Price: Low to High</option>
-            <option value="price_desc">Price: High to Low</option>
+            <option value="name_asc">Name: A to Z</option>
           </select>
         </div>
       </div>
@@ -609,7 +654,7 @@ export function CatalogView({
           ) : (
             <div ref={gridRef} className="-mx-2.5 grid grid-cols-1 gap-x-3 gap-y-6 sm:grid-cols-2 xl:grid-cols-3">
               {filtered.map((p, i) => (
-                <ProductCard key={p.id} product={toSummary(p)} priority={i < 3} />
+                <ProductCard key={p.id} product={toProductSummary(p)} priority={i < 3} />
               ))}
             </div>
           )}

@@ -9,12 +9,12 @@ import { getAllProductsFull, getCategories, getRoomBySlug, getRooms } from "@/li
 import type { RoomSlug } from "@/lib/types";
 
 const ROOM_CATEGORY_SLUGS: Record<RoomSlug, string[]> = {
-  "living-room": ["sofas", "chairs", "tables", "tv-units", "decor"],
-  bedroom: ["beds", "wardrobes", "mattresses", "tables", "chairs"],
-  "dining-room": ["dining", "chairs", "tables", "storage", "decor"],
-  office: ["office-chairs", "office-desks", "tables", "chairs", "safes"],
-  outdoor: ["outdoor", "chairs", "tables", "decor", "dining"],
-  hospitality: ["chairs", "dining", "sofas", "office-desks", "outdoor"],
+  "corporate-office": ["office-chairs", "steel-daraz", "filing-cabinets", "office-tables", "stationery"],
+  "executive-receptions": ["office-sofas", "visitor-seating", "office-tables", "office-chairs", "bookcases"],
+  "banks-cooperatives": ["godrej-safes", "filing-cabinets", "steel-daraz", "office-chairs", "padlocks"],
+  "government-ngo": ["steel-daraz", "filing-cabinets", "office-tables", "office-chairs", "stationery"],
+  "warehouses-archives": ["angle-racks", "padlocks", "lockers", "bookcases", "steel-daraz"],
+  "hospitals-clinics": ["visitor-seating", "lockers", "filing-cabinets", "godrej-safes", "office-chairs"],
 };
 
 export async function generateStaticParams() {
@@ -25,10 +25,10 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ room: string }> }): Promise<Metadata> {
   const { room: slug } = await params;
   const room = await getRoomBySlug(slug);
-  if (!room) return { title: "Room Not Found" };
+  if (!room) return { title: "Sector Not Found" };
   return {
-    title: `${room.name} Furniture`,
-    description: `${room.tagline} — curated for modern Kathmandu interiors with free Valley delivery and 2-year warranty.`,
+    title: `${room.name} Furniture & Equipment`,
+    description: `${room.tagline} — B2B steel furniture, chairs, safes and stationery with VAT billing across Nepal.`,
   };
 }
 
@@ -53,16 +53,16 @@ async function RoomContent({ params }: { params: Promise<{ room: string }> }) {
         tone="photo"
         compact
         title={room.name}
-        description={`${room.tagline}. Delivered and assembled free across Kathmandu Valley.`}
+        description={`${room.tagline}. Bulk pricing, VAT invoices, installation, and AMC maintenance across Kathmandu Valley.`}
         image={{ src: room.image.src, alt: room.image.alt }}
         breadcrumbs={[
           { label: "Home", href: "/" },
-          { label: "Rooms", href: "/rooms" },
+          { label: "Sectors", href: "/rooms" },
           { label: room.name },
         ]}
         actions={
-          <ButtonLink href="/custom" variant="highlight" size="md">
-            Customise for Your {room.name} <ArrowRight className="h-4 w-4" />
+          <ButtonLink href={`/quote?type=business&category=${encodeURIComponent(room.name)}`} variant="highlight" size="md">
+            Request {room.name} Quote <ArrowRight className="h-4 w-4" />
           </ButtonLink>
         }
       />
@@ -81,7 +81,7 @@ async function RoomContent({ params }: { params: Promise<{ room: string }> }) {
 
 export default function RoomDetailPage({ params }: { params: Promise<{ room: string }> }) {
   return (
-    <Suspense fallback={<div className="container-site py-20 text-sm text-muted">Loading room collection…</div>}>
+    <Suspense fallback={<div className="container-site py-20 text-sm text-muted">Loading sector catalog…</div>}>
       <RoomContent params={params} />
     </Suspense>
   );

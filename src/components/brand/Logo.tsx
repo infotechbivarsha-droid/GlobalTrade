@@ -1,55 +1,31 @@
+import Image from "next/image";
 import { cn } from "@/lib/utils";
 
-/** Carved Newari Tikijhyal lattice window mark — Global Trade Concern */
-export function LogoMark({ className, small = false }: { className?: string; small?: boolean }) {
-  const common = { viewBox: "0 0 64 64", className: cn("shrink-0", className), "aria-hidden": true, focusable: false } as const;
-
-  if (small) {
-    return (
-      <svg {...common}>
-        <defs>
-          <clipPath id="gtc-pane-s">
-            <rect x="19" y="16" width="26" height="32" />
-          </clipPath>
-        </defs>
-        <rect x="3" y="8" width="58" height="7" rx="1.5" fill="currentColor" />
-        <rect x="3" y="49" width="58" height="7" rx="1.5" fill="currentColor" />
-        <rect x="11" y="15" width="7" height="34" fill="currentColor" />
-        <rect x="46" y="15" width="7" height="34" fill="currentColor" />
-        <g clipPath="url(#gtc-pane-s)" stroke="currentColor" strokeWidth="3.4" fill="none">
-          <path d="M6 16 L38 48 M19 16 L51 48 M-7 16 L25 48 M58 16 L26 48 M45 16 L13 48 M71 16 L39 48" />
-        </g>
-      </svg>
-    );
-  }
-
-  return (
-    <svg {...common}>
-      <defs>
-        <clipPath id="gtc-pane">
-          <rect x="18" y="15" width="28" height="34" />
-        </clipPath>
-      </defs>
-      <rect x="4" y="9" width="56" height="5" rx="1.2" fill="currentColor" />
-      <rect x="4" y="50" width="56" height="5" rx="1.2" fill="currentColor" />
-      <rect x="12" y="14" width="5" height="36" fill="currentColor" />
-      <rect x="47" y="14" width="5" height="36" fill="currentColor" />
-      <g clipPath="url(#gtc-pane)" stroke="currentColor" strokeWidth="2.2" fill="none">
-        <path d="M4 15 L38 49 M4 26 L27 49 M4 37 L16 49 M10 15 L44 49 M21 15 L52 46 M32 15 L52 35 M43 15 L52 24" />
-        <path d="M60 15 L26 49 M60 26 L37 49 M60 37 L48 49 M54 15 L20 49 M43 15 L12 46 M32 15 L12 35 M21 15 L12 24" />
-      </g>
-    </svg>
-  );
-}
-
-/** Stacked architectural wordmark: GLOBAL (top) · TRADE (middle) · CONCERN (bottom) */
+/**
+ * Official Global Trade Concern Pvt. Ltd. logo (unaltered official mark from logo/logo.jpeg)
+ * paired with the clean stacked GLOBAL / TRADE / CONCERN wordmark beside it.
+ */
 export function Logo({ className, tone = "dark" }: { className?: string; tone?: "dark" | "light" }) {
   return (
     <span className={cn("inline-flex items-center gap-2.5", className)}>
-      <LogoMark className={cn("h-10 w-10", tone === "dark" ? "text-accent" : "text-highlight")} />
       <span
         className={cn(
-          "display-heading flex flex-col justify-between text-[0.76rem] font-bold uppercase leading-[1.15] tracking-[0.16em]",
+          "inline-flex shrink-0 items-center justify-center transition-all duration-250",
+          tone === "light" && "rounded-[6px] bg-white px-1 py-0.5 shadow-xs",
+        )}
+      >
+        <Image
+          src="/images/gtc-logo.jpeg"
+          alt="Global Trade Concern Pvt. Ltd."
+          width={120}
+          height={118}
+          priority
+          className={cn("w-auto object-contain", tone === "light" ? "h-10" : "h-[46px]")}
+        />
+      </span>
+      <span
+        className={cn(
+          "display-heading flex flex-col justify-between text-[0.74rem] font-bold uppercase leading-[1.16] tracking-[0.16em]",
           tone === "dark" ? "text-ink" : "text-white",
         )}
       >

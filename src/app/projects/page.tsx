@@ -6,38 +6,38 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { IMAGES } from "@/lib/data/mock";
 
 export const metadata: Metadata = {
-  title: "Completed Projects",
-  description: "Explore residential, café, hotel, and corporate office spaces furnished by Global Trade Concern across Nepal.",
+  title: "Institutional Projects & Deliveries",
+  description: "Offices, banks, schools, cooperatives, and archive facilities outfitted by Global Trade Concern Pvt. Ltd.",
 };
 
 const portfolio = [
   {
-    title: "Himalayan Brew Co.",
-    category: "Café & Roastery",
-    location: "Jhamsikhel, Lalitpur",
-    summary: "Furnished a 90-seat specialty coffee space with 60 Como Moulded Chairs, solid oak café tables, and a custom leather booth lounge on a 3-week handover schedule.",
+    title: "Lalitpur Saving & Credit Cooperative",
+    category: "Bank & Cooperative",
+    location: "Pulchowk & Imadol, Lalitpur",
+    summary: "Supplied 4 Godrej Centiguard fire-resistant safes, 12 Chandi 4-drawer filing cabinets, 28 NCE ergonomic chairs, and Godrej Navtal security padlocks across two branches.",
     image: IMAGES.business.src,
   },
   {
-    title: "Meridian Tech Headquarters",
-    category: "Corporate Office",
-    location: "Sanepa, Lalitpur",
-    summary: "Supplied 45 ergonomic mesh chairs, modular steel-and-walnut workstations, acoustic lounge seating, and a 14-seat executive boardroom table.",
-    image: "/images/room-office.jpg",
-  },
-  {
-    title: "Summit Courtyard Boutique Hotel",
-    category: "Hospitality",
+    title: "Himalayan Venture Group HQ",
+    category: "Executive Reception & Office",
     location: "Lazimpat, Kathmandu",
-    summary: "Delivered 28 custom king & queen platform beds, walnut wardrobes, lobby armchairs, blackout curtains, and restaurant dining suites.",
-    image: "/images/room-hospitality.jpg",
+    summary: "Furnished executive cabins and visitor reception with 6 commercial leatherette office sofas, 12 Chandi 6-door staff lockers, 8 glass-front steel bookcases, and monthly stationery supply.",
+    image: IMAGES.showroom.src,
   },
   {
-    title: "Budhanilkantha Family Residence",
-    category: "Residential",
-    location: "Budhanilkantha, Kathmandu",
-    summary: "Full-home furnishing including a custom-length caramel leather sectional, solid sheesham dining set, master suite bed, and outdoor terrace seating.",
-    image: IMAGES.heroSlides[0].image.src,
+    title: "Meridian IT Solutions Pvt. Ltd.",
+    category: "Corporate Office",
+    location: "New Baneshwor, Kathmandu",
+    summary: "Equipped a 45-seat tech floor with direct China-import AeroPro mesh chairs, modular steel desks, executive cabins, and an ongoing on-site Repair & AMC contract.",
+    image: IMAGES.hero.src,
+  },
+  {
+    title: "Central Archive & Records Facility",
+    category: "Government & Archive",
+    location: "Singha Durbar Area, Kathmandu",
+    summary: "Installed 36 KKS 5-tier heavy-duty slotted angle steel racks, 14 custom 18-gauge steel daraz cupboards, and bulk arch-lever filing stationery.",
+    image: IMAGES.warehouse.src,
   },
 ];
 
@@ -45,8 +45,8 @@ export default function ProjectsPage() {
   return (
     <>
       <PageHeader
-        title="Spaces We Have Furnished"
-        description="A glimpse at homes, cafés, offices, and hotels brought to life across Kathmandu Valley and beyond."
+        title="Institutions We Have Equipped"
+        description="Banks, schools, corporate offices, and archives supplied with steel furniture, chairs, Godrej safes, and maintenance across Nepal."
         breadcrumbs={[
           { label: "Home", href: "/" },
           { label: "For Business", href: "/business" },
@@ -54,7 +54,7 @@ export default function ProjectsPage() {
         ]}
         actions={
           <ButtonLink href="/quote?type=business" size="md">
-            Discuss Your Project <ArrowRight className="h-4 w-4" />
+            Request Institutional Quote <ArrowRight className="h-4 w-4" />
           </ButtonLink>
         }
       />
@@ -80,11 +80,11 @@ export default function ProjectsPage() {
 
         <div className="mt-14 rounded-card bg-chrome p-8 text-white md:flex md:items-center md:justify-between md:p-12">
           <div className="max-w-xl">
-            <h2 className="display-heading text-h2 text-white">Planning a Home or Commercial Fit-Out?</h2>
-            <p className="mt-2 text-sm text-white/80">Send your floor plan or quantity list and our Kathmandu project team will prepare a tailored quote.</p>
+            <h2 className="display-heading text-h2 text-white">Planning an Office, School or Branch Rollout?</h2>
+            <p className="mt-2 text-sm text-white/80">Send your BOQ or quantity list and our Imadol B2B team will issue a formal VAT quotation within 1 business day.</p>
           </div>
           <ButtonLink href="/quote?type=business" variant="highlight" size="lg" className="mt-6 md:mt-0">
-            Request a Quote <ArrowRight className="h-4 w-4" />
+            Request Bulk Quote <ArrowRight className="h-4 w-4" />
           </ButtonLink>
         </div>
       </section>

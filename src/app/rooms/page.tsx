@@ -6,8 +6,9 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { getAllProductsFull, getRooms } from "@/lib/api";
 
 export const metadata: Metadata = {
-  title: "Shop by Room",
-  description: "Explore coordinated furniture collections for Living Room, Bedroom, Dining Room, Study & Office, Outdoor, and Cafés & Hotels.",
+  title: "Furnish by Sector",
+  description:
+    "Steel furniture, office chairs, office sofas, Godrej safes, padlocks and stationery organized for Corporate Offices, Executive & Receptions, Banks & Cooperatives, Government & NGOs, Warehouses and Hospitals.",
 };
 
 export default async function RoomsIndexPage() {
@@ -16,9 +17,9 @@ export default async function RoomsIndexPage() {
   return (
     <>
       <PageHeader
-        title="Shop by Room"
-        description="Coordinated furniture and interior finishes curated room by room — for Kathmandu homes, apartments, studios, and hospitality spaces."
-        breadcrumbs={[{ label: "Home", href: "/" }, { label: "Rooms" }]}
+        title="Furnish by Sector"
+        description="Complete steel storage, seating, security safes, and stationery curated by institutional sector across Nepal."
+        breadcrumbs={[{ label: "Home", href: "/" }, { label: "Sectors" }]}
       />
 
       <section className="container-site py-12 md:py-16">
@@ -43,7 +44,7 @@ export default async function RoomsIndexPage() {
                   <h2 className="display-heading text-2xl font-medium text-white">{r.name}</h2>
                   <p className="mt-1 text-sm text-white/80">{r.tagline}</p>
                   <div className="mt-4 flex items-center justify-between border-t border-white/15 pt-3.5 text-xs font-medium text-white/90">
-                    <span>{count > 0 ? `${count} pieces available online` : "Showroom & Custom Collection"}</span>
+                    <span>{count > 0 ? `${count} institutional SKUs` : "Bulk & Tender Collection"}</span>
                     <span className="inline-flex items-center gap-1 rounded-full bg-highlight px-3 py-1 font-semibold text-ink transition-colors group-hover:bg-[#d7b46e]">
                       Explore <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
                     </span>

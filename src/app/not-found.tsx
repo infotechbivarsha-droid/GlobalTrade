@@ -14,8 +14,8 @@ export default function NotFound() {
           <ButtonLink href="/" size="md">
             Back to Home <ArrowRight className="h-4 w-4" />
           </ButtonLink>
-          <ButtonLink href="/sofas" variant="outline" size="md">
-            Browse Sofas
+          <ButtonLink href="/steel-daraz" variant="outline" size="md">
+            Browse Steel Daraz
           </ButtonLink>
         </div>
       </div>

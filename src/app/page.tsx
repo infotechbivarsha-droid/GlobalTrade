@@ -1,3 +1,4 @@
+import { AuthorizedBrands } from "@/components/home/AuthorizedBrands";
 import { BusinessBanner } from "@/components/home/BusinessBanner";
 import { CategoryGrid } from "@/components/home/CategoryGrid";
 import { DealsGrid } from "@/components/home/DealsGrid";
@@ -6,40 +7,44 @@ import { HomeMotion } from "@/components/home/HomeMotion";
 import { ProductShowcase } from "@/components/home/ProductShowcase";
 import { PromoPair } from "@/components/home/PromoPair";
 import { RoomGrid } from "@/components/home/RoomGrid";
-import { ShopTheLook } from "@/components/home/ShopTheLook";
 import { ShowroomSection } from "@/components/home/ShowroomSection";
 import { Testimonials } from "@/components/home/Testimonials";
 import { ValueStrip } from "@/components/home/ValueStrip";
-import { getCategories, getProducts, getProductsByIds, getRooms, getShopTheLook, getTestimonials } from "@/lib/api";
+import { getCategories, getProducts, getRooms, getTestimonials } from "@/lib/api";
 import { site } from "@/lib/site";
 
 export default async function HomePage() {
-  const [categories, rooms, allProducts, bestsellers, newIn, ready, look, testimonials] = await Promise.all([
+  const [categories, rooms, allProducts, bestsellers, officeChairs, steelAndSafes, ready, testimonials] = await Promise.all([
     getCategories(),
     getRooms(),
-    getProducts({ pageSize: 16 }),
-    getProducts({ badges: ["bestseller", "sale", "new"], pageSize: 8 }),
-    getProducts({ sort: "newest", pageSize: 8 }),
-    getProducts({ badges: ["ready_stock", "custom"], pageSize: 8 }),
-    getShopTheLook(),
+    getProducts({ pageSize: 24 }),
+    getProducts({ badges: ["bestseller", "sale"], pageSize: 8 }),
+    getProducts({ category: "office-chairs", pageSize: 8 }),
+    getProducts({ badges: ["custom", "bestseller"], pageSize: 8 }),
+    getProducts({ badges: ["ready_stock"], pageSize: 8 }),
     getTestimonials(),
   ]);
-  const lookProducts = await getProductsByIds(look.hotspots.map((h) => h.productId));
+  const steelSafeList = allProducts.items
+    .filter((p) => ["steel-daraz", "filing-cabinets", "godrej-safes", "lockers", "angle-racks", "bookcases"].includes(p.categorySlug))
+    .slice(0, 8);
+  const chairsCombined = allProducts.items
+    .filter((p) => p.categorySlug === "office-chairs" || p.categorySlug === "visitor-seating")
+    .slice(0, 8);
 
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "FurnitureStore",
+    "@type": "Store",
     name: site.name,
     description: site.description,
     url: site.url,
     telephone: site.phone,
     email: site.email,
-    image: `${site.url}/images/hero-slide-3.jpg`,
-    priceRange: "Rs. 7,900 – Rs. 2,50,000",
-    address: { "@type": "PostalAddress", streetAddress: site.address.street, addressLocality: "Kathmandu", addressCountry: "NP" },
-    openingHours: "Su-Fr 10:00-19:00",
-    paymentAccepted: "Cash, eSewa, Khalti, ConnectIPS, Fonepay, Credit Card",
-    areaServed: "Kathmandu Valley",
+    image: `${site.url}/images/stock/cta-business.jpg`,
+    priceRange: "Rs. 2,450 – Rs. 1,80,000",
+    address: { "@type": "PostalAddress", streetAddress: site.address.street, addressLocality: "Lalitpur", addressCountry: "NP" },
+    openingHours: "Su-Fr 09:30-18:30",
+    paymentAccepted: "VAT Invoice, Bank Transfer, Cheque, ConnectIPS, eSewa, Khalti, Cash",
+    areaServed: "Nepal",
   };
 
   return (
@@ -48,10 +53,12 @@ export default async function HomePage() {
       <HeroBanner />
       <ValueStrip />
       <CategoryGrid categories={categories} />
+      <AuthorizedBrands />
       <ProductShowcase
         tabs={[
           { key: "best", label: "Best Sellers", products: bestsellers.items, href: "/bestsellers" },
-          { key: "new", label: "New Arrivals", products: newIn.items, href: "/new" },
+          { key: "steel", label: "Steel & Safes", products: steelSafeList.length ? steelSafeList : steelAndSafes.items, href: "/steel-furniture" },
+          { key: "chairs", label: "Office Chairs", products: chairsCombined.length ? chairsCombined : officeChairs.items, href: "/office-chairs" },
           { key: "ready", label: "Ready Stock", products: ready.items, href: "/ready-stock" },
         ]}
       />
@@ -59,7 +66,6 @@ export default async function HomePage() {
       <RoomGrid rooms={rooms} />
       <DealsGrid products={allProducts.items} />
       <BusinessBanner />
-      <ShopTheLook look={look} products={lookProducts} />
       <Testimonials items={testimonials} />
       <ShowroomSection />
     </HomeMotion>

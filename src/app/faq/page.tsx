@@ -7,7 +7,7 @@ import { whatsappLink } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Frequently Asked Questions",
-  description: "Answers on Kathmandu Valley delivery, assembly, custom furniture timelines, eSewa/Khalti/EMI payments, and 2-year warranty.",
+  description: "Answers on Kathmandu Valley delivery, installation, custom steel daraz timelines, VAT invoicing, payments, and warranty.",
 };
 
 const faqs: FaqItem[] = [
@@ -27,14 +27,14 @@ const faqs: FaqItem[] = [
     a: "Yes — we crate furniture carefully and dispatch nationwide via insured transport partners. Exact freight charges are confirmed transparently before dispatch.",
   },
   {
-    group: "Payments & 0% EMI",
+    group: "Payments & VAT Billing",
     q: "Which payment methods do you accept?",
-    a: "We accept Cash on Delivery (COD), eSewa, Khalti, ConnectIPS, Fonepay QR, Visa/Mastercard, and 0% Bank EMI through partner Nepali banks.",
+    a: "We accept VAT Invoice / Corporate Cheque, Bank Transfer, ConnectIPS, Fonepay QR, eSewa, Khalti, and Cash on Delivery (COD).",
   },
   {
-    group: "Payments & 0% EMI",
-    q: "How does 0% Bank EMI work?",
-    a: "Credit card holders of partner Nepali banks can split purchases above Rs. 25,000 into 6 or 12 monthly installments at 0% interest. Choose '0% Bank EMI' at checkout or at our showroom.",
+    group: "Payments & VAT Billing",
+    q: "Do you provide official VAT invoices and institutional quotations?",
+    a: "Yes. Every corporate, bank, cooperative, NGO, and government order includes a formal quotation and official Nepal VAT invoice.",
   },
   {
     group: "Custom Orders & Warranty",

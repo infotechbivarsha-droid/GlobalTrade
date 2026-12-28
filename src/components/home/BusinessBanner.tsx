@@ -1,16 +1,15 @@
-import { ArrowRight, Building2, Coffee, Hotel, School } from "lucide-react";
+import { ArrowRight, Building2, Landmark, ShieldCheck, Sofa } from "lucide-react";
 import Image from "next/image";
 import { ButtonLink } from "@/components/ui/Button";
 import { IMAGES } from "@/lib/data/mock";
 
 const sectors = [
-  { icon: Building2, label: "Offices & Co-working" },
-  { icon: Hotel, label: "Hotels & Resorts" },
-  { icon: Coffee, label: "Cafés & Restaurants" },
-  { icon: School, label: "Schools & Institutions" },
+  { icon: Building2, label: "Corporate Offices" },
+  { icon: Landmark, label: "Banks & Cooperatives" },
+  { icon: Sofa, label: "Receptions & Lounges" },
+  { icon: ShieldCheck, label: "Government & NGOs" },
 ];
 
-/** Full-width contained campaign banner for B2B & Projects (Article / Wooden Street / Orange Tree pattern) */
 export function BusinessBanner() {
   return (
     <section data-gsap-section="business" className="container-site mt-16 md:mt-20" aria-labelledby="biz-title">
@@ -24,15 +23,15 @@ export function BusinessBanner() {
             className="object-cover object-center transition-transform duration-1000 ease-out-soft group-hover/biz:scale-[1.03]"
           />
         </span>
-        <div className="absolute inset-0 bg-gradient-to-r from-chrome/90 via-chrome/68 to-chrome/30" />
+        <div className="absolute inset-0 bg-gradient-to-r from-chrome/92 via-chrome/72 to-chrome/35" />
 
         <div className="relative grid w-full gap-8 p-8 md:p-14 lg:grid-cols-12 lg:items-center lg:p-16">
           <div className="lg:col-span-7">
             <h2 id="biz-title" className="display-heading text-h2 font-medium text-white">
-              Furnishing a Café, Hotel or Office?
+              Setting Up an Office, Bank, Cooperative or NGO?
             </h2>
             <p className="mt-3 max-w-xl text-[0.95rem] text-white/85">
-              Bulk pricing, commercial-grade fabrics and frames, custom import sourcing, and one dedicated project lead from floor plan to handover.
+              Bulk discounts on Chandi &amp; KKS steel daraz, office chairs, Godrej safes, padlocks, and stationery — with VAT billing and on-site repair service.
             </p>
             <ul className="mt-6 flex flex-wrap gap-2">
               {sectors.map(({ icon: Icon, label }) => (
@@ -49,10 +48,10 @@ export function BusinessBanner() {
 
           <div className="flex flex-wrap gap-3 lg:col-span-5 lg:justify-end">
             <ButtonLink href="/quote?type=business" variant="highlight" size="lg">
-              Request a Project Quote <ArrowRight className="h-4 w-4" />
+              Ask for Bulk Quote <ArrowRight className="h-4 w-4" />
             </ButtonLink>
-            <ButtonLink href="/projects" variant="ghostLight" size="lg">
-              View Projects
+            <ButtonLink href="/repair" variant="ghostLight" size="lg">
+              Book a Repair
             </ButtonLink>
           </div>
         </div>

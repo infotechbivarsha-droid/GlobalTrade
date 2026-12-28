@@ -9,9 +9,9 @@ import {
   ChevronLeft,
   ChevronRight,
   CreditCard,
+  FileText,
   Heart,
   Maximize2,
-  Minus,
   Plus,
   Ruler,
   ShieldCheck,
@@ -25,12 +25,13 @@ import { WhatsAppIcon } from "@/components/icons/Brand";
 import { ProductCard } from "@/components/product/ProductCard";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { ButtonLink } from "@/components/ui/Button";
+import { QuantityStepper } from "@/components/ui/QuantityStepper";
 import { useHydrated } from "@/components/ui/motion";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { whatsappLink } from "@/lib/site";
 import type { Brand, Category, Product, ProductBadge, ProductSummary } from "@/lib/types";
-import { cn, discountPercent, formatNPR } from "@/lib/utils";
-import { useCart, useToast, useWishlist } from "@/store";
+import { cn, getStockBadge } from "@/lib/utils";
+import { useAdminInventory, useCart, useToast, useWishlist } from "@/store";
 
 const badgeLabel: Record<ProductBadge, string> = {
   new: "New Arrival",
@@ -101,6 +102,10 @@ export function ProductDetail({
   const wished = useWishlist((s) => s.ids.includes(product.id));
   const toggleWish = useWishlist((s) => s.toggle);
   const showToast = useToast((s) => s.show);
+  const stockOverride = useAdminInventory((s) => s.stockOverrides[product.id]);
+  const isOutOfStock = hydrated && stockOverride === "out_of_stock";
+  const stockBadge = hydrated ? getStockBadge(stockOverride) : null;
+  const showFitChecker = !["padlocks", "stationery"].includes(product.categorySlug);
 
   useEffect(() => {
     if (!lightboxOpen) return;
@@ -121,21 +126,23 @@ export function ProductDetail({
     const nextSaved = !wished;
     toggleWish(product.id);
     showToast(
-      nextSaved ? `Saved ${product.name} to wishlist` : `Removed ${product.name}`,
-      nextSaved ? { label: "View", href: "/wishlist" } : undefined,
+      nextSaved ? `Saved ${product.name}` : `Removed ${product.name}`,
+      nextSaved ? { label: "View Saved", href: "/wishlist" } : undefined,
     );
   };
 
   const swatch = product.swatches[swatchIdx] ?? product.swatches[0];
   const variant = product.variants[swatchIdx] ?? product.variants[0];
-  const off = discountPercent(product.price, product.compareAtPrice);
-  const emiMonthly = product.price > 0 ? Math.round(product.price / 12) : 0;
+  const requestHref = `/quote?type=business&category=${encodeURIComponent(product.categorySlug)}&product=${encodeURIComponent(product.name)}${
+    swatch ? `&finish=${encodeURIComponent(swatch.name)}` : ""
+  }&qty=${qty}`;
 
   const activeImg = product.images[imgIdx] ?? product.images[0];
   const prevImg = () => setImgIdx((i) => (i - 1 + product.images.length) % product.images.length);
   const nextImg = () => setImgIdx((i) => (i + 1) % product.images.length);
 
   const handleAdd = () => {
+    if (isOutOfStock) return;
     add(
       {
         productId: product.id,
@@ -147,8 +154,10 @@ export function ProductDetail({
         unitPrice: product.price,
       },
       qty,
+      { openDrawer: false },
     );
     setAddedFlash(true);
+    showToast(`Added ${qty} × ${product.name} to cart`, { label: "View Cart", href: "/cart" });
     setTimeout(() => setAddedFlash(false), 1800);
   };
 
@@ -209,18 +218,21 @@ export function ProductDetail({
                 <Maximize2 className="h-3.5 w-3.5" /> Zoom
               </button>
 
-              {/* Badges */}
+              {/* Badges (reflects live admin stock overrides) */}
               <div className="pointer-events-none absolute left-3.5 top-3.5 flex flex-wrap gap-1.5">
-                {off > 0 && (
-                  <span className="rounded bg-accent px-2.5 py-1 text-xs font-semibold text-white">{off}% OFF</span>
+                {stockBadge ? (
+                  <span className={cn("rounded px-2.5 py-1 text-xs font-semibold shadow-xs", stockBadge.tone)}>
+                    {stockBadge.label}
+                  </span>
+                ) : (
+                  product.badges
+                    .filter((b) => b !== "sale")
+                    .map((b) => (
+                      <span key={b} className="rounded bg-white/95 px-2.5 py-1 text-xs font-medium text-ink shadow-xs">
+                        {badgeLabel[b]}
+                      </span>
+                    ))
                 )}
-                {product.badges
-                  .filter((b) => b !== "sale")
-                  .map((b) => (
-                    <span key={b} className="rounded bg-white/95 px-2.5 py-1 text-xs font-medium text-ink shadow-xs">
-                      {badgeLabel[b]}
-                    </span>
-                  ))}
               </div>
 
               {product.images.length > 1 && (
@@ -273,34 +285,19 @@ export function ProductDetail({
             <h1 className="display-heading text-h2 text-ink md:text-[2.1rem]">{product.name}</h1>
             <p className="mt-1 text-sm text-ink-2">{product.subtitle}</p>
 
-            {/* Price */}
+            {/* Plain Quotation Info */}
             <div className="mt-5 border-y border-line py-4">
-              {product.quoteOnly ? (
-                <div>
-                  <p className="display-heading text-2xl text-ink">Price on Request</p>
-                  <p className="mt-1 text-xs text-ink-2">Tailored pricing for bulk quantities, corporate workstations, and commercial fit-outs.</p>
-                </div>
-              ) : (
-                <>
-                  <div className="flex flex-wrap items-baseline gap-3">
-                    <span className="display-heading text-3xl font-semibold text-ink tabular-nums">
-                      {formatNPR(product.price)}
-                    </span>
-                    {off > 0 && product.compareAtPrice && (
-                      <>
-                        <s className="text-base text-muted tabular-nums">{formatNPR(product.compareAtPrice)}</s>
-                        <span className="rounded bg-success/10 px-2 py-0.5 text-xs font-semibold text-success">
-                          Save {formatNPR(product.compareAtPrice - product.price)}
-                        </span>
-                      </>
-                    )}
-                  </div>
-                  <p className="mt-1.5 text-xs text-ink-2">
-                    Inclusive of VAT · 0% Bank EMI from{" "}
-                    <span className="font-semibold text-ink tabular-nums">{formatNPR(emiMonthly)}/mo</span> for 12 months
-                  </p>
-                </>
-              )}
+              <p className="display-heading text-xl font-semibold text-ink">Ask for Price</p>
+              <p className="mt-1 text-xs text-ink-2">
+                VAT bill available
+                {product.origin ? (
+                  <>
+                    {" "}· Made in <strong className="text-ink">{product.origin}</strong>
+                  </>
+                ) : null}
+                {product.steelGauge ? ` · ${product.steelGauge}` : ""}
+                {product.bulkMinQty ? ` · Bulk discount on ${product.bulkMinQty}+ units` : ""}
+              </p>
             </div>
 
             {/* Swatches */}
@@ -335,99 +332,78 @@ export function ProductDetail({
             )}
 
             {/* Quick Dimensions pill */}
-            <div className="mt-5 flex items-center justify-between rounded-ctrl border border-line bg-surface px-3.5 py-2.5 text-xs">
-              <span className="inline-flex items-center gap-2 font-medium text-ink">
-                <Ruler className="h-4 w-4 text-ink-2" />
-                W {product.dimensions.width} × D {product.dimensions.depth} × H {product.dimensions.height} cm
-              </span>
-              <a href="#fit-checker" className="font-semibold text-ink underline underline-offset-4 hover:text-accent-mid">
-                Check fit
-              </a>
-            </div>
+            {showFitChecker && (
+              <div className="mt-5 flex items-center justify-between rounded-ctrl border border-line bg-surface px-3.5 py-2.5 text-xs">
+                <span className="inline-flex items-center gap-2 font-medium text-ink">
+                  <Ruler className="h-4 w-4 text-ink-2" />
+                  W {product.dimensions.width} × D {product.dimensions.depth} × H {product.dimensions.height} cm
+                </span>
+                <a href="#fit-checker" className="font-semibold text-ink underline underline-offset-4 hover:text-accent-mid">
+                  Check fit
+                </a>
+              </div>
+            )}
 
-            {/* CTA Buttons */}
+            {/* CTA Buttons: Editable Quantity + Add to Cart + Request for Quotation */}
             <div className="mt-6 space-y-2.5">
-              {product.quoteOnly ? (
-                <div className="flex gap-2.5">
-                  <ButtonLink
-                    href={`/quote?product=${product.slug}&type=business`}
-                    size="lg"
-                    className="flex-1 bg-accent-mid hover:bg-cta"
-                  >
-                    Request a Project Quote <ArrowRight className="h-4 w-4" />
-                  </ButtonLink>
-                  <button
-                    onClick={handleToggleWish}
-                    aria-pressed={hydrated ? wished : false}
-                    aria-label="Save to wishlist"
-                    className="grid h-12 w-12 shrink-0 place-items-center rounded-ctrl border border-line bg-canvas text-ink transition-colors hover:border-ink hover:bg-surface"
-                  >
-                    <Heart className={cn("h-5 w-5", hydrated && wished && "fill-accent text-accent")} />
-                  </button>
-                </div>
-              ) : (
-                <div className="flex gap-2.5">
-                  <div className="flex h-12 items-center rounded-ctrl border border-line bg-canvas">
-                    <button
-                      aria-label="Decrease quantity"
-                      onClick={() => setQty((q) => Math.max(1, q - 1))}
-                      className="grid h-full w-10 place-items-center text-ink hover:bg-surface"
-                    >
-                      <Minus className="h-4 w-4" />
-                    </button>
-                    <span className="w-8 text-center text-sm font-semibold tabular-nums">{qty}</span>
-                    <button
-                      aria-label="Increase quantity"
-                      onClick={() => setQty((q) => q + 1)}
-                      className="grid h-full w-10 place-items-center text-ink hover:bg-surface"
-                    >
-                      <Plus className="h-4 w-4" />
-                    </button>
-                  </div>
+              <div className="flex gap-2.5">
+                <QuantityStepper size="lg" min={1} value={qty} onChange={setQty} />
 
-                  <button
-                    onClick={handleAdd}
-                    className="flex h-12 flex-1 items-center justify-center gap-2 rounded-ctrl bg-cta px-6 text-sm font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-cta-hover hover:shadow-[0_12px_24px_-10px_rgb(8_20_36/0.55)] active:translate-y-0"
-                  >
-                    {addedFlash ? (
-                      <>
-                        <Check className="h-4 w-4 text-highlight" /> Added to Cart
-                      </>
-                    ) : (
-                      <>
-                        <Plus className="h-4 w-4" /> Add to Cart
-                      </>
-                    )}
-                  </button>
+                <button
+                  type="button"
+                  disabled={isOutOfStock}
+                  onClick={handleAdd}
+                  className={cn(
+                    "flex h-12 flex-1 items-center justify-center gap-2 rounded-ctrl px-5 text-sm font-semibold transition-all duration-200",
+                    isOutOfStock
+                      ? "cursor-not-allowed border border-line bg-surface text-muted"
+                      : "bg-cta text-white hover:-translate-y-0.5 hover:bg-cta-hover hover:shadow-[0_12px_24px_-10px_rgb(21_46_82/0.55)] active:translate-y-0",
+                  )}
+                >
+                  {isOutOfStock ? (
+                    <span>Out of Stock — Quote Lead Time</span>
+                  ) : addedFlash ? (
+                    <>
+                      <Check className="h-4 w-4 text-highlight" /> Added to Cart
+                    </>
+                  ) : (
+                    <>
+                      <Plus className="h-4 w-4" /> Add to Cart
+                    </>
+                  )}
+                </button>
 
-                  <button
-                    onClick={handleToggleWish}
-                    aria-pressed={hydrated ? wished : false}
-                    aria-label="Save to wishlist"
-                    className="grid h-12 w-12 shrink-0 place-items-center rounded-ctrl border border-line bg-canvas text-ink transition-colors hover:border-ink hover:bg-surface"
-                  >
-                    <Heart className={cn("h-5 w-5", hydrated && wished && "fill-accent text-accent")} />
-                  </button>
-                </div>
-              )}
+                <button
+                  onClick={handleToggleWish}
+                  aria-pressed={hydrated ? wished : false}
+                  aria-label="Save item"
+                  className="grid h-12 w-12 shrink-0 place-items-center rounded-ctrl border border-line bg-canvas text-ink transition-colors hover:border-ink hover:bg-surface"
+                >
+                  <Heart className={cn("h-5 w-5", hydrated && wished && "fill-accent text-accent")} />
+                </button>
+              </div>
+
+              <ButtonLink href={requestHref} size="lg" variant="highlight" className="w-full">
+                <FileText className="h-4 w-4" /> Request for Quotation <ArrowRight className="h-4 w-4" />
+              </ButtonLink>
 
               <div className="grid gap-2.5 sm:grid-cols-2">
-                  <a
-                    href={whatsappLink(
-                      `Hi Global Trade Concern! I'm interested in the ${product.name} (${swatch?.name ?? "standard finish"}${product.quoteOnly ? "" : `, ${formatNPR(product.price)}`}). Is it available at the Imadol showroom?`,
-                    )}
-                    target="_blank"
-                    rel="noopener"
-                    className="inline-flex h-11 items-center justify-center gap-2 rounded-ctrl bg-[#1f8f4e] px-4 text-xs font-semibold text-white transition-all hover:-translate-y-0.5 hover:bg-[#197841]"
-                  >
-                    <WhatsAppIcon className="h-4 w-4 text-white" /> Enquire on WhatsApp
-                  </a>
-                  <Link
-                    href="/visit"
-                    className="inline-flex h-11 items-center justify-center gap-2 rounded-ctrl border border-ink/20 bg-surface px-4 text-xs font-semibold text-ink transition-colors hover:border-ink hover:bg-ink hover:text-white"
-                  >
-                    <CalendarDays className="h-4 w-4" /> See at Imadol Showroom
-                  </Link>
+                <a
+                  href={whatsappLink(
+                    `Hi Global Trade Concern! I'd like a quotation for ${product.name} (Finish: ${swatch?.name ?? "standard"}, Qty: ${qty}).`,
+                  )}
+                  target="_blank"
+                  rel="noopener"
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-ctrl bg-[#1f8f4e] px-4 text-xs font-semibold text-white transition-all hover:-translate-y-0.5 hover:bg-[#197841]"
+                >
+                  <WhatsAppIcon className="h-4 w-4 text-white" /> Request on WhatsApp
+                </a>
+                <Link
+                  href="/visit"
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-ctrl border border-ink/20 bg-surface px-4 text-xs font-semibold text-ink transition-colors hover:border-ink hover:bg-ink hover:text-white"
+                >
+                  <CalendarDays className="h-4 w-4" /> See at Imadol Showroom
+                </Link>
               </div>
             </div>
 
@@ -445,15 +421,15 @@ export function ProductDetail({
               <div className="flex items-start gap-3">
                 <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-ink" />
                 <div>
-                  <p className="font-semibold text-ink">{product.warrantyYears}-Year Structural Warranty</p>
-                  <p className="text-ink-2">Covers solid wood framing, joinery, and metal hardware.</p>
+                  <p className="font-semibold text-ink">{product.warrantyYears}-Year Warranty &amp; On-Site Repair Support</p>
+                  <p className="text-ink-2">Backed by genuine spare parts, safe servicing, and institutional AMC from our Imadol workshop.</p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
                 <CreditCard className="mt-0.5 h-4 w-4 shrink-0 text-ink" />
                 <div>
-                  <p className="font-semibold text-ink">Flexible Nepal Payments</p>
-                  <p className="text-ink-2">eSewa, Khalti, ConnectIPS, Fonepay, Cash on Delivery &amp; 0% Bank EMI.</p>
+                  <p className="font-semibold text-ink">VAT Bill &amp; Easy Payment</p>
+                  <p className="text-ink-2">Official VAT bill, Bank Transfer, Cheque, ConnectIPS, eSewa, Khalti &amp; Cash on Delivery.</p>
                 </div>
               </div>
             </div>
@@ -465,7 +441,7 @@ export function ProductDetail({
       <section id="fit-checker" className="container-site mt-16 border-t border-line pt-14 md:mt-20">
         <div className="grid gap-10 lg:grid-cols-12">
           {/* Tabs */}
-          <div className="lg:col-span-7">
+          <div className={cn(showFitChecker ? "lg:col-span-7" : "lg:col-span-12")}>
             <div className="flex gap-1 border-b border-line" role="tablist">
               {[
                 { key: "overview", label: "Overview & Craft" },
@@ -492,7 +468,7 @@ export function ProductDetail({
                 <div className="space-y-4">
                   <p>{product.description}</p>
                   <p>
-                    Every piece stocked or made by Global Trade Concern is inspected at our Kathmandu warehouse prior to dispatch. Want a custom length, fabric shade, or wood polish? Visit our showroom to handle real swatches with our design advisors.
+                    Every unit supplied by Global Trade Concern is quality-checked at our Imadol, Lalitpur warehouse before dispatch. Need custom 18G/20G sheet gauges, bulk volume rates, or corporate color powder-coating? Request a formal VAT quotation or visit our showroom.
                   </p>
                   <ul className="grid gap-2.5 pt-2 sm:grid-cols-2">
                     {product.materials.map((m) => (
@@ -515,9 +491,9 @@ export function ProductDetail({
                       : []),
                     ["Materials", product.materials.join(", ")],
                     ...(brand ? [["Brand", brand.name]] : []),
-                    ["Origin", product.origin],
+                    ...(product.origin ? [["Origin", product.origin]] : []),
                     ["Warranty", `${product.warrantyYears} years structural warranty`],
-                    ["SKU", variant?.sku ?? product.id.toUpperCase()],
+                    ["Item Code", variant?.sku ?? product.id.toUpperCase()],
                   ].map(([k, v]) => (
                     <div key={k} className="grid grid-cols-2 py-3">
                       <dt className="font-medium text-muted">{k}</dt>
@@ -536,15 +512,16 @@ export function ProductDetail({
                     <strong className="text-ink">Outside Valley (Pokhara, Chitwan, Biratnagar, Butwal &amp; nationwide):</strong> Safely packed in protective crating and dispatched via insured freight partners. Exact freight rate is confirmed before dispatch.
                   </p>
                   <p>
-                    <strong className="text-ink">Care:</strong> Wipe dust gently with a dry microfiber cloth. Keep direct harsh afternoon sun off natural leather and solid wood finishes, and blot spills immediately.
+                    <strong className="text-ink">Care &amp; Servicing:</strong> Wipe powder-coated steel, mesh, and commercial leatherette with a dry or lightly damp cloth—avoid harsh abrasive chemicals. For chair hydraulic lifts, castor wheels, drawer slides, or Godrej safe locks, book on-site servicing through our <Link href="/repair" className="font-semibold text-accent underline underline-offset-2">Repair &amp; AMC desk</Link>.
                   </p>
                 </div>
               )}
             </div>
           </div>
 
-          {/* Interactive "Will It Fit?" Checker */}
-          <div className="rounded-card border border-line bg-band p-6 md:p-7 lg:col-span-5">
+          {/* Interactive "Will It Fit?" Checker (furniture & safes only, hidden on padlocks/stationery) */}
+          {showFitChecker && (
+            <div className="rounded-card border border-line bg-band p-6 md:p-7 lg:col-span-5">
             <div className="flex items-center justify-between gap-2">
               <h2 className="display-heading text-lg font-semibold text-ink">Will It Fit Your Room?</h2>
               <div className="inline-flex rounded-ctrl border border-line bg-canvas p-0.5 text-xs">
@@ -650,6 +627,7 @@ export function ProductDetail({
               Need custom measurements? Request tailored sizing <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
+          )}
         </div>
       </section>
 
@@ -676,39 +654,37 @@ export function ProductDetail({
           </div>
         </section>
       )}
-      {/* Mobile Sticky Buy Bar */}
+      {/* Mobile Sticky Request Bar */}
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-canvas/95 px-4 py-3 shadow-[0_-10px_28px_-14px_rgb(8_20_36/0.25)] backdrop-blur-md lg:hidden">
         <div className="flex items-center gap-3">
           <div className="min-w-0 flex-1">
             <p className="truncate text-xs text-muted">{swatch?.name ?? product.name}</p>
-            <p className="display-heading text-base font-semibold text-ink tabular-nums">
-              {product.quoteOnly ? "Price on request" : formatNPR(product.price)}
+            <p className="display-heading text-sm font-semibold text-ink">
+              {product.origin ? `Origin: ${product.origin} · ` : "Price on Quote · "}Qty {qty}
             </p>
           </div>
           <a
             href={whatsappLink(
-              `Hi Global Trade Concern! I'm interested in the ${product.name} (${swatch?.name ?? "standard finish"}).`,
+              `Hi Global Trade Concern! I'd like a quotation for ${product.name} (${swatch?.name ?? "standard finish"}, Qty: ${qty}).`,
             )}
             target="_blank"
             rel="noopener"
-            aria-label="Enquire on WhatsApp"
+            aria-label="Request on WhatsApp"
             className="grid h-11 w-11 shrink-0 place-items-center rounded-ctrl bg-[#1f8f4e] text-white"
           >
             <WhatsAppIcon className="h-5 w-5" />
           </a>
-          {product.quoteOnly ? (
-            <ButtonLink href={`/quote?product=${product.slug}&type=business`} size="md" className="bg-accent-mid px-4 text-xs hover:bg-cta">
-              Request Quote
-            </ButtonLink>
-          ) : (
-            <button
-              onClick={handleAdd}
-              className="inline-flex h-11 items-center justify-center gap-1.5 rounded-ctrl bg-cta px-5 text-xs font-semibold text-white active:scale-[0.98]"
-            >
-              {addedFlash ? <Check className="h-4 w-4 text-highlight" /> : <Plus className="h-4 w-4" />}
-              {addedFlash ? "Added" : "Add to Cart"}
-            </button>
-          )}
+          <ButtonLink href={requestHref} variant="outline" size="md" className="px-3 text-xs">
+            Request
+          </ButtonLink>
+          <button
+            type="button"
+            onClick={handleAdd}
+            className="inline-flex h-11 items-center justify-center gap-1.5 rounded-ctrl bg-cta px-4 text-xs font-semibold text-white active:scale-[0.98]"
+          >
+            {addedFlash ? <Check className="h-4 w-4 text-highlight" /> : <Plus className="h-4 w-4" />}
+            {addedFlash ? "Added" : "Add to Cart"}
+          </button>
         </div>
       </div>
 

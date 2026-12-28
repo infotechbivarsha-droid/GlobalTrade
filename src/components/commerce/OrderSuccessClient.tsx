@@ -15,7 +15,7 @@ const paymentLabels: Record<string, string> = {
   esewa: "eSewa",
   khalti: "Khalti",
   connectips: "ConnectIPS / Fonepay",
-  bank_transfer: "0% Bank EMI / Bank Transfer",
+  bank_transfer: "Bank Transfer / Corporate Cheque",
 };
 
 export function OrderSuccessClient() {
@@ -45,6 +45,9 @@ export function OrderSuccessClient() {
           <div className="mt-7 flex flex-wrap gap-3">
             <ButtonLink href={`/track?order=${encodeURIComponent(order?.number ?? id)}`} variant="highlight" size="md">
               <Package className="h-4 w-4" /> Track This Order
+            </ButtonLink>
+            <ButtonLink href="/account?tab=orders" variant="ghostLight" size="md">
+              View in My Account
             </ButtonLink>
             <a
               href={whatsappLink(`Hi Global Trade Concern! I just placed order ${order?.number ?? id}. Sharing here for delivery coordination.`)}
@@ -90,7 +93,7 @@ export function OrderSuccessClient() {
                 </div>
                 <div className="flex justify-between border-t border-line pt-2 font-semibold text-ink">
                   <dt>Total</dt>
-                  <dd className="tabular-nums">{formatNPR(order.total)}</dd>
+                  <dd className="tabular-nums">{order.total > 0 ? formatNPR(order.total) : "Confirmed on VAT Invoice"}</dd>
                 </div>
               </dl>
             </div>
@@ -110,7 +113,7 @@ export function OrderSuccessClient() {
                       </p>
                     </div>
                     <p className="text-sm font-semibold text-ink tabular-nums">
-                      {formatNPR(l.unitPrice * l.quantity)}
+                      {order.total > 0 && l.unitPrice > 0 ? formatNPR(l.unitPrice * l.quantity) : "On VAT Bill"}
                     </p>
                   </li>
                 ))}

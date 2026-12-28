@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, CalendarDays, Clock, Image as ImageIcon, MapPin, Phone } from "lucide-react";
+import { ArrowUpRight, CalendarDays, Clock, FileText, Image as ImageIcon, MapPin, Phone } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
 import { WhatsAppIcon } from "@/components/icons/Brand";
@@ -64,10 +64,10 @@ export function ShowroomSection() {
 
         <div className="flex flex-col justify-center p-7 md:p-11 lg:col-span-6">
           <h2 id="visit-title" className="display-heading text-h2 font-medium text-ink">
-            Experience Our Showroom in Imadol
+            Visit Our Showroom &amp; Service Center in Imadol
           </h2>
           <p className="mt-3 text-[0.95rem] text-ink-2">
-            Sit on our sofas, inspect solid wood grain, compare real upholstery swatches, and get free layout advice from our team.
+            Check Chandi &amp; KKS steel quality in person, try Nepal, India &amp; China office chairs, compare Godrej safes and padlocks, or talk to our team about bulk orders and repairs.
           </p>
 
           <ul className="mt-6 space-y-2.5 text-sm text-ink">
@@ -88,11 +88,14 @@ export function ShowroomSection() {
           </ul>
 
           <div className="mt-7 flex flex-wrap gap-3">
-            <ButtonLink href="/visit" size="md">
+            <ButtonLink href="/quote?type=business" size="md">
+              <FileText className="h-4 w-4 text-highlight" /> Request for Quotation
+            </ButtonLink>
+            <ButtonLink href="/visit" variant="outline" size="md">
               <CalendarDays className="h-4 w-4" /> Book a Showroom Visit
             </ButtonLink>
             <ButtonLink
-              href={whatsappLink("Hi Global Trade Concern! I'd like to visit your Imadol showroom.")}
+              href={whatsappLink("Hi Global Trade Concern! I'd like to request a quotation or visit your Imadol showroom.")}
               target="_blank"
               rel="noopener"
               size="md"

@@ -4,23 +4,9 @@
  * fetch to `${process.env.API_URL}/...` (see docs/API_CONTRACT.md).
  */
 import "server-only";
-import { brands, categories, looks, products, rooms, testimonials } from "@/lib/data/mock";
+import { brands, categories, products, rooms, testimonials } from "@/lib/data/mock";
 import type { Brand, Category, Paginated, Product, ProductQuery, ProductSummary, Room, RoomSlug } from "@/lib/types";
-
-const toSummary = (p: Product): ProductSummary => ({
-  id: p.id,
-  slug: p.slug,
-  name: p.name,
-  subtitle: p.subtitle,
-  categorySlug: p.categorySlug,
-  price: p.price,
-  compareAtPrice: p.compareAtPrice,
-  quoteOnly: p.quoteOnly,
-  swatches: p.swatches,
-  images: p.images,
-  badges: p.badges,
-  rating: p.rating,
-});
+import { toProductSummary } from "@/lib/utils";
 
 export async function getCategories(): Promise<Category[]> {
   return categories;
@@ -68,6 +54,7 @@ export async function getProducts(query: ProductQuery = {}): Promise<Paginated<P
       const b = brands.find((x) => x.slug === query.brand);
       if (!b || p.brandId !== b.id) return false;
     }
+    if (query.origin && (p.origin ?? "").toLowerCase() !== query.origin.toLowerCase()) return false;
     if (query.minPrice != null && (p.quoteOnly || p.price < query.minPrice)) return false;
     if (query.maxPrice != null && (p.quoteOnly || p.price > query.maxPrice)) return false;
     if (query.inStockOnly && !p.badges.includes("ready_stock")) return false;
@@ -78,7 +65,7 @@ export async function getProducts(query: ProductQuery = {}): Promise<Paginated<P
     if (query.badges?.length && !query.badges.some((b) => p.badges.includes(b))) return false;
     if (query.q) {
       const needle = query.q.toLowerCase();
-      const hay = `${p.name} ${p.subtitle} ${p.categorySlug} ${p.materials.join(" ")} ${p.description}`.toLowerCase();
+      const hay = `${p.name} ${p.subtitle} ${p.categorySlug} ${p.origin ?? ""} ${p.materials.join(" ")} ${p.description}`.toLowerCase();
       if (!hay.includes(needle)) return false;
     }
     return true;
@@ -90,7 +77,7 @@ export async function getProducts(query: ProductQuery = {}): Promise<Paginated<P
   if (query.sort === "rating") list = [...list].sort((a, b) => (b.rating?.average ?? 0) - (a.rating?.average ?? 0));
 
   return {
-    items: list.slice((page - 1) * pageSize, page * pageSize).map(toSummary),
+    items: list.slice((page - 1) * pageSize, page * pageSize).map(toProductSummary),
     page,
     pageSize,
     total: list.length,
@@ -105,15 +92,7 @@ export async function getRelatedProducts(product: Product, limit = 4): Promise<P
   const fallback = products.filter(
     (p) => p.id !== product.id && !sameCategory.includes(p) && !sameRoom.includes(p),
   );
-  return [...sameCategory, ...sameRoom, ...fallback].slice(0, limit).map(toSummary);
-}
-
-export async function getProductsByIds(ids: string[]) {
-  return ids.map((id) => products.find((p) => p.id === id)).filter(Boolean).map((p) => toSummary(p!));
-}
-
-export async function getShopTheLook() {
-  return looks[0];
+  return [...sameCategory, ...sameRoom, ...fallback].slice(0, limit).map(toProductSummary);
 }
 
 export async function getTestimonials() {

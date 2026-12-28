@@ -1,7 +1,9 @@
+import { FileText } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CatalogView } from "@/components/catalog/CatalogView";
+import { ButtonLink } from "@/components/ui/Button";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { getAllProductsFull, getCategories, getCategoryBySlug } from "@/lib/api";
 import type { Product } from "@/lib/types";
@@ -17,38 +19,55 @@ interface VirtualCollection {
 const VIRTUAL_COLLECTIONS: Record<string, VirtualCollection> = {
   bestsellers: {
     title: "Best Sellers",
-    description: "Our most-loved imported and Kathmandu-crafted sofas, beds, dining sets, and chairs.",
-    cutout: { src: "/images/categories/sofas.jpg", alt: "Best selling modern sofa" },
-    filter: (items) => items.filter((p) => p.badges.includes("bestseller") || p.badges.includes("sale") || p.badges.includes("new")),
+    description: "Our most-ordered Chandi steel daraz, NCE & imported office chairs, Godrej safes, racks, and padlocks.",
+    cutout: { src: "/images/categories/steel-daraz.jpg", alt: "Best selling steel daraz" },
+    filter: (items) => items.filter((p) => p.badges.includes("bestseller") || p.badges.includes("sale")),
     showCategoryFilter: true,
   },
   new: {
     title: "New Arrivals",
-    description: "Fresh seasonal designs recently unpacked at our Imadol showroom and warehouse.",
-    cutout: { src: "/images/categories/chairs.jpg", alt: "New arrival sculptural accent chair" },
+    description: "Latest office seating, office reception sofas, steel furniture, and security hardware stocked in Kathmandu.",
+    cutout: { src: "/images/categories/office-chairs.jpg", alt: "New arrival ergonomic office chair" },
     filter: (items) => [...items].sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
     showCategoryFilter: true,
   },
   "ready-stock": {
-    title: "Ready Stock — 2 to 4 Day Delivery",
-    description: "In-stock furniture waiting in our Kathmandu Valley warehouse for fast delivery and assembly.",
-    cutout: { src: "/images/categories/beds.jpg", alt: "Ready stock solid walnut bed" },
-    filter: (items) => items.filter((p) => p.badges.includes("ready_stock") || p.badges.includes("custom")),
+    title: "Ready Stock — Fast Kathmandu Valley Dispatch",
+    description: "In-stock steel daraz, office chairs, Godrej safes, filing cabinets, and stationery ready for rapid delivery.",
+    cutout: { src: "/images/categories/filing-cabinets.jpg", alt: "Ready stock 4-drawer steel filing cabinet" },
+    filter: (items) => items.filter((p) => p.badges.includes("ready_stock")),
     showCategoryFilter: true,
   },
   offers: {
-    title: "Special Offers & Value Picks",
-    description: "Limited-time savings, seasonal markdowns, and best-value imported and solid wood furniture.",
-    cutout: { src: "/images/categories/dining.jpg", alt: "Dining table set on special offer" },
-    filter: (items) => items.filter((p) => Boolean(p.compareAtPrice) || p.badges.includes("sale") || p.price <= 60000),
+    title: "Special Offers & Institutional Value Packs",
+    description: "Volume savings on Chandi cabinets, office chairs, slotted angle racks, and bulk stationery packs.",
+    cutout: { src: "/images/categories/angle-racks.jpg", alt: "Heavy-duty slotted angle steel rack" },
+    filter: (items) => items.filter((p) => Boolean(p.compareAtPrice) || p.badges.includes("sale") || p.price <= 20000),
+    showCategoryFilter: true,
+  },
+  "steel-furniture": {
+    title: "Steel Furniture (Chandi, KKS & Custom)",
+    description: "Complete commercial steel daraz, filing cabinets, personal lockers, glass bookcases, slotted angle racks, and safes.",
+    cutout: { src: "/images/categories/steel-daraz.jpg", alt: "Chandi and KKS steel daraz furniture" },
+    filter: (items) =>
+      items.filter((p) =>
+        ["steel-daraz", "filing-cabinets", "godrej-safes", "lockers", "angle-racks", "bookcases"].includes(p.categorySlug),
+      ),
     showCategoryFilter: true,
   },
   "metal-furniture": {
-    title: "Metal Furniture & Commercial Storage",
-    description: "Heavy-duty powder-coated steel cabinets, lockers, office racks, and institutional metal furniture.",
-    cutout: { src: "/images/categories/safes.jpg", alt: "Steel storage and security furniture" },
+    title: "Steel & Metal Institutional Furniture",
+    description: "Heavy-duty powder-coated CRCA steel daraz, lockers, filing cabinets, slotted angle racks, and safes.",
+    cutout: { src: "/images/categories/lockers.jpg", alt: "Steel lockers and metal furniture" },
     filter: (items) => items.filter((p) => p.materials.some((m) => m.toLowerCase().includes("steel"))),
-    showCategoryFilter: false,
+    showCategoryFilter: true,
+  },
+  chairs: {
+    title: "All Chairs (Nepal, India & China)",
+    description: "Executive, ergonomic mesh, visitor, training, and commercial waiting seating backed by on-site GTC spare parts & repair.",
+    cutout: { src: "/images/categories/office-chairs.jpg", alt: "Office and visitor seating" },
+    filter: (items) => items.filter((p) => p.categorySlug === "office-chairs" || p.categorySlug === "visitor-seating"),
+    showCategoryFilter: true,
   },
 };
 
@@ -70,7 +89,7 @@ export async function generateMetadata({ params }: { params: Promise<{ category:
   if (!cat) return { title: "Collection Not Found" };
   return {
     title: cat.name,
-    description: `Shop ${cat.name.toLowerCase()} in Kathmandu with transparent NPR pricing, free Valley delivery & 2-year warranty.`,
+    description: `B2B and retail ${cat.name.toLowerCase()} supplied across Nepal with VAT invoicing, bulk quotes, and on-site repair support.`,
   };
 }
 
@@ -88,7 +107,7 @@ async function CategoryContent({ params }: { params: Promise<{ category: string 
   const title = virtual ? virtual.title : cat!.name;
   const description = virtual
     ? virtual.description
-    : `Curated ${cat!.name.toLowerCase()} with transparent NPR pricing, real finish swatches, and free delivery & assembly inside Kathmandu Valley.`;
+    : `Quality ${cat!.name.toLowerCase()} supplied across Nepal. Ask for a unit or bulk price quote with VAT bill and Kathmandu Valley delivery.`;
   const cutout = virtual ? virtual.cutout : { src: cat!.image.src, alt: cat!.image.alt };
   const items = virtual ? virtual.filter(allProducts) : allProducts.filter((p) => p.categorySlug === slug);
 
@@ -99,6 +118,11 @@ async function CategoryContent({ params }: { params: Promise<{ category: string 
         description={description}
         cutout={cutout}
         breadcrumbs={[{ label: "Home", href: "/" }, { label: title }]}
+        actions={
+          <ButtonLink href={`/quote?type=business&category=${encodeURIComponent(title)}`} size="sm">
+            <FileText className="h-3.5 w-3.5 text-highlight" /> Request for Quotation
+          </ButtonLink>
+        }
       />
       <CatalogView
         products={items}

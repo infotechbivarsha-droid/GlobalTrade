@@ -1,4 +1,4 @@
-import { ArrowRight, Building2, Check, Coffee, Hotel, School } from "lucide-react";
+import { ArrowRight, Building2, Check, Landmark, ShieldCheck, Sofa } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { Suspense } from "react";
@@ -8,35 +8,36 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { IMAGES } from "@/lib/data/mock";
 
 export const metadata: Metadata = {
-  title: "For Business & Commercial Projects",
-  description: "Bulk commercial furniture supply for offices, hotels, cafés, restaurants, and schools across Nepal with dedicated project management.",
+  title: "For Business, Offices & Institutional Tenders",
+  description:
+    "B2B wholesale supply of Chandi & KKS steel furniture, Godrej safes & padlocks, Nepal/India/China office chairs, executive office sofas, office stationery, and AMC maintenance across Nepal.",
 };
 
 const sectors = [
-  { icon: Building2, title: "Offices & Co-working", desc: "Ergonomic chairs, modular workstations, executive desks, conference tables, and acoustic seating." },
-  { icon: Hotel, title: "Hotels & Resorts", desc: "Guestroom beds, lobby lounges, bedside consoles, outdoor deck seating, and blackout curtains." },
-  { icon: Coffee, title: "Cafés & Restaurants", desc: "Commercial-grade dining chairs, solid wood café tables, leather banquettes, and bar stools." },
-  { icon: School, title: "Schools & Institutions", desc: "Durable metal cabinets, library tables, training desks, lockers, and auditorium seating." },
+  { icon: Building2, title: "Corporate Offices & IT", desc: "Ergonomic China/India/Nepal mesh chairs, steel pedestal tables, conference tables, and filing cabinets." },
+  { icon: Landmark, title: "Banks & Cooperatives", desc: "Godrej Centiguard fire-resistant safes, KKS cash boxes, 4-drawer cabinets, and Navtal security padlocks." },
+  { icon: Sofa, title: "Executive & Receptions", desc: "3-seater commercial office sofas, director cabin seating, stainless waiting benches, and glass bookcases." },
+  { icon: ShieldCheck, title: "Government & NGOs", desc: "Tender-compliant Chandi Storwel daraz, slotted angle archive racks, staff lockers, VAT invoicing, and AMC." },
 ];
 
 const featuredProjects = [
   {
-    name: "Himalayan Brew Co.",
-    location: "Jhamsikhel, Lalitpur",
-    scope: "60 moulded café chairs · 18 oak tables · custom leather banquette",
+    name: "Lalitpur Saving & Credit Cooperative",
+    location: "Pulchowk & Imadol, Lalitpur",
+    scope: "4 Godrej Centiguard Safes · 12 Chandi 4-drawer cabinets · 28 office chairs",
     image: IMAGES.business.src,
   },
   {
-    name: "Meridian Tech Studio",
-    location: "Sanepa, Lalitpur",
-    scope: "45 ergonomic workstations · conference table · executive lounge",
-    image: "/images/room-office.jpg",
+    name: "Himalayan Venture Group HQ",
+    location: "Lazimpat, Kathmandu",
+    scope: "6 executive reception sofas · 12 Chandi staff lockers · 8 glass steel bookcases",
+    image: IMAGES.showroom.src,
   },
   {
-    name: "Summit Courtyard Hotel",
-    location: "Lazimpat, Kathmandu",
-    scope: "28 guestroom beds · lobby sofas · restaurant dining suite",
-    image: "/images/room-hospitality.jpg",
+    name: "Meridian IT Solutions Pvt. Ltd.",
+    location: "New Baneshwor, Kathmandu",
+    scope: "45 AeroPro ergonomic mesh chairs · steel office tables · quarterly Repair & AMC plan",
+    image: IMAGES.hero.src,
   },
 ];
 
@@ -45,20 +46,24 @@ export default function BusinessPage() {
     <>
       <PageHeader
         tone="photo"
-        title="Commercial Furniture for Cafés, Hotels & Offices"
-        description="Bulk trade pricing, direct international import sourcing, custom solid-wood fabrication, and one dedicated project lead from floor plan to handover."
+        title="B2B Steel Furniture, Chairs, Safes & Office Supply"
+        description="Direct B2B distributor for Godrej Security, Chandi Steel, KKS, and NCE seating — plus custom steel fabrication, bulk stationery, VAT invoicing, and on-site repair."
         image={{ src: IMAGES.business.src, alt: IMAGES.business.alt }}
         breadcrumbs={[{ label: "Home", href: "/" }, { label: "For Business" }]}
         actions={
-          <ButtonLink href="#b2b-quote" variant="highlight" size="lg">
-            Request Project Quote <ArrowRight className="h-4 w-4" />
-          </ButtonLink>
+          <div className="flex flex-wrap gap-3">
+            <ButtonLink href="#b2b-quote" variant="highlight" size="lg">
+              Request Bulk / Tender Quote <ArrowRight className="h-4 w-4" />
+            </ButtonLink>
+            <ButtonLink href="/repair" variant="ghostLight" size="lg">
+              Repair &amp; AMC Plans
+            </ButtonLink>
+          </div>
         }
       />
 
-      {/* Sectors */}
       <section className="container-site mt-14 md:mt-16">
-        <h2 className="display-heading text-h2 text-ink">Industries We Furnish</h2>
+        <h2 className="display-heading text-h2 text-ink">Institutions We Supply</h2>
         <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {sectors.map(({ icon: Icon, title, desc }) => (
             <div key={title} className="rounded-card border border-line bg-canvas p-6 transition-all hover:border-ink/25 hover:shadow-card">
@@ -72,13 +77,12 @@ export default function BusinessPage() {
         </div>
       </section>
 
-      {/* Featured Projects */}
       <section className="mt-16 border-y border-line bg-band py-14 md:mt-20 md:py-16">
         <div className="container-site">
           <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <h2 className="display-heading text-h2 text-ink">Selected Commercial Fit-Outs</h2>
-              <p className="mt-1.5 text-sm text-ink-2">Recent cafés, offices, and hospitality spaces supplied across Kathmandu Valley.</p>
+              <h2 className="display-heading text-h2 text-ink">Selected Institutional Deliveries</h2>
+              <p className="mt-1.5 text-sm text-ink-2">Recent corporate offices, schools, and cooperatives supplied across Kathmandu Valley.</p>
             </div>
             <ButtonLink href="/projects" variant="outline" size="sm">
               View All Projects <ArrowRight className="h-3.5 w-3.5" />
@@ -101,21 +105,20 @@ export default function BusinessPage() {
         </div>
       </section>
 
-      {/* B2B Quote Form */}
       <section id="b2b-quote" className="container-site py-16 md:py-20">
         <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
           <div className="lg:col-span-5">
-            <h2 className="display-heading text-h2 text-ink">Why Businesses Partner With Us</h2>
+            <h2 className="display-heading text-h2 text-ink">Why Organizations Partner With GTC</h2>
             <p className="mt-2.5 text-[0.95rem] text-ink-2">
-              Whether you need 15 ergonomic chairs tomorrow or a 40-room resort package imported on schedule, we handle procurement, VAT billing, and full installation.
+              One vendor for your steel daraz, office &amp; school chairs, Godrej vaults, padlocks, stationery, and ongoing repair — backed by formal VAT invoicing and fast technician dispatch.
             </p>
             <ul className="mt-6 space-y-3 text-sm text-ink">
               {[
-                "Tiered wholesale pricing starting from 10+ units",
-                "Proper VAT invoices & corporate procurement documentation",
-                "Custom upholstery & commercial-rub-tested fabrics",
-                "On-site assembly & nationwide delivery across Nepal",
-                "Dedicated account lead from quotation to after-sales support",
+                "Authorized supply of Godrej Safes, Chandi Steel, KKS & NCE seating",
+                "Chairs across all budgets sourced from Nepal, India & China",
+                "Formal VAT invoices, PAN/tax clearance & tender documentation",
+                "Custom 18G / 20G steel daraz, office reception sofas & institutional lockers",
+                "Dedicated Repair & Maintenance technicians + Annual Maintenance Contracts",
               ].map((b) => (
                 <li key={b} className="flex items-start gap-2.5">
                   <Check className="mt-0.5 h-4 w-4 shrink-0 text-success" />
@@ -125,7 +128,7 @@ export default function BusinessPage() {
             </ul>
           </div>
           <div className="lg:col-span-7">
-            <Suspense fallback={<div className="p-8 text-sm text-muted">Loading quote form…</div>}>
+            <Suspense fallback={<div className="p-8 text-sm text-muted">Loading quotation form…</div>}>
               <QuoteForm mode="business" defaultType="business" />
             </Suspense>
           </div>

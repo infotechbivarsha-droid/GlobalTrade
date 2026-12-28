@@ -47,15 +47,6 @@ async function ProductContent({ params }: { params: Promise<{ slug: string }> })
     description: product.description,
     image: product.images.map((i) => `${site.url}${i.src}`),
     brand: brand ? { "@type": "Brand", name: brand.name } : undefined,
-    offers: product.quoteOnly
-      ? undefined
-      : {
-          "@type": "Offer",
-          priceCurrency: "NPR",
-          price: product.price,
-          availability: "https://schema.org/InStock",
-          url: `${site.url}/product/${product.slug}`,
-        },
   };
 
   return (

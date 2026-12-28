@@ -65,7 +65,7 @@ export function ProductShowcase({ tabs }: { tabs: Tab[] }) {
             Best Sellers &amp; New Arrivals
           </h2>
           <p className="mt-1.5 text-[0.95rem] text-ink-2">
-            Transparent NPR pricing, real material swatches, and fast delivery across Kathmandu Valley.
+            Pick any product to ask for a price quote with Kathmandu Valley delivery.
           </p>
         </div>
 

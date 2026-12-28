@@ -24,15 +24,15 @@ export function CategoryGrid({ categories }: { categories: Category[] }) {
     <section className="container-site mt-14 md:mt-16" aria-labelledby="cat-title">
       <SectionHeading
         title={<span id="cat-title">Shop by Category</span>}
-        description="Everything for your home, office and hospitality spaces."
+        description="Steel daraz, office chairs (Nepal, India & China), office sofas, Godrej safes, padlocks, racks & stationery."
       />
 
-      <ul className="grid grid-cols-2 gap-x-5 gap-y-7 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+      <ul className="grid grid-cols-2 gap-px border border-line bg-line sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
         {visible.map((c) => (
-          <li key={c.id}>
+          <li key={c.id} className="bg-canvas">
             <Link
               href={`/${c.slug}`}
-              className="group flex flex-col items-center rounded-card px-2 py-2 text-center transition-colors duration-300 hover:bg-surface/80"
+              className="group flex h-full flex-col items-center px-4 py-6 text-center transition-colors duration-250 hover:bg-surface/80 sm:px-5 sm:py-7"
             >
               <div className="relative aspect-[5/4] w-full">
                 <Image
@@ -43,7 +43,7 @@ export function CategoryGrid({ categories }: { categories: Category[] }) {
                   className="object-contain mix-blend-multiply transition-transform duration-500 ease-out-soft group-hover:-translate-y-1.5 group-hover:scale-[1.06]"
                 />
               </div>
-              <p className="mt-2.5 text-sm font-medium text-ink transition-colors group-hover:text-accent">
+              <p className="mt-3 text-sm font-medium text-ink transition-colors group-hover:text-accent">
                 <span className="link-underline">{c.name}</span>
               </p>
               <p className="mt-0.5 text-xs text-muted">{c.productCount} items</p>

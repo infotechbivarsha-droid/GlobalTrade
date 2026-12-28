@@ -1,9 +1,9 @@
 /**
  * ─────────────────────────────────────────────────────────────
- *  API CONTRACT — Global Trade Concern
- *  These types are the single source of truth shared with the
- *  Node.js backend. Every endpoint in /docs/API_CONTRACT.md
- *  returns these shapes. Money is always integer NPR (no paisa).
+ *  API CONTRACT — Global Trade Concern Pvt. Ltd. (B2B + Retail)
+ *  Single source of truth shared with the Node.js backend.
+ *  Every endpoint in /docs/API_CONTRACT.md returns these shapes.
+ *  Money is always integer NPR (no paisa).
  * ─────────────────────────────────────────────────────────────
  */
 
@@ -18,14 +18,20 @@ export interface ImageAsset {
   height: number;
 }
 
-export type RoomSlug = "living-room" | "bedroom" | "dining-room" | "office" | "outdoor" | "hospitality";
+export type RoomSlug =
+  | "corporate-office"
+  | "executive-receptions"
+  | "banks-cooperatives"
+  | "government-ngo"
+  | "warehouses-archives"
+  | "hospitals-clinics";
 
 export interface Category {
   id: ID;
   slug: Slug;
   name: string;
   /** Top-level grouping used in the mega menu */
-  group: "home" | "office" | "outdoor" | "decor" | "flooring-furnishing";
+  group: "steel-furniture" | "seating" | "security" | "office-school" | "stationery";
   description?: string;
   image: ImageAsset;
   productCount: number;
@@ -43,8 +49,9 @@ export interface Brand {
   id: ID;
   slug: Slug;
   name: string;
-  /** ISO country of origin, e.g. "MY", "IT", "CN", "IN", "NP" */
+  /** Country of origin or sourcing region, e.g. "Nepal", "India", "China" */
   origin: string;
+  role?: string;
   logo?: ImageAsset;
 }
 
@@ -81,19 +88,22 @@ export interface Product {
   id: ID;
   slug: Slug;
   name: string;
-  /** Short descriptor shown on cards, e.g. "3-Seater · Performance velvet" */
+  /** Short descriptor shown on cards, e.g. "Chandi · 20G Powder-Coated Steel" */
   subtitle: string;
   description: string;
   categoryId: ID;
   categorySlug: Slug;
   rooms: RoomSlug[];
   brandId?: ID | null;
-  origin: string;
+  /** Explicit country of origin — used only for chairs (Nepal, India, China) */
+  origin?: "Nepal" | "India" | "China" | string;
   materials: string[];
+  steelGauge?: string;
+  bulkMinQty?: number;
   dimensions: Dimensions;
   price: number;
   compareAtPrice?: number | null;
-  /** Show "Request a quote" instead of add-to-cart */
+  /** Show "Request Bulk Quote" instead of direct add-to-cart */
   quoteOnly?: boolean;
   swatches: Swatch[];
   variants: ProductVariant[];
@@ -114,9 +124,14 @@ export type ProductSummary = Pick<
   | "name"
   | "subtitle"
   | "categorySlug"
+  | "brandId"
+  | "origin"
+  | "materials"
+  | "steelGauge"
   | "price"
   | "compareAtPrice"
   | "quoteOnly"
+  | "bulkMinQty"
   | "swatches"
   | "images"
   | "badges"
@@ -134,6 +149,7 @@ export interface ProductQuery {
   category?: Slug;
   room?: RoomSlug;
   brand?: Slug;
+  origin?: string;
   minPrice?: number;
   maxPrice?: number;
   materials?: string[];
@@ -162,6 +178,8 @@ export type PaymentMethod = "cod" | "esewa" | "khalti" | "connectips" | "bank_tr
 
 export interface Address {
   fullName: string;
+  companyName?: string;
+  panVat?: string;
   phone: string;
   email?: string;
   province: string;
@@ -171,17 +189,10 @@ export interface Address {
   landmark?: string;
 }
 
-export interface OrderRequest {
-  lines: Pick<CartLine, "productId" | "variantId" | "quantity">[];
-  shippingAddress: Address;
-  paymentMethod: PaymentMethod;
-  notes?: string;
-  couponCode?: string;
-}
-
 export interface Order {
   id: ID;
   number: string;
+  userEmail?: string;
   status: "pending" | "confirmed" | "processing" | "out_for_delivery" | "delivered" | "cancelled";
   lines: CartLine[];
   subtotal: number;
@@ -194,24 +205,111 @@ export interface Order {
   createdAt: ISODate;
 }
 
-/* ── Leads (quote, custom order, showroom visit) ─────────── */
+/* ── Auth (Clients + GTC Staff / Admin) ──────────────────── */
+
+export type UserRole = "customer" | "corporate" | "staff" | "admin";
+
+export interface SavedBranchAddress {
+  id: ID;
+  label: string;
+  province: string;
+  district: string;
+  city: string;
+  area: string;
+  landmark?: string;
+}
+
+export interface AuthUser {
+  id: ID;
+  name: string;
+  email: string;
+  phone: string;
+  role: UserRole;
+  companyName?: string;
+  panVat?: string;
+  organizationType?: "Corporate Office" | "Bank / Cooperative" | "School / College" | "Government / NGO" | "Hospital / Clinic" | "Individual";
+  savedAddresses?: SavedBranchAddress[];
+  createdAt: ISODate;
+}
+
+/* ── Leads, Bulk RFQs & Repair/Maintenance Tickets ───────── */
+
+export type QuoteStatus = "new" | "quoted" | "approved" | "completed";
 
 export interface QuoteRequest {
   productId?: ID;
+  userEmail?: string;
   name: string;
+  companyName?: string;
+  panVat?: string;
   phone: string;
   email?: string;
   customerType: "home" | "business";
+  category?: string;
+  gauge?: string;
+  dimensions?: string;
   message: string;
   quantity?: number;
+  items?: CartLine[];
 }
 
-export interface ShowroomVisitRequest {
-  name: string;
+export interface QuoteRecord extends QuoteRequest {
+  id: ID;
+  reference: string;
+  status: QuoteStatus;
+  createdAt: ISODate;
+}
+
+export type RepairServiceType =
+  | "office_chair"
+  | "godrej_safe_lock"
+  | "steel_daraz_cabinet"
+  | "office_amc"
+  | "other";
+
+export type RepairTicketStatus = "new" | "scheduled" | "in_progress" | "completed";
+
+export interface RepairTicketRequest {
+  userEmail?: string;
+  serviceType: RepairServiceType;
+  urgency: "standard" | "urgent";
+  customerName: string;
+  companyName?: string;
   phone: string;
+  email?: string;
+  location: string;
+  quantity?: number;
+  itemDetails: string;
+  issueDescription: string;
+  preferredDate?: string;
+}
+
+export interface RepairTicket extends RepairTicketRequest {
+  id: ID;
+  ticketNumber: string;
+  status: RepairTicketStatus;
+  assignedTechnician?: string;
+  createdAt: ISODate;
+}
+
+export type ShowroomVisitStatus = "requested" | "confirmed" | "completed" | "cancelled";
+
+export interface ShowroomVisitRequest {
+  userEmail?: string;
+  name: string;
+  companyName?: string;
+  phone: string;
+  email?: string;
   preferredDate: ISODate;
   preferredSlot: "morning" | "afternoon" | "evening";
   interest?: string;
+}
+
+export interface ShowroomVisitRecord extends ShowroomVisitRequest {
+  id: ID;
+  reference: string;
+  status: ShowroomVisitStatus;
+  createdAt: ISODate;
 }
 
 /* ── Content ─────────────────────────────────────────────── */
@@ -223,18 +321,4 @@ export interface Testimonial {
   quote: string;
   rating: number;
   productName?: string;
-}
-
-export interface LookHotspot {
-  productId: ID;
-  /** Percent position on the image */
-  x: number;
-  y: number;
-}
-
-export interface ShopTheLook {
-  id: ID;
-  title: string;
-  image: ImageAsset;
-  hotspots: LookHotspot[];
 }

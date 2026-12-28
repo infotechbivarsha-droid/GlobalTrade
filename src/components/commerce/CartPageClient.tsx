@@ -1,47 +1,29 @@
 "use client";
 
-import { ArrowRight, Minus, Plus, ShieldCheck, ShoppingBag, Tag, Trash2, Truck } from "lucide-react";
+import { ArrowRight, FileText, Printer, ShieldCheck, ShoppingBag, Trash2, Truck } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { WhatsAppIcon } from "@/components/icons/Brand";
 import { ProductCard } from "@/components/product/ProductCard";
 import { ButtonLink } from "@/components/ui/Button";
+import { QuantityStepper } from "@/components/ui/QuantityStepper";
 import { useHydrated } from "@/components/ui/motion";
+import { whatsappLink } from "@/lib/site";
 import type { ProductSummary } from "@/lib/types";
-import { formatNPR } from "@/lib/utils";
 import { useCart } from "@/store";
 
-const PROMOS: Record<string, { label: string; rate: number }> = {
-  WELCOME5: { label: "5% Welcome Discount", rate: 0.05 },
-  GTC10: { label: "10% Showroom Privilege", rate: 0.1 },
-};
-
 export function CartPageClient({ recommended }: { recommended: ProductSummary[] }) {
-  const { lines, setQty, remove } = useCart();
   const hydrated = useHydrated();
-  const [promoInput, setPromoInput] = useState("");
-  const [appliedPromo, setAppliedPromo] = useState<string | null>(null);
-  const [promoError, setPromoError] = useState("");
+  const { lines, setQty, remove, clear } = useCart();
 
   if (!hydrated) {
-    return <div className="container-site py-20 text-sm text-muted">Loading your cart…</div>;
+    return <div className="container-site py-20 text-sm text-muted">Loading cart…</div>;
   }
 
-  const subtotal = lines.reduce((n, l) => n + l.unitPrice * l.quantity, 0);
-  const discount = appliedPromo && PROMOS[appliedPromo] ? Math.round(subtotal * PROMOS[appliedPromo].rate) : 0;
-  const total = Math.max(0, subtotal - discount);
-
-  const applyPromo = (e: React.FormEvent) => {
-    e.preventDefault();
-    const code = promoInput.trim().toUpperCase();
-    if (!code) return;
-    if (PROMOS[code]) {
-      setAppliedPromo(code);
-      setPromoError("");
-    } else {
-      setPromoError("Invalid code. Try WELCOME5 or GTC10.");
-    }
-  };
+  const totalUnits = lines.reduce((n, l) => n + l.quantity, 0);
+  const waSummary = lines
+    .map((l, i) => `${i + 1}. ${l.name}${l.swatchName ? ` (${l.swatchName})` : ""} × ${l.quantity}`)
+    .join("\n");
 
   return (
     <div className="container-site py-10 md:py-14">
@@ -50,16 +32,16 @@ export function CartPageClient({ recommended }: { recommended: ProductSummary[] 
           <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-canvas text-ink shadow-xs">
             <ShoppingBag className="h-6 w-6" />
           </div>
-          <h2 className="display-heading mt-5 text-2xl text-ink">Your shopping cart is empty</h2>
+          <h2 className="display-heading mt-5 text-2xl text-ink">Your cart is empty</h2>
           <p className="mx-auto mt-2 max-w-md text-sm text-ink-2">
-            Explore our ready-stock sofas, beds, dining sets, and custom solid wood pieces — delivered and assembled free across Kathmandu Valley.
+            Add steel daraz, office chairs, office sofas, Godrej safes, filing cabinets, padlocks, or corporate stationery to request a combined VAT quotation.
           </p>
           <div className="mt-7 flex flex-wrap justify-center gap-3">
-            <ButtonLink href="/sofas" size="lg">
-              Browse Sofas <ArrowRight className="h-4 w-4" />
+            <ButtonLink href="/steel-daraz" size="lg">
+              Browse Steel Daraz <ArrowRight className="h-4 w-4" />
             </ButtonLink>
-            <ButtonLink href="/bestsellers" variant="outline" size="lg">
-              View Best Sellers
+            <ButtonLink href="/quote?type=business" variant="outline" size="lg">
+              Request for Quotation
             </ButtonLink>
           </div>
         </div>
@@ -67,9 +49,14 @@ export function CartPageClient({ recommended }: { recommended: ProductSummary[] 
         <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
           {/* Cart Items */}
           <div className="lg:col-span-8">
-            <div className="mb-5 flex items-center gap-2.5 rounded-ctrl border border-line bg-accent-soft px-4 py-3 text-xs font-medium text-ink">
-              <Truck className="h-4 w-4 shrink-0 text-ink" />
-              <span>Your order qualifies for free delivery &amp; room assembly inside Kathmandu Valley.</span>
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-ctrl border border-line bg-accent-soft px-4 py-3 text-xs font-medium text-ink">
+              <span className="inline-flex items-center gap-2">
+                <Truck className="h-4 w-4 shrink-0 text-ink" />
+                Free delivery &amp; installation inside Kathmandu Valley on institutional orders.
+              </span>
+              <button onClick={clear} className="text-ink-2 underline underline-offset-4 hover:text-ink">
+                Clear Cart
+              </button>
             </div>
 
             <div className="divide-y divide-line rounded-card border border-line bg-canvas">
@@ -89,31 +76,20 @@ export function CartPageClient({ recommended }: { recommended: ProductSummary[] 
                           {l.name}
                         </Link>
                         {l.swatchName && <p className="mt-0.5 text-xs text-muted">Finish: {l.swatchName}</p>}
-                        <p className="mt-1 text-xs text-ink-2 tabular-nums">{formatNPR(l.unitPrice)} each</p>
                       </div>
-                      <p className="text-base font-semibold text-ink tabular-nums">
-                        {formatNPR(l.unitPrice * l.quantity)}
-                      </p>
+                      <span className="shrink-0 rounded bg-surface px-2.5 py-1 text-xs font-semibold text-ink-2">
+                        Ask for Price
+                      </span>
                     </div>
 
                     <div className="mt-4 flex items-center justify-between gap-4">
-                      <div className="inline-flex h-9 items-center rounded-ctrl border border-line">
-                        <button
-                          aria-label="Decrease quantity"
-                          onClick={() => setQty(l.productId, l.quantity - 1, l.variantId)}
-                          className="grid h-full w-9 place-items-center text-ink hover:bg-surface"
-                        >
-                          <Minus className="h-3.5 w-3.5" />
-                        </button>
-                        <span className="w-8 text-center text-xs font-semibold tabular-nums">{l.quantity}</span>
-                        <button
-                          aria-label="Increase quantity"
-                          onClick={() => setQty(l.productId, l.quantity + 1, l.variantId)}
-                          className="grid h-full w-9 place-items-center text-ink hover:bg-surface"
-                        >
-                          <Plus className="h-3.5 w-3.5" />
-                        </button>
-                      </div>
+                      <QuantityStepper
+                        size="md"
+                        min={0}
+                        value={l.quantity}
+                        label={`quantity for ${l.name}`}
+                        onChange={(next) => setQty(l.productId, next, l.variantId)}
+                      />
 
                       <button
                         onClick={() => remove(l.productId, l.variantId)}
@@ -128,75 +104,56 @@ export function CartPageClient({ recommended }: { recommended: ProductSummary[] 
             </div>
           </div>
 
-          {/* Summary Sidebar */}
+          {/* B2B Quotation Summary Sidebar */}
           <aside className="rounded-card border border-line bg-band p-6 lg:sticky lg:top-32 lg:col-span-4">
-            <h2 className="display-heading text-xl text-ink">Order Summary</h2>
-
-            <form onSubmit={applyPromo} className="mt-4 flex gap-2">
-              <div className="relative flex-1">
-                <Tag className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted" />
-                <input
-                  value={promoInput}
-                  onChange={(e) => setPromoInput(e.target.value)}
-                  placeholder="Promo code (e.g. WELCOME5)"
-                  className="h-10 w-full rounded-ctrl border border-line bg-canvas pl-9 pr-3 text-xs text-ink placeholder:text-muted focus:border-ink focus:outline-none"
-                />
-              </div>
-              <button
-                type="submit"
-                className="h-10 rounded-ctrl bg-cta px-4 text-xs font-semibold text-white transition-colors hover:bg-cta-hover"
-              >
-                Apply
-              </button>
-            </form>
-            {promoError && <p className="mt-1.5 text-xs text-red-700">{promoError}</p>}
-            {appliedPromo && (
-              <div className="mt-2 flex items-center justify-between rounded bg-success/10 px-3 py-1.5 text-xs font-medium text-success">
-                <span>
-                  {appliedPromo} — {PROMOS[appliedPromo].label}
-                </span>
-                <button onClick={() => setAppliedPromo(null)} className="underline">
-                  Remove
-                </button>
-              </div>
-            )}
+            <h2 className="display-heading text-xl text-ink">Your Quote Summary</h2>
+            <p className="mt-1 text-xs text-ink-2">
+              Send all items together to get our best price and VAT bill.
+            </p>
 
             <dl className="mt-5 space-y-2.5 border-y border-line py-4 text-sm">
               <div className="flex justify-between">
-                <dt className="text-ink-2">Subtotal</dt>
-                <dd className="font-medium text-ink tabular-nums">{formatNPR(subtotal)}</dd>
+                <dt className="text-ink-2">Distinct Products</dt>
+                <dd className="font-semibold text-ink tabular-nums">{lines.length}</dd>
               </div>
-              {discount > 0 && (
-                <div className="flex justify-between text-success">
-                  <dt>Discount ({appliedPromo})</dt>
-                  <dd className="font-medium tabular-nums">−{formatNPR(discount)}</dd>
-                </div>
-              )}
+              <div className="flex justify-between">
+                <dt className="text-ink-2">Total Units</dt>
+                <dd className="font-semibold text-ink tabular-nums">{totalUnits}</dd>
+              </div>
               <div className="flex justify-between">
                 <dt className="text-ink-2">Kathmandu Valley Delivery</dt>
                 <dd className="font-semibold text-success">Free</dd>
               </div>
+              <div className="flex justify-between">
+                <dt className="text-ink-2">Pricing</dt>
+                <dd className="font-semibold text-accent">VAT Quotation</dd>
+              </div>
             </dl>
 
-            <div className="mt-4 flex items-baseline justify-between">
-              <span className="text-base font-semibold text-ink">Total (incl. VAT)</span>
-              <span className="display-heading text-2xl font-semibold text-ink tabular-nums">{formatNPR(total)}</span>
+            <div className="mt-6 space-y-2.5 print:hidden">
+              <ButtonLink href="/quote?type=business&fromCart=1" size="lg" className="w-full">
+                <FileText className="h-4 w-4 text-highlight" /> Request for Quotation <ArrowRight className="h-4 w-4" />
+              </ButtonLink>
+              <a
+                href={whatsappLink(`Hi Global Trade Concern! I'd like a quotation for these cart items:\n${waSummary}`)}
+                target="_blank"
+                rel="noopener"
+                className="flex h-11 w-full items-center justify-center gap-2 rounded-ctrl bg-[#1f8f4e] px-4 text-xs font-semibold text-white transition-all hover:bg-[#197841]"
+              >
+                <WhatsAppIcon className="h-4 w-4 text-white" /> Send Cart on WhatsApp
+              </a>
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="flex h-10 w-full items-center justify-center gap-2 rounded-ctrl border border-line bg-canvas px-4 text-xs font-semibold text-ink transition-colors hover:border-ink/40 hover:bg-surface"
+              >
+                <Printer className="h-3.5 w-3.5" /> Print Item List
+              </button>
             </div>
-            <p className="mt-1 text-xs text-muted">
-              Or 0% Bank EMI from {formatNPR(Math.round(total / 12))}/month
-            </p>
-
-            <ButtonLink
-              href={appliedPromo ? `/checkout?promo=${appliedPromo}` : "/checkout"}
-              size="lg"
-              className="mt-6 w-full"
-            >
-              Proceed to Checkout <ArrowRight className="h-4 w-4" />
-            </ButtonLink>
 
             <div className="mt-5 flex items-start gap-2.5 text-xs text-ink-2">
               <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-ink" />
-              <span>Pay via Cash on Delivery, eSewa, Khalti, ConnectIPS, or 0% Bank EMI at the next step.</span>
+              <span>VAT invoice, bank transfer, cheque, ConnectIPS, eSewa &amp; Khalti accepted once quoted.</span>
             </div>
           </aside>
         </div>
@@ -204,7 +161,7 @@ export function CartPageClient({ recommended }: { recommended: ProductSummary[] 
 
       {recommended.length > 0 && (
         <section className="mt-16 border-t border-line pt-12">
-          <h2 className="display-heading mb-6 text-h2 text-ink">Complete Your Space</h2>
+          <h2 className="display-heading mb-6 text-h2 text-ink">Frequently Quoted Together</h2>
           <div className="-mx-2.5 grid grid-cols-1 gap-x-3 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
             {recommended.slice(0, 4).map((p) => (
               <ProductCard key={p.id} product={p} />

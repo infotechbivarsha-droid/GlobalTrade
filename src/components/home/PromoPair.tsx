@@ -5,25 +5,24 @@ import { IMAGES } from "@/lib/data/mock";
 
 const cards = [
   {
-    title: "Ready Stock — Delivered in 2–4 Days",
-    body: "300+ sofas, beds, dining sets and chairs waiting in our Kathmandu warehouse.",
-    cta: "Shop Ready Stock",
-    href: "/ready-stock",
-    image: IMAGES.bedroomCalm,
+    title: "Furniture & Safe Repair Service",
+    body: "We visit your office to fix chair wheels, hydraulic lifts, Godrej safes, and steel locks — plus yearly maintenance.",
+    cta: "Book a Repair",
+    href: "/repair",
+    image: IMAGES.repair,
   },
   {
-    title: "Custom Made to Your Measure",
-    body: "Choose exact dimensions, solid sheesham or oak, and fabric swatches in 3–4 weeks.",
-    cta: "Start Custom Order",
+    title: "Custom-Size Steel Daraz & Lockers",
+    body: "Tell us your exact size, steel thickness, shelf count, and color — built strong to fit your office space.",
+    cta: "Order Custom Size",
     href: "/custom",
     image: IMAGES.custom,
   },
 ];
 
-/** 2-up promo split cards (Article / Wooden Street / FunFurnish pattern) */
 export function PromoPair() {
   return (
-    <section data-gsap-section="promo" aria-label="Ready stock and custom furniture" className="container-site mt-16 md:mt-20">
+    <section data-gsap-section="promo" aria-label="Repair maintenance and custom steel fabrication" className="container-site mt-16 md:mt-20">
       <div className="grid gap-5 md:grid-cols-2">
         {cards.map((c) => (
           <Link
@@ -41,7 +40,7 @@ export function PromoPair() {
                 className="object-cover transition-transform duration-700 ease-out-soft group-hover:scale-[1.06]"
               />
             </span>
-            <div className="absolute inset-0 bg-gradient-to-t from-black/88 via-black/50 to-black/15" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/88 via-black/52 to-black/15" />
             <div className="relative max-w-md">
               <h3 className="display-heading text-2xl font-medium text-white md:text-[1.75rem]">{c.title}</h3>
               <p className="mt-2 text-sm text-white/85">{c.body}</p>

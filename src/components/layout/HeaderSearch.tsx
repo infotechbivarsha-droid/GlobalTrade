@@ -1,13 +1,13 @@
 "use client";
 
-import { ArrowRight, Search, TrendingUp, X } from "lucide-react";
+import { ArrowRight, Clock, Search, TrendingUp, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { popularSearches } from "@/lib/nav";
 import type { Category, ProductSummary } from "@/lib/types";
-import { cn, formatNPR } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
 export interface SearchData {
   products: ProductSummary[];
@@ -19,6 +19,19 @@ export interface SearchData {
  * - Focus reveals popular search chips + quick category cutouts
  * - Typing filters products & categories instantly with keyboard support (↑/↓/Enter/Esc)
  */
+const RECENT_KEY = "gtc-recent-searches";
+
+function loadRecent(): string[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = localStorage.getItem(RECENT_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === "string").slice(0, 5) : [];
+  } catch {
+    return [];
+  }
+}
+
 export function HeaderSearch({
   data,
   className,
@@ -34,14 +47,28 @@ export function HeaderSearch({
 }) {
   const router = useRouter();
   const [query, setQuery] = useState("");
+  const [recent, setRecent] = useState<string[]>([]);
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
   const [activeIdx, setActiveIdx] = useState(-1);
   const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const slashFocusAt = useRef<number>(0);
   const open = controlledOpen ?? uncontrolledOpen;
   const setOpen = (next: boolean) => {
     setUncontrolledOpen(next);
     onOpenChange?.(next);
+  };
+
+  const rememberSearch = (term: string) => {
+    const clean = term.trim();
+    if (clean.length < 2) return;
+    const next = [clean, ...recent.filter((r) => r.toLowerCase() !== clean.toLowerCase())].slice(0, 5);
+    setRecent(next);
+    try {
+      localStorage.setItem(RECENT_KEY, JSON.stringify(next));
+    } catch {
+      /* ignore quota */
+    }
   };
 
   const q = query.trim().toLowerCase();
@@ -55,7 +82,10 @@ export function HeaderSearch({
     }
     const categories = data.categories.filter((c) => c.name.toLowerCase().includes(q)).slice(0, 4);
     const products = data.products
-      .filter((p) => `${p.name} ${p.subtitle} ${p.categorySlug}`.toLowerCase().includes(q))
+      .filter((p) => {
+        const hay = `${p.name} ${p.subtitle} ${p.categorySlug} ${p.origin ?? ""} ${p.steelGauge ?? ""} ${(p.materials ?? []).join(" ")} GTC-${p.id}`.toLowerCase();
+        return hay.includes(q);
+      })
       .slice(0, 5);
     return { categories, products };
   }, [data, q]);
@@ -84,24 +114,40 @@ export function HeaderSearch({
         setUncontrolledOpen(false);
         onOpenChange?.(false);
         inputRef.current?.blur();
+        return;
+      }
+      // Power-user keyboard shortcut: "/" or Cmd/Ctrl+K focuses search
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      const inField = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (e.target as HTMLElement | null)?.isContentEditable;
+      if (((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") || (e.key === "/" && !inField)) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.key === "/") slashFocusAt.current = Date.now();
+        setRecent(loadRecent());
+        setUncontrolledOpen(true);
+        onOpenChange?.(true);
+        requestAnimationFrame(() => {
+          inputRef.current?.focus();
+        });
       }
     };
     document.addEventListener("mousedown", onPointer);
-    window.addEventListener("keydown", onKey);
+    window.addEventListener("keydown", onKey, true);
     return () => {
       document.removeEventListener("mousedown", onPointer);
-      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("keydown", onKey, true);
     };
   }, [onOpenChange]);
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
+    const trimmed = query.trim();
+    if (trimmed) rememberSearch(trimmed);
     if (activeIdx >= 0 && flatLinks[activeIdx]) {
       setOpen(false);
       router.push(flatLinks[activeIdx]);
       return;
     }
-    const trimmed = query.trim();
     setOpen(false);
     router.push(trimmed ? `/search?q=${encodeURIComponent(trimmed)}` : "/search");
   };
@@ -139,9 +185,14 @@ export function HeaderSearch({
           role="combobox"
           autoComplete="off"
           value={query}
-          onFocus={() => setOpen(true)}
+          onFocus={() => {
+            setRecent(loadRecent());
+            setOpen(true);
+          }}
           onChange={(e) => {
-            setQuery(e.target.value);
+            const val = e.target.value;
+            if (val === "/" && Date.now() - slashFocusAt.current < 150) return;
+            setQuery(val);
             setActiveIdx(-1);
             setOpen(true);
           }}
@@ -149,12 +200,12 @@ export function HeaderSearch({
           aria-expanded={open}
           aria-controls="search-suggestions"
           aria-autocomplete="list"
-          placeholder="Search sofas, beds, dining tables, office chairs…"
+          placeholder="Search steel daraz, chairs, Godrej safes..."
           className={cn(
-            "h-11 w-full rounded-full border pl-5 text-sm text-ink placeholder:text-muted transition-all duration-200 focus:outline-none [&::-webkit-search-cancel-button]:hidden",
+            "h-11 w-full rounded-full border bg-white pl-5 text-sm text-ink placeholder:text-muted transition-all duration-200 focus:outline-none [&::-webkit-search-cancel-button]:hidden",
             variant === "dark"
-              ? "border-white/15 bg-white shadow-[0_2px_12px_rgb(0_0_0/0.2)] hover:border-white/40 focus:border-highlight focus:shadow-[0_0_0_3px_rgb(201_164_92/0.35)]"
-              : "border-line bg-surface hover:border-ink/30 hover:bg-white focus:border-ink/50 focus:bg-white focus:shadow-[0_0_0_3px_rgb(8_20_36/0.07)]",
+              ? "border-white/15 shadow-[0_2px_12px_rgb(0_0_0/0.2)] hover:border-white/40 focus:border-highlight focus:shadow-[0_0_0_3px_rgb(201_164_92/0.35)]"
+              : "border-line hover:border-ink/35 focus:border-ink/55 focus:shadow-[0_0_0_3px_rgb(8_20_36/0.07)]",
             query ? "pr-20" : "pr-12",
           )}
         />
@@ -189,6 +240,46 @@ export function HeaderSearch({
         >
           {!q ? (
             <div className="p-4">
+              {recent.length > 0 && (
+                <div className="mb-4 border-b border-line pb-3.5">
+                  <div className="mb-2 flex items-center justify-between">
+                    <p className="flex items-center gap-1.5 text-xs font-semibold text-muted">
+                      <Clock className="h-3.5 w-3.5" /> Recent searches
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setRecent([]);
+                        try {
+                          localStorage.removeItem(RECENT_KEY);
+                        } catch {
+                          /* ignore */
+                        }
+                      }}
+                      className="text-[11px] font-medium text-muted hover:text-ink"
+                    >
+                      Clear
+                    </button>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {recent.map((term) => (
+                      <button
+                        key={term}
+                        type="button"
+                        onClick={() => {
+                          setQuery(term);
+                          setActiveIdx(-1);
+                          inputRef.current?.focus();
+                        }}
+                        className="rounded-ctrl border border-line bg-canvas px-2.5 py-1 text-xs font-medium text-ink transition-colors hover:border-cta hover:bg-accent-soft"
+                      >
+                        {term}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               <p className="mb-2.5 flex items-center gap-1.5 text-xs font-semibold text-muted">
                 <TrendingUp className="h-3.5 w-3.5" /> Popular searches
               </p>
@@ -231,7 +322,7 @@ export function HeaderSearch({
           ) : !hasResults ? (
             <div className="p-6 text-center">
               <p className="text-sm font-medium text-ink">No matches for &ldquo;{query}&rdquo;</p>
-              <p className="mt-1 text-xs text-muted">Try searching for sofa, bed, chair, dining, desk, or wardrobe.</p>
+              <p className="mt-1 text-xs text-muted">Try searching for steel daraz, office chair, Godrej safe, padlock, or stationery.</p>
             </div>
           ) : (
             <div className="divide-y divide-line">
@@ -286,8 +377,8 @@ export function HeaderSearch({
                               <span className="block truncate text-sm font-medium text-ink group-hover:text-accent-mid">{p.name}</span>
                               <span className="block truncate text-xs text-muted">{p.subtitle}</span>
                             </span>
-                            <span className="shrink-0 text-xs font-semibold text-ink tabular-nums">
-                              {p.quoteOnly ? "On request" : formatNPR(p.price)}
+                            <span className="shrink-0 rounded bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-accent">
+                              Request
                             </span>
                           </Link>
                         </li>

@@ -72,30 +72,6 @@ export function HomeMotion({ children }: { children: ReactNode }) {
               scrollTrigger: { trigger: sec, start: "top 86%", once: true },
             });
           }
-
-          const left = sec.querySelectorAll("[data-gsap-split-left]");
-          const right = sec.querySelectorAll("[data-gsap-split-right]");
-          if (left.length) {
-            gsap.from(left, {
-              x: -22,
-              opacity: 0,
-              duration: 0.72,
-              ease: "power3.out",
-              clearProps: "transform,opacity",
-              scrollTrigger: { trigger: sec, start: "top 85%", once: true },
-            });
-          }
-          if (right.length) {
-            gsap.from(right, {
-              x: 22,
-              opacity: 0,
-              duration: 0.72,
-              delay: 0.08,
-              ease: "power3.out",
-              clearProps: "transform,opacity",
-              scrollTrigger: { trigger: sec, start: "top 85%", once: true },
-            });
-          }
         });
 
         // Subtle scrubbed parallax on editorial campaign photos

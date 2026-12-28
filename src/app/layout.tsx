@@ -5,6 +5,7 @@ import { CartDrawer } from "@/components/layout/CartDrawer";
 import { FloatingContact } from "@/components/layout/FloatingContact";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
+import { SiteChrome } from "@/components/layout/SiteChrome";
 import { ToastHost } from "@/components/ui/ToastHost";
 import { getCategories, getProducts } from "@/lib/api";
 import { site } from "@/lib/site";
@@ -26,25 +27,29 @@ const geist = Geist({
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: `${site.name} — Modern Furniture Store in Kathmandu`,
-    template: `%s · ${site.name}`,
+    default: `${site.name} — B2B Steel Furniture, Office Chairs, Godrej Safes & Repair`,
+    template: `%s · ${site.shortName}`,
   },
   description: site.description,
   keywords: [
-    "furniture Kathmandu",
-    "sofa Nepal",
-    "bed Nepal",
-    "office furniture Kathmandu",
-    "custom furniture Nepal",
-    "dining table Nepal",
+    "steel furniture Nepal",
+    "Chandi steel daraz Kathmandu",
+    "Godrej safe Nepal",
+    "KKS steel furniture Nepal",
+    "office chairs Kathmandu",
+    "NCE office chairs Nepal",
+    "office chair repair Kathmandu",
+    "slotted angle rack Nepal",
+    "office reception sofa Nepal",
+    "office stationery B2B Kathmandu",
   ],
   openGraph: {
     type: "website",
     locale: "en_NP",
     siteName: site.name,
-    title: `${site.name} — Modern Furniture in Kathmandu`,
+    title: `${site.name} — B2B Steel Furniture, Chairs, Safes & Repair`,
     description: site.description,
-    images: [{ url: "/images/hero-slide-3.jpg", width: 2200, height: 1160, alt: "Living room furnished by Global Trade Concern" }],
+    images: [{ url: "/images/stock/cta-business.jpg", width: 1600, height: 1067, alt: "Corporate office furnished by Global Trade Concern Pvt. Ltd." }],
   },
   twitter: { card: "summary_large_image" },
   alternates: { canonical: "/" },
@@ -60,15 +65,20 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en-NP" className={`${dmSans.variable} ${geist.variable}`}>
       <body className="flex min-h-svh flex-col bg-canvas text-ink">
-        <Header searchData={{ categories, products: productList.items }} />
-        <main id="main" className="flex-1">
-          {children}
-        </main>
-        <Footer />
-        <CartDrawer />
-        <ToastHost />
-        <Suspense fallback={null}>
-          <FloatingContact />
+        <Suspense fallback={<main id="main" className="min-h-svh flex-1 bg-canvas">{children}</main>}>
+          <SiteChrome
+            header={<Header searchData={{ categories, products: productList.items }} />}
+            footer={<Footer />}
+            overlays={
+              <>
+                <CartDrawer />
+                <FloatingContact />
+              </>
+            }
+            toast={<ToastHost />}
+          >
+            {children}
+          </SiteChrome>
         </Suspense>
       </body>
     </html>

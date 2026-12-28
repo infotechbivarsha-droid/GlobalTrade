@@ -36,12 +36,12 @@ export function RoomGrid({ rooms }: { rooms: Room[] }) {
     <section data-gsap-section="rooms" className="container-site mt-16 md:mt-20" aria-labelledby="rooms-title">
       <div data-gsap-heading>
         <SectionHeading
-          title={<span id="rooms-title">Shop by Room</span>}
-          description="Coordinated furniture curated for every space."
+          title={<span id="rooms-title">Furnish by Sector</span>}
+          description="Steel furniture, chairs, office sofas, safes, and stationery tailored for offices, banks, receptions, and institutions."
           action={
             <div className="flex items-center gap-3">
               <Link href="/rooms" className="inline-flex items-center gap-1 text-sm font-medium text-accent hover:underline underline-offset-4">
-                All Rooms <ArrowRight className="h-4 w-4" />
+                All Sectors <ArrowRight className="h-4 w-4" />
               </Link>
               <div className="flex items-center gap-1.5">
                 <button
@@ -87,8 +87,8 @@ export function RoomGrid({ rooms }: { rooms: Room[] }) {
                   Explore <ArrowRight className="h-3 w-3" />
                 </span>
               </div>
-              <h3 className="mt-3 text-[0.95rem] font-semibold text-ink transition-colors group-hover:text-accent-mid">{r.name}</h3>
-              <p className="text-xs text-muted">{r.tagline}</p>
+              <h3 className="mt-3 text-[0.98rem] font-semibold text-ink transition-colors group-hover:text-accent-mid">{r.name}</h3>
+              <p className="mt-0.5 text-xs text-ink-2">{r.tagline}</p>
             </Link>
           </li>
         ))}

@@ -1,21 +1,16 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { AccountClient } from "@/components/support/AccountClient";
-import { PageHeader } from "@/components/ui/PageHeader";
 
 export const metadata: Metadata = {
   title: "My Account",
-  description: "View your Global Trade Concern orders, wishlist, and showroom appointments.",
+  description: "Manage Global Trade Concern VAT quotations, orders, repair tickets, and company billing details.",
 };
 
 export default function AccountPage() {
   return (
-    <>
-      <PageHeader
-        title="My Account"
-        description="Track recent deliveries, manage saved pieces, and reach our Imadol showroom team."
-        breadcrumbs={[{ label: "Home", href: "/" }, { label: "Account" }]}
-      />
+    <Suspense fallback={<div className="container-site py-20 text-sm text-muted">Loading your account…</div>}>
       <AccountClient />
-    </>
+    </Suspense>
   );
 }

@@ -1,22 +1,25 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowRight, Banknote, Building2, CheckCircle2, CreditCard, Lock, Smartphone, Truck } from "lucide-react";
+import { ArrowRight, Banknote, Building2, CheckCircle2, CreditCard, FileText, MapPin, Smartphone, Truck } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { ButtonLink } from "@/components/ui/Button";
 import { useHydrated } from "@/components/ui/motion";
 import type { Order, PaymentMethod } from "@/lib/types";
-import { cn, formatNPR } from "@/lib/utils";
-import { useCart, useOrders } from "@/store";
+import { cn } from "@/lib/utils";
+import { useAuth, useCart, useOrders } from "@/store";
 
 const VALLEY_DISTRICTS = ["Kathmandu", "Lalitpur", "Bhaktapur"];
 
 const checkoutSchema = z.object({
   fullName: z.string().min(2, "Please enter your full name"),
+  companyName: z.string().optional(),
+  panVat: z.string().optional(),
   phone: z.string().min(7, "Please enter a valid Nepal phone number"),
   email: z.string().email("Enter a valid email").optional().or(z.literal("")),
   province: z.string().min(2, "Select a province"),
@@ -24,7 +27,6 @@ const checkoutSchema = z.object({
   city: z.string().min(2, "Enter your municipality or city"),
   area: z.string().min(2, "Enter your area / tole"),
   landmark: z.string().optional(),
-  notes: z.string().optional(),
   paymentMethod: z.enum(["cod", "esewa", "khalti", "connectips", "bank_transfer"]),
 });
 
@@ -37,25 +39,43 @@ const paymentOptions: {
   badge?: string;
   icon: typeof Banknote;
 }[] = [
-  { key: "cod", title: "Cash on Delivery (COD)", desc: "Inspect your furniture on delivery and pay in cash or QR.", badge: "Popular", icon: Banknote },
-  { key: "esewa", title: "eSewa Wallet", desc: "Fast digital payment through eSewa Nepal.", icon: Smartphone },
-  { key: "khalti", title: "Khalti Digital Wallet", desc: "Pay instantly using Khalti wallet or linked bank.", icon: Smartphone },
-  { key: "connectips", title: "ConnectIPS / Fonepay", desc: "Direct bank-to-bank transfer with zero wallet fee.", icon: Building2 },
-  { key: "bank_transfer", title: "0% Bank EMI / Card", desc: "Split into 6–12 monthly installments via partner Nepali banks.", badge: "0% EMI", icon: CreditCard },
+  {
+    key: "bank_transfer",
+    title: "Bank Transfer / Corporate Cheque",
+    desc: "Direct corporate bank deposit or account-payee cheque with official VAT bill.",
+    badge: "VAT Bill",
+    icon: CreditCard,
+  },
+  {
+    key: "connectips",
+    title: "ConnectIPS / Fonepay",
+    desc: "Direct bank-to-bank transfer with zero wallet fee once quotation is confirmed.",
+    icon: Building2,
+  },
+  {
+    key: "cod",
+    title: "Cash on Delivery (COD)",
+    desc: "Inspect your furniture on delivery and settle in cash or QR.",
+    icon: Banknote,
+  },
+  { key: "esewa", title: "eSewa Wallet", desc: "Fast digital settlement through eSewa Nepal.", icon: Smartphone },
+  { key: "khalti", title: "Khalti Digital Wallet", desc: "Settle via Khalti wallet or linked bank.", icon: Smartphone },
 ];
-
-const PROMOS: Record<string, number> = { WELCOME5: 0.05, GTC10: 0.1 };
 
 function createOrderNumber() {
   const tail = String(Date.now()).slice(-4);
   return `GTC-2026-${tail}`;
 }
 
+/**
+ * Quote-first B2B Purchase Order Checkout:
+ * - Zero hidden Rs. prices or Rs. 0 bugs
+ * - Auto-fills signed-in contact, company, PAN/VAT & saved branch addresses
+ * - Logs confirmed PO request tied to the user's account
+ */
 export function CheckoutClient() {
   const router = useRouter();
-  const sp = useSearchParams();
-  const promoCode = (sp.get("promo") ?? "").toUpperCase();
-
+  const authUser = useAuth((s) => s.user);
   const { lines, clear } = useCart();
   const addOrder = useOrders((s) => s.addOrder);
   const hydrated = useHydrated();
@@ -64,17 +84,44 @@ export function CheckoutClient() {
     register,
     handleSubmit,
     setValue,
+    getValues,
     control,
-    formState: { errors, isSubmitting },
+    formState: { errors, isSubmitting, dirtyFields },
   } = useForm<CheckoutValues>({
     resolver: zodResolver(checkoutSchema),
     defaultValues: {
+      fullName: "",
+      companyName: "",
+      panVat: "",
+      phone: "",
+      email: "",
       province: "Bagmati Province",
       district: "Kathmandu",
       city: "Kathmandu Metropolitan",
-      paymentMethod: "cod",
+      area: "",
+      landmark: "",
+      paymentMethod: "bank_transfer",
     },
   });
+
+  useEffect(() => {
+    if (!hydrated || !authUser) return;
+    if (!dirtyFields.fullName && !getValues("fullName") && authUser.name) setValue("fullName", authUser.name);
+    if (!dirtyFields.companyName && !getValues("companyName") && authUser.companyName) {
+      setValue("companyName", authUser.companyName);
+    }
+    if (!dirtyFields.panVat && !getValues("panVat") && authUser.panVat) setValue("panVat", authUser.panVat);
+    if (!dirtyFields.phone && !getValues("phone") && authUser.phone) setValue("phone", authUser.phone);
+    if (!dirtyFields.email && !getValues("email") && authUser.email) setValue("email", authUser.email);
+    const firstBranch = authUser.savedAddresses?.[0];
+    if (firstBranch && !dirtyFields.area && !getValues("area")) {
+      setValue("province", firstBranch.province);
+      setValue("district", firstBranch.district);
+      setValue("city", firstBranch.city);
+      setValue("area", firstBranch.area);
+      if (firstBranch.landmark) setValue("landmark", firstBranch.landmark);
+    }
+  }, [hydrated, authUser, dirtyFields, getValues, setValue]);
 
   const district = useWatch({ control, name: "district" });
   const paymentMethod = useWatch({ control, name: "paymentMethod" });
@@ -88,36 +135,36 @@ export function CheckoutClient() {
       <div className="container-site py-16">
         <div className="rounded-card border border-line bg-band px-6 py-14 text-center">
           <h2 className="display-heading text-2xl text-ink">Your cart is empty</h2>
-          <p className="mt-2 text-sm text-ink-2">Add furniture to your cart before checking out.</p>
-          <ButtonLink href="/sofas" size="lg" className="mt-6">
-            Browse Furniture <ArrowRight className="h-4 w-4" />
+          <p className="mt-2 text-sm text-ink-2">Add products to your cart before submitting an order request.</p>
+          <ButtonLink href="/steel-daraz" size="lg" className="mt-6">
+            Browse Products <ArrowRight className="h-4 w-4" />
           </ButtonLink>
         </div>
       </div>
     );
   }
 
-  const subtotal = lines.reduce((n, l) => n + l.unitPrice * l.quantity, 0);
-  const discount = PROMOS[promoCode] ? Math.round(subtotal * PROMOS[promoCode]) : 0;
+  const totalUnits = lines.reduce((n, l) => n + l.quantity, 0);
   const isValley = VALLEY_DISTRICTS.includes(district);
-  const deliveryFee = isValley ? 0 : 3500;
-  const total = Math.max(0, subtotal - discount + deliveryFee);
 
   const onSubmit = (data: CheckoutValues) => {
     const num = createOrderNumber();
     const order: Order = {
       id: num,
       number: num,
-      status: "confirmed",
+      userEmail: authUser?.email ?? (data.email || undefined),
+      status: "pending",
       lines,
-      subtotal,
-      deliveryFee,
-      discount,
-      total,
+      subtotal: 0,
+      deliveryFee: 0,
+      discount: 0,
+      total: 0,
       paymentMethod: data.paymentMethod,
-      paymentStatus: data.paymentMethod === "cod" ? "unpaid" : "paid",
+      paymentStatus: "unpaid",
       shippingAddress: {
         fullName: data.fullName,
+        companyName: data.companyName || undefined,
+        panVat: data.panVat || undefined,
         phone: data.phone,
         email: data.email || undefined,
         province: data.province,
@@ -136,22 +183,46 @@ export function CheckoutClient() {
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="container-site py-10 md:py-14">
       <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
-        {/* Left: Shipping + Payment */}
+        {/* Left: Delivery + Preferred Payment */}
         <div className="space-y-8 lg:col-span-7">
-          {/* Step 1: Delivery Address */}
           <div className="rounded-card border border-line bg-canvas p-6 md:p-8">
-            <h2 className="display-heading text-xl text-ink">1. Delivery &amp; Contact Details</h2>
-            <p className="mt-1 text-xs text-ink-2">Our Kathmandu crew calls 2 hours before arrival to coordinate assembly.</p>
+            <h2 className="display-heading text-xl text-ink">1. Delivery &amp; Billing Details</h2>
+            <p className="mt-1 text-xs text-ink-2">
+              Our Imadol team confirms final VAT invoice rates and calls 2 hours before delivery &amp; assembly.
+            </p>
+
+            {/* Saved Branch Addresses Quick Fill */}
+            {authUser?.savedAddresses && authUser.savedAddresses.length > 0 && (
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                <span className="text-xs font-medium text-muted">Saved branches:</span>
+                {authUser.savedAddresses.map((addr) => (
+                  <button
+                    key={addr.id}
+                    type="button"
+                    onClick={() => {
+                      setValue("province", addr.province, { shouldDirty: true });
+                      setValue("district", addr.district, { shouldDirty: true });
+                      setValue("city", addr.city, { shouldDirty: true });
+                      setValue("area", addr.area, { shouldDirty: true });
+                      setValue("landmark", addr.landmark ?? "", { shouldDirty: true });
+                    }}
+                    className="inline-flex items-center gap-1 rounded-ctrl border border-line bg-surface px-2.5 py-1 text-xs font-medium text-ink hover:border-cta hover:bg-accent-soft"
+                  >
+                    <MapPin className="h-3 w-3 text-accent" /> {addr.label}
+                  </button>
+                ))}
+              </div>
+            )}
 
             <div className="mt-6 grid gap-4 sm:grid-cols-2">
-              <div className="sm:col-span-2">
+              <div>
                 <label htmlFor="fullName" className="block text-xs font-semibold text-ink">
-                  Full Name *
+                  Contact Full Name *
                 </label>
                 <input
                   id="fullName"
                   {...register("fullName")}
-                  placeholder="e.g. Aarav Shrestha"
+                  placeholder="e.g. Ramesh Adhikari"
                   className="mt-1.5 h-11 w-full rounded-ctrl border border-line bg-surface px-3.5 text-sm text-ink focus:border-ink focus:bg-white focus:outline-none"
                 />
                 {errors.fullName && <p className="mt-1 text-xs text-red-700">{errors.fullName.message}</p>}
@@ -171,14 +242,38 @@ export function CheckoutClient() {
               </div>
 
               <div>
+                <label htmlFor="companyName" className="block text-xs font-semibold text-ink">
+                  Company / Organization (optional)
+                </label>
+                <input
+                  id="companyName"
+                  {...register("companyName")}
+                  placeholder="Legal entity for VAT bill"
+                  className="mt-1.5 h-11 w-full rounded-ctrl border border-line bg-surface px-3.5 text-sm text-ink focus:border-ink focus:bg-white focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="panVat" className="block text-xs font-semibold text-ink">
+                  PAN / VAT Number (optional)
+                </label>
+                <input
+                  id="panVat"
+                  {...register("panVat")}
+                  placeholder="9-digit PAN / VAT number"
+                  className="mt-1.5 h-11 w-full rounded-ctrl border border-line bg-surface px-3.5 font-mono text-sm text-ink focus:border-ink focus:bg-white focus:outline-none"
+                />
+              </div>
+
+              <div className="sm:col-span-2">
                 <label htmlFor="email" className="block text-xs font-semibold text-ink">
-                  Email (optional, for receipt)
+                  Email (for formal VAT invoice &amp; updates)
                 </label>
                 <input
                   id="email"
                   type="email"
                   {...register("email")}
-                  placeholder="you@example.com"
+                  placeholder="you@company.com.np"
                   className="mt-1.5 h-11 w-full rounded-ctrl border border-line bg-surface px-3.5 text-sm text-ink focus:border-ink focus:bg-white focus:outline-none"
                 />
                 {errors.email && <p className="mt-1 text-xs text-red-700">{errors.email.message}</p>}
@@ -243,7 +338,7 @@ export function CheckoutClient() {
                 <input
                   id="area"
                   {...register("area")}
-                  placeholder="e.g. Sanepa, Ward 2"
+                  placeholder="e.g. Pulchowk, Ward 3"
                   className="mt-1.5 h-11 w-full rounded-ctrl border border-line bg-surface px-3.5 text-sm text-ink focus:border-ink focus:bg-white focus:outline-none"
                 />
                 {errors.area && <p className="mt-1 text-xs text-red-700">{errors.area.message}</p>}
@@ -256,17 +351,16 @@ export function CheckoutClient() {
                 <input
                   id="landmark"
                   {...register("landmark")}
-                  placeholder="e.g. Opposite Himalayan Java, 3rd floor with lift"
+                  placeholder="e.g. Opposite Labim Mall, 3rd floor with lift"
                   className="mt-1.5 h-11 w-full rounded-ctrl border border-line bg-surface px-3.5 text-sm text-ink focus:border-ink focus:bg-white focus:outline-none"
                 />
               </div>
             </div>
           </div>
 
-          {/* Step 2: Payment Method */}
           <div className="rounded-card border border-line bg-canvas p-6 md:p-8">
-            <h2 className="display-heading text-xl text-ink">2. Choose Payment Method</h2>
-            <p className="mt-1 text-xs text-ink-2">All Nepal payment gateways &amp; Cash on Delivery supported.</p>
+            <h2 className="display-heading text-xl text-ink">2. How Would You Like to Pay?</h2>
+            <p className="mt-1 text-xs text-ink-2">You only pay after our team confirms the final price and VAT bill.</p>
 
             <div className="mt-5 space-y-2.5" role="radiogroup" aria-label="Payment method">
               {paymentOptions.map(({ key, title, desc, badge, icon: Icon }) => {
@@ -310,10 +404,10 @@ export function CheckoutClient() {
           </div>
         </div>
 
-        {/* Right: Order Summary */}
+        {/* Right: Order Request Summary (Quote-First, zero Rs. 0 leaks) */}
         <aside className="rounded-card border border-line bg-band p-6 lg:sticky lg:top-32 lg:col-span-5">
           <div className="flex items-center justify-between">
-            <h2 className="display-heading text-xl text-ink">Order Summary</h2>
+            <h2 className="display-heading text-xl text-ink">Order Request Summary</h2>
             <Link href="/cart" className="text-xs font-medium text-ink underline underline-offset-4">
               Edit Cart
             </Link>
@@ -331,49 +425,42 @@ export function CheckoutClient() {
                     {l.swatchName ? `${l.swatchName} · ` : ""}Qty {l.quantity}
                   </p>
                 </div>
-                <p className="text-sm font-semibold text-ink tabular-nums">
-                  {formatNPR(l.unitPrice * l.quantity)}
-                </p>
+                <span className="shrink-0 rounded bg-surface px-2 py-0.5 text-[11px] font-medium text-ink-2">
+                  On VAT Bill
+                </span>
               </li>
             ))}
           </ul>
 
           <dl className="mt-4 space-y-2 border-y border-line py-4 text-sm">
             <div className="flex justify-between">
-              <dt className="text-ink-2">Subtotal</dt>
-              <dd className="font-medium text-ink tabular-nums">{formatNPR(subtotal)}</dd>
+              <dt className="text-ink-2">Total Units</dt>
+              <dd className="font-semibold tabular-nums text-ink">{totalUnits}</dd>
             </div>
-            {discount > 0 && (
-              <div className="flex justify-between text-success">
-                <dt>Promo ({promoCode})</dt>
-                <dd className="font-medium tabular-nums">−{formatNPR(discount)}</dd>
-              </div>
-            )}
             <div className="flex justify-between">
               <dt className="text-ink-2">Delivery ({isValley ? "Kathmandu Valley" : district})</dt>
-              <dd className={cn("font-semibold tabular-nums", isValley ? "text-success" : "text-ink")}>
-                {isValley ? "Free" : formatNPR(deliveryFee)}
+              <dd className={cn("font-semibold", isValley ? "text-success" : "text-ink")}>
+                {isValley ? "Free" : "Freight Quoted"}
               </dd>
             </div>
+            <div className="flex justify-between">
+              <dt className="text-ink-2">Billing</dt>
+              <dd className="font-semibold text-accent">Confirmed on VAT Quotation</dd>
+            </div>
           </dl>
-
-          <div className="mt-4 flex items-baseline justify-between">
-            <span className="text-base font-semibold text-ink">Total Payable</span>
-            <span className="display-heading text-2xl font-semibold text-ink tabular-nums">{formatNPR(total)}</span>
-          </div>
 
           <button
             type="submit"
             disabled={isSubmitting}
             className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-ctrl bg-cta px-6 text-sm font-semibold text-white transition-all hover:-translate-y-0.5 hover:bg-cta-hover hover:shadow-[0_12px_24px_-10px_rgb(8_20_36/0.55)] disabled:opacity-50"
           >
-            <Lock className="h-4 w-4 text-highlight" />
-            Place Order · {formatNPR(total)}
+            <FileText className="h-4 w-4 text-highlight" />
+            Submit Order &amp; Request VAT Invoice
           </button>
 
           <div className="mt-4 flex items-center gap-2 text-xs text-ink-2">
             <Truck className="h-4 w-4 shrink-0 text-ink" />
-            <span>Free assembly &amp; packaging removal included across Kathmandu Valley.</span>
+            <span>Free delivery &amp; on-site installation across Kathmandu Valley.</span>
           </div>
         </aside>
       </div>

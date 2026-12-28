@@ -1,9 +1,27 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
-import { ArrowRight, ChevronDown, Heart, MapPin, Menu, Package, Phone, Search, ShoppingBag, User, X } from "lucide-react";
-import Image from "next/image";
+import {
+  Building2,
+  CalendarDays,
+  ChevronDown,
+  FileText,
+  Heart,
+  LayoutDashboard,
+  LogOut,
+  MapPin,
+  Menu,
+  Package,
+  Phone,
+  Search,
+  Shield,
+  ShoppingBag,
+  Truck,
+  User,
+  Wrench,
+  X,
+} from "lucide-react";
 import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/brand/Logo";
 import { FacebookIcon, InstagramIcon, TikTokIcon } from "@/components/icons/Brand";
@@ -12,7 +30,7 @@ import { useHydrated } from "@/components/ui/motion";
 import { categoryNav, megaMenu } from "@/lib/nav";
 import { site } from "@/lib/site";
 import { cn } from "@/lib/utils";
-import { useCart, useWishlist } from "@/store";
+import { useAuth, useCart, useToast, useWishlist } from "@/store";
 
 const socials = [
   { Icon: FacebookIcon, href: site.social.facebook, label: "Facebook" },
@@ -21,32 +39,36 @@ const socials = [
 ];
 
 /**
- * Refined 2-row storefront header:
- * - Row 0: Minimal 1-line announcement bar with Facebook/Instagram/TikTok + delivery + Track Order + Phone
- * - Row 1: True 3-column grid (Stacked Logo left · centered Live Search · balanced utility icons right)
- * - Row 2: "All Categories" 4-column mega menu + direct furniture category links
+ * Clean 2-row storefront header:
+ * - Row 0: Minimal 1-line top bar (Socials left · B2B tagline centered · Showroom + Phone right)
+ * - Row 1: Logo · Pure-white Live Search · Sign In · Wishlist · Cart · Request for Quotation
+ * - Row 2: Localized, compact, text-only dropdown lists anchored beneath each hovered menu item (no full-page mega banners or promo images)
  */
 export function Header({ searchData }: { searchData: SearchData }) {
+  const pathname = usePathname();
+  const router = useRouter();
   const [scrolled, setScrolled] = useState(false);
-  const [activeMenu, setActiveMenu] = useState<"all" | string | null>(null);
+  const [activeMenu, setActiveMenu] = useState<"all" | "account" | string | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const accountRef = useRef<HTMLDivElement>(null);
+  const accountHoverAt = useRef<number>(0);
   const hydrated = useHydrated();
   const cartCount = useCart((s) => s.lines.reduce((n, l) => n + l.quantity, 0));
   const openCart = useCart((s) => s.open);
   const wishCount = useWishlist((s) => s.ids.length);
-
-  const activeCategory =
-    activeMenu && activeMenu !== "all" ? categoryNav.find((item) => item.href === activeMenu && item.menu) : undefined;
-  const menuOpen = activeMenu === "all" || Boolean(activeCategory);
+  const authUser = useAuth((s) => s.user);
+  const logout = useAuth((s) => s.logout);
+  const showToast = useToast((s) => s.show);
+  const isStaff = authUser?.role === "admin" || authUser?.role === "staff";
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY >= 40);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  }, [pathname]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -55,8 +77,17 @@ export function Header({ searchData }: { searchData: SearchData }) {
         setMobileOpen(false);
       }
     };
+    const onClickOutside = (e: MouseEvent) => {
+      if (accountRef.current && !accountRef.current.contains(e.target as Node)) {
+        setActiveMenu((cur) => (cur === "account" ? null : cur));
+      }
+    };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    document.addEventListener("mousedown", onClickOutside);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.removeEventListener("mousedown", onClickOutside);
+    };
   }, []);
 
   useEffect(() => {
@@ -73,8 +104,13 @@ export function Header({ searchData }: { searchData: SearchData }) {
   };
   const scheduleClose = () => {
     cancelClose();
-    closeTimer.current = setTimeout(() => setActiveMenu(null), 140);
+    closeTimer.current = setTimeout(() => setActiveMenu(null), 130);
   };
+
+  const nextParam =
+    pathname && pathname !== "/" && !pathname.startsWith("/login") && !pathname.startsWith("/register") && !pathname.startsWith("/forgot-password")
+      ? `?next=${encodeURIComponent(pathname)}`
+      : "";
 
   return (
     <>
@@ -85,9 +121,9 @@ export function Header({ searchData }: { searchData: SearchData }) {
         Skip to content
       </a>
 
-      {/* Row 0: Minimal 1-line announcement bar in #081424 — socials left · delivery centered · support right */}
+      {/* Row 0: Clean 1-line announcement bar (Socials · Tagline · Imadol · Phone) */}
       <div className="bg-chrome text-white">
-        <div className="container-site flex h-10 items-center justify-center text-xs md:grid md:grid-cols-[1fr_auto_1fr] md:gap-4">
+        <div className="container-site flex h-[38px] items-center justify-center text-xs md:grid md:grid-cols-[1fr_auto_1fr] md:gap-4">
           <div className="hidden items-center gap-3.5 justify-self-start md:flex" aria-label="Social media">
             {socials.map(({ Icon, href, label }) => (
               <a
@@ -103,39 +139,40 @@ export function Header({ searchData }: { searchData: SearchData }) {
             ))}
           </div>
 
-          <p className="hidden justify-self-center text-center text-white/90 md:block">
-            Free delivery &amp; assembly in Kathmandu Valley
+          <p className="hidden justify-self-center whitespace-nowrap text-center text-white/90 md:block">
+            Office Steel Furniture, Chairs &amp; Godrej Safes
             <span className="mx-2 hidden text-white/35 lg:inline">·</span>
-            <span className="hidden text-white/75 lg:inline">eSewa, Khalti, COD &amp; 0% EMI</span>
+            <span className="hidden text-white/75 lg:inline">VAT Bill &amp; Kathmandu Valley Delivery</span>
           </p>
 
           <p className="text-center text-white/90 md:hidden">
-            Free Kathmandu Valley delivery · eSewa, Khalti &amp; COD
+            Steel Furniture, Office Chairs &amp; Godrej Safes
           </p>
 
-          <div className="hidden items-center gap-5 justify-self-end text-white/80 md:flex">
-            <Link href="/track" className="inline-flex items-center gap-1.5 transition-colors hover:text-white">
-              <Package className="h-3.5 w-3.5 text-highlight" /> Track Order
+          <div className="hidden items-center gap-3.5 justify-self-end whitespace-nowrap text-white/85 md:flex">
+            <Link href="/visit" className="inline-flex items-center gap-1.5 whitespace-nowrap transition-colors hover:text-white">
+              <MapPin className="h-3.5 w-3.5 shrink-0 text-highlight" /> Imadol
             </Link>
-            <a href={site.phoneHref} className="inline-flex items-center gap-1.5 transition-colors hover:text-white">
-              <Phone className="h-3.5 w-3.5 text-highlight" /> {site.phone}
+            <span className="h-3 w-px bg-white/20" aria-hidden />
+            <a href={site.phoneHref} className="inline-flex items-center gap-1.5 whitespace-nowrap transition-colors hover:text-white">
+              <Phone className="h-3.5 w-3.5 shrink-0 text-highlight" /> {site.phone}
             </a>
           </div>
         </div>
       </div>
 
-      {/* Main sticky header — crisp white at top, smoothly turns Midnight Navy (#081424) when sticky activates */}
+      {/* Main sticky header — crisp white at top, smoothly turns Classic Navy when sticky activates */}
       <header
         className={cn(
           "sticky top-0 z-50 transition-[background-color,color,box-shadow] duration-300",
           scrolled
             ? "bg-chrome text-white shadow-[0_14px_34px_-12px_rgb(3_10_20/0.65)]"
-            : cn("bg-canvas text-ink", menuOpen ? "shadow-[0_8px_28px_-18px_rgb(8_20_36/0.35)]" : "border-b border-line"),
+            : "border-b border-line bg-canvas text-ink",
         )}
         onMouseLeave={scheduleClose}
       >
-        {/* Row 1: True 3-column grid for mathematically centered live search */}
-        <div className="container-site grid h-[4.5rem] grid-cols-[auto_1fr_auto] items-center gap-4 lg:grid-cols-[1fr_minmax(0,34rem)_1fr] lg:gap-6">
+        {/* Row 1: Logo · White Search Bar · Sign In · Wishlist · Cart · Request for Quotation */}
+        <div className="container-site grid h-[68px] grid-cols-[auto_1fr_auto] items-center gap-3 lg:grid-cols-[auto_minmax(0,26rem)_auto] lg:gap-4 xl:grid-cols-[1fr_minmax(0,28rem)_1fr] xl:gap-5">
           <div className="flex items-center gap-2">
             <button
               className={cn(
@@ -176,38 +213,295 @@ export function Header({ searchData }: { searchData: SearchData }) {
               <Search className="h-[19px] w-[19px]" strokeWidth={1.75} />
             </Link>
 
-            <Link
-              href="/visit"
-              title="Imadol, Lalitpur Showroom"
-              className={cn(
-                "hidden h-10 items-center gap-1.5 rounded-ctrl px-3 text-sm font-medium transition-colors xl:inline-flex",
-                scrolled ? "text-white/85 hover:bg-white/10 hover:text-white" : "text-ink-2 hover:bg-surface hover:text-ink",
-              )}
+            {/* Account Dropdown (Guest · Customer/B2B · GTC Staff) */}
+            <div
+              ref={accountRef}
+              className="relative hidden sm:block"
+              onMouseEnter={() => {
+                if (activeMenu !== "account") accountHoverAt.current = Date.now();
+                openMenu("account");
+              }}
+              onMouseLeave={scheduleClose}
             >
-              <MapPin className={cn("h-4 w-4 transition-colors", scrolled ? "text-highlight" : "text-ink")} strokeWidth={1.75} />
-              <span>Showroom</span>
-            </Link>
+              <button
+                type="button"
+                aria-expanded={activeMenu === "account"}
+                aria-haspopup="menu"
+                aria-label={hydrated && authUser ? (isStaff ? "Admin menu" : "Account menu") : "Account & Sign In"}
+                onClick={() => {
+                  // Prevent immediate toggle-close if hover just opened the menu moments before click
+                  if (activeMenu === "account" && Date.now() - accountHoverAt.current < 400) return;
+                  setActiveMenu((cur) => (cur === "account" ? null : "account"));
+                }}
+                className={cn(
+                  "inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-ctrl px-2.5 text-sm font-medium transition-colors",
+                  hydrated && isStaff
+                    ? "bg-highlight text-ink hover:bg-[#d7b46e]"
+                    : scrolled
+                      ? cn("text-white/90 hover:bg-white/10 hover:text-white", activeMenu === "account" && "bg-white/12 text-white")
+                      : cn("text-ink hover:bg-surface", activeMenu === "account" && "bg-surface"),
+                )}
+              >
+                {hydrated && isStaff ? (
+                  <>
+                    <Shield className="h-4 w-4" strokeWidth={1.8} />
+                    <span className="hidden xl:inline">Admin</span>
+                  </>
+                ) : (
+                  <>
+                    <User className="h-[19px] w-[19px]" strokeWidth={1.75} />
+                    <span className="hidden xl:inline">
+                      {hydrated && authUser ? authUser.name.split(" ")[0] : "Account"}
+                    </span>
+                  </>
+                )}
+                <ChevronDown
+                  className={cn(
+                    "hidden h-3.5 w-3.5 opacity-75 transition-transform duration-200 xl:inline",
+                    activeMenu === "account" && "rotate-180",
+                  )}
+                />
+              </button>
 
-            <span className={cn("mx-1 hidden h-4 w-px transition-colors xl:block", scrolled ? "bg-white/15" : "bg-line")} aria-hidden />
+              {activeMenu === "account" && (
+                <div
+                  role="menu"
+                  onMouseEnter={cancelClose}
+                  className="animate-dropdown absolute right-0 top-[calc(100%+6px)] z-50 w-64 rounded-card border border-line bg-canvas p-2 text-ink shadow-float"
+                >
+                    {hydrated && authUser ? (
+                      <>
+                        {/* Signed-in identity summary */}
+                        <div className="border-b border-line px-3 py-2.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <p className="truncate text-xs font-semibold text-ink">{authUser.name}</p>
+                            {isStaff && (
+                              <span className="shrink-0 rounded bg-highlight/90 px-1.5 py-0.5 text-[10px] font-bold text-ink">
+                                Staff
+                              </span>
+                            )}
+                          </div>
+                          <p className="mt-0.5 truncate text-[11px] text-muted">
+                            {authUser.companyName ?? authUser.email}
+                          </p>
+                        </div>
 
-            <Link
-              href="/account"
-              aria-label="Account"
-              title="Account"
-              className={cn(
-                "hidden h-10 w-10 place-items-center rounded-ctrl transition-colors sm:grid",
-                scrolled ? "text-white/90 hover:bg-white/10 hover:text-white" : "text-ink hover:bg-surface",
+                        {/* Signed-in navigation options */}
+                        <ul className="py-1.5 text-[13px]">
+                          {isStaff && (
+                            <li>
+                              <Link
+                                href="/admin"
+                                role="menuitem"
+                                onClick={() => setActiveMenu(null)}
+                                className="flex items-center gap-2.5 rounded-ctrl px-3 py-2 font-semibold text-cta transition-colors hover:bg-accent-soft/70"
+                              >
+                                <LayoutDashboard className="h-4 w-4 text-accent" />
+                                <span>Admin Panel</span>
+                              </Link>
+                            </li>
+                          )}
+                          <li>
+                            <Link
+                              href="/account?tab=quotes"
+                              role="menuitem"
+                              onClick={() => setActiveMenu(null)}
+                              className="flex items-center gap-2.5 rounded-ctrl px-3 py-2 text-ink-2 transition-colors hover:bg-surface hover:text-ink"
+                            >
+                              <FileText className="h-4 w-4 text-muted" />
+                              <span>My Quotes</span>
+                            </Link>
+                          </li>
+                          <li>
+                            <Link
+                              href="/account?tab=orders"
+                              role="menuitem"
+                              onClick={() => setActiveMenu(null)}
+                              className="flex items-center gap-2.5 rounded-ctrl px-3 py-2 text-ink-2 transition-colors hover:bg-surface hover:text-ink"
+                            >
+                              <Package className="h-4 w-4 text-muted" />
+                              <span>My Orders</span>
+                            </Link>
+                          </li>
+                          <li>
+                            <Link
+                              href="/account?tab=repairs"
+                              role="menuitem"
+                              onClick={() => setActiveMenu(null)}
+                              className="flex items-center gap-2.5 rounded-ctrl px-3 py-2 text-ink-2 transition-colors hover:bg-surface hover:text-ink"
+                            >
+                              <Wrench className="h-4 w-4 text-muted" />
+                              <span>Repair Requests</span>
+                            </Link>
+                          </li>
+                          <li>
+                            <Link
+                              href="/account?tab=visits"
+                              role="menuitem"
+                              onClick={() => setActiveMenu(null)}
+                              className="flex items-center gap-2.5 rounded-ctrl px-3 py-2 text-ink-2 transition-colors hover:bg-surface hover:text-ink"
+                            >
+                              <CalendarDays className="h-4 w-4 text-muted" />
+                              <span>Showroom Visits</span>
+                            </Link>
+                          </li>
+                          <li>
+                            <Link
+                              href="/account?tab=profile"
+                              role="menuitem"
+                              onClick={() => setActiveMenu(null)}
+                              className="flex items-center gap-2.5 rounded-ctrl px-3 py-2 text-ink-2 transition-colors hover:bg-surface hover:text-ink"
+                            >
+                              <Building2 className="h-4 w-4 text-muted" />
+                              <span>My Profile &amp; PAN</span>
+                            </Link>
+                          </li>
+                          <li>
+                            <Link
+                              href="/wishlist"
+                              role="menuitem"
+                              onClick={() => setActiveMenu(null)}
+                              className="flex items-center justify-between rounded-ctrl px-3 py-2 text-ink-2 transition-colors hover:bg-surface hover:text-ink"
+                            >
+                              <span className="inline-flex items-center gap-2.5">
+                                <Heart className="h-4 w-4 text-muted" />
+                                <span>Saved Items</span>
+                              </span>
+                              {wishCount > 0 && (
+                                <span className="text-[11px] font-medium tabular-nums text-muted">{wishCount}</span>
+                              )}
+                            </Link>
+                          </li>
+                          <li>
+                            <Link
+                              href="/track"
+                              role="menuitem"
+                              onClick={() => setActiveMenu(null)}
+                              className="flex items-center gap-2.5 rounded-ctrl px-3 py-2 text-ink-2 transition-colors hover:bg-surface hover:text-ink"
+                            >
+                              <Truck className="h-4 w-4 text-muted" />
+                              <span>Track My Order</span>
+                            </Link>
+                          </li>
+                        </ul>
+
+                        <div className="border-t border-line pt-1.5">
+                          <button
+                            type="button"
+                            role="menuitem"
+                            onClick={() => {
+                              logout();
+                              setActiveMenu(null);
+                              showToast("Signed out cleanly");
+                              if (pathname.startsWith("/account") || pathname.startsWith("/admin")) {
+                                router.push("/");
+                              }
+                            }}
+                            className="flex w-full items-center gap-2.5 rounded-ctrl px-3 py-2 text-left text-[13px] font-medium text-ink-2 transition-colors hover:bg-red-50 hover:text-red-700"
+                          >
+                            <LogOut className="h-4 w-4" />
+                            <span>Sign Out</span>
+                          </button>
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        {/* Guest primary actions */}
+                        <div className="space-y-2 border-b border-line p-2 pb-3">
+                          <Link
+                            href={`/login${nextParam}`}
+                            role="menuitem"
+                            onClick={() => setActiveMenu(null)}
+                            className="inline-flex h-9 w-full items-center justify-center rounded-ctrl bg-cta text-xs font-semibold text-white transition-colors hover:bg-cta-hover"
+                          >
+                            Sign In
+                          </Link>
+                          <Link
+                            href={`/register${nextParam}`}
+                            role="menuitem"
+                            onClick={() => setActiveMenu(null)}
+                            className="inline-flex h-9 w-full items-center justify-center rounded-ctrl border border-line bg-surface text-xs font-semibold text-ink transition-colors hover:border-ink/30"
+                          >
+                            Create Account
+                          </Link>
+                        </div>
+
+                        {/* Quick links */}
+                        <ul className="py-1.5 text-[13px]">
+                          <li>
+                            <Link
+                              href="/quote?type=business"
+                              role="menuitem"
+                              onClick={() => setActiveMenu(null)}
+                              className="flex items-center gap-2.5 rounded-ctrl px-3 py-2 text-ink-2 transition-colors hover:bg-surface hover:text-ink"
+                            >
+                              <FileText className="h-4 w-4 text-muted" />
+                              <span>Ask for a Quote</span>
+                            </Link>
+                          </li>
+                          <li>
+                            <Link
+                              href="/track"
+                              role="menuitem"
+                              onClick={() => setActiveMenu(null)}
+                              className="flex items-center gap-2.5 rounded-ctrl px-3 py-2 text-ink-2 transition-colors hover:bg-surface hover:text-ink"
+                            >
+                              <Truck className="h-4 w-4 text-muted" />
+                              <span>Track My Order</span>
+                            </Link>
+                          </li>
+                          <li>
+                            <Link
+                              href="/repair"
+                              role="menuitem"
+                              onClick={() => setActiveMenu(null)}
+                              className="flex items-center gap-2.5 rounded-ctrl px-3 py-2 text-ink-2 transition-colors hover:bg-surface hover:text-ink"
+                            >
+                              <Wrench className="h-4 w-4 text-muted" />
+                              <span>Book a Repair</span>
+                            </Link>
+                          </li>
+                          <li>
+                            <Link
+                              href="/wishlist"
+                              role="menuitem"
+                              onClick={() => setActiveMenu(null)}
+                              className="flex items-center justify-between rounded-ctrl px-3 py-2 text-ink-2 transition-colors hover:bg-surface hover:text-ink"
+                            >
+                              <span className="inline-flex items-center gap-2.5">
+                                <Heart className="h-4 w-4 text-muted" />
+                                <span>Saved Items</span>
+                              </span>
+                              {wishCount > 0 && (
+                                <span className="text-[11px] font-medium tabular-nums text-muted">{wishCount}</span>
+                              )}
+                            </Link>
+                          </li>
+                        </ul>
+
+                        <div className="border-t border-line pt-1.5">
+                          <Link
+                            href="/admin/login"
+                            role="menuitem"
+                            onClick={() => setActiveMenu(null)}
+                            className="flex items-center gap-2.5 rounded-ctrl px-3 py-2 text-xs font-medium text-muted transition-colors hover:bg-surface hover:text-ink"
+                          >
+                            <Shield className="h-3.5 w-3.5" />
+                            <span>Staff Login</span>
+                          </Link>
+                        </div>
+                      </>
+                    )}
+                </div>
               )}
-            >
-              <User className="h-[19px] w-[19px]" strokeWidth={1.75} />
-            </Link>
+            </div>
 
             <Link
               href="/wishlist"
-              aria-label={`Wishlist${hydrated && wishCount ? `, ${wishCount} items` : ""}`}
-              title="Wishlist"
+              aria-label={`Saved items${hydrated && wishCount ? `, ${wishCount} items` : ""}`}
+              title="Saved Items"
               className={cn(
-                "relative grid h-10 w-10 place-items-center rounded-ctrl transition-colors",
+                "relative grid h-10 w-9 shrink-0 place-items-center rounded-ctrl transition-colors",
                 scrolled ? "text-white/90 hover:bg-white/10 hover:text-white" : "text-ink hover:bg-surface",
               )}
             >
@@ -216,215 +510,199 @@ export function Header({ searchData }: { searchData: SearchData }) {
             </Link>
 
             <button
+              type="button"
               onClick={openCart}
               aria-label={`Cart${hydrated && cartCount ? `, ${cartCount} items` : ""}`}
-              title="Shopping Cart"
+              title="Cart & Multi-Item Quote Bag"
               className={cn(
-                "relative inline-flex h-10 items-center gap-2 rounded-ctrl px-3.5 text-sm font-medium transition-all duration-200",
-                scrolled
-                  ? "bg-white/10 text-white hover:bg-highlight hover:text-ink"
-                  : "text-ink hover:bg-ink hover:text-white",
+                "relative grid h-10 w-9 shrink-0 place-items-center rounded-ctrl transition-colors",
+                scrolled ? "text-white/90 hover:bg-white/10 hover:text-white" : "text-ink hover:bg-surface",
               )}
             >
               <ShoppingBag className="h-[19px] w-[19px]" strokeWidth={1.75} />
-              <span className="hidden sm:inline">Cart</span>
-              {hydrated && cartCount > 0 && (
-                <span
-                  className={cn(
-                    "grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-[0.7rem] font-semibold",
-                    scrolled ? "bg-highlight text-ink" : "bg-accent text-white",
-                  )}
-                >
-                  {cartCount}
-                </span>
-              )}
+              {hydrated && cartCount > 0 && <CountBadge dark={scrolled}>{cartCount}</CountBadge>}
             </button>
+
+            <Link
+              href="/quote?type=business"
+              title="Request for Quotation (B2B & Bulk)"
+              className={cn(
+                "ml-0.5 inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-ctrl px-3 text-xs font-semibold transition-all duration-200 hover:-translate-y-0.5 xl:px-3.5 xl:text-sm",
+                scrolled
+                  ? "bg-highlight text-ink hover:bg-[#d7b46e]"
+                  : "bg-cta text-white hover:bg-cta-hover hover:shadow-[0_10px_20px_-10px_rgb(21_46_82/0.55)]",
+              )}
+            >
+              <FileText className={cn("h-4 w-4 shrink-0", scrolled ? "text-ink" : "text-highlight")} strokeWidth={1.9} />
+              <span className="hidden sm:inline">Request for Quotation</span>
+              <span className="sm:hidden">Quote</span>
+            </Link>
           </div>
         </div>
 
-        {/* Row 2: All Categories mega trigger + direct category links with contextual hover panels */}
+        {/* Row 2: Compact anchored dropdowns beneath each hovered item (plain simple lists, no images, no full-width takeovers) */}
         <div
           className={cn(
             "hidden border-t transition-colors duration-300 lg:block",
             scrolled ? "border-white/12 bg-chrome" : "border-line bg-canvas",
           )}
         >
-          <div className="container-site flex h-11 items-center gap-1">
-            <button
-              className={cn(
-                "mr-2 inline-flex items-center gap-1.5 rounded-ctrl px-3 py-1.5 text-sm font-medium transition-colors",
-                scrolled
-                  ? cn("text-white hover:bg-white/10", activeMenu === "all" && "bg-white/12")
-                  : cn("text-ink hover:bg-surface", activeMenu === "all" && "bg-surface"),
-              )}
-              aria-expanded={activeMenu === "all"}
-              aria-controls="nav-mega-panel"
+          <div className="container-site flex h-[42px] items-center gap-1">
+            {/* Anchored All Categories Trigger + Compact Dropdown */}
+            <div
+              className="relative"
               onMouseEnter={() => openMenu("all")}
-              onClick={() => setActiveMenu((v) => (v === "all" ? null : "all"))}
+              onMouseLeave={scheduleClose}
             >
-              All Categories <ChevronDown className={cn("h-3.5 w-3.5 transition-transform duration-200", activeMenu === "all" && "rotate-180")} />
-            </button>
-            <span className={cn("mr-2 h-4 w-px transition-colors", scrolled ? "bg-white/15" : "bg-line")} aria-hidden />
-            <nav aria-label="Furniture categories" className="no-scrollbar flex flex-1 items-center justify-between gap-1 overflow-x-auto">
-              {categoryNav.map((l) => {
+              <button
+                type="button"
+                className={cn(
+                  "mr-1.5 inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-ctrl px-2.5 py-1.5 text-[0.875rem] font-medium transition-colors",
+                  scrolled
+                    ? cn("text-white hover:bg-white/10", activeMenu === "all" && "bg-white/12")
+                    : cn("text-ink hover:bg-surface", activeMenu === "all" && "bg-surface"),
+                )}
+                aria-expanded={activeMenu === "all"}
+                onClick={() => setActiveMenu((v) => (v === "all" ? null : "all"))}
+              >
+                All Categories <ChevronDown className={cn("h-3.5 w-3.5 transition-transform duration-200", activeMenu === "all" && "rotate-180")} />
+              </button>
+
+              {activeMenu === "all" && (
+                <div
+                  onMouseEnter={cancelClose}
+                  className="animate-dropdown absolute left-0 top-[calc(100%+4px)] z-50 w-[560px] rounded-card border border-line bg-canvas p-5 text-ink shadow-float"
+                >
+                  <div className="grid grid-cols-2 gap-x-8 gap-y-5">
+                    {megaMenu.map((col) => (
+                      <div key={col.title}>
+                        <p className="mb-2 border-b border-line pb-1.5 text-[11px] font-bold uppercase tracking-[0.07em] text-ink">
+                          {col.title}
+                        </p>
+                        <ul className="space-y-1.5">
+                          {col.links.map((l) => (
+                            <li key={`${l.href}-${l.label}`}>
+                              <Link
+                                href={l.href}
+                                onClick={() => setActiveMenu(null)}
+                                className="inline-flex items-center gap-1.5 text-[13px] text-ink-2 transition-colors hover:text-cta"
+                              >
+                                <span>{l.label}</span>
+                                {l.note && (
+                                  <span className="rounded bg-accent-soft px-1.5 py-0.5 text-[10px] font-semibold text-accent">
+                                    {l.note}
+                                  </span>
+                                )}
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <span className={cn("mr-1.5 h-4 w-px shrink-0 transition-colors", scrolled ? "bg-white/15" : "bg-line")} aria-hidden />
+
+            {/* Direct Category Links with Compact Anchored Text-Only Dropdowns */}
+            <nav aria-label="B2B categories" className="flex flex-1 items-center justify-between gap-0.5">
+              {categoryNav.map((l, idx) => {
                 const isActive = activeMenu === l.href;
+                const alignRight = idx >= 4;
                 return (
-                  <Link
+                  <div
                     key={l.href}
-                    href={l.href}
+                    className="relative"
                     onMouseEnter={() => (l.menu ? openMenu(l.href) : scheduleClose())}
-                    onClick={() => setActiveMenu(null)}
-                    className={cn(
-                      "relative inline-flex items-center gap-1.5 whitespace-nowrap rounded-ctrl px-2.5 py-1.5 text-[0.86rem] font-medium transition-colors after:absolute after:bottom-0.5 after:left-2.5 after:right-2.5 after:h-[1.5px] after:origin-left after:scale-x-0 after:transition-transform after:duration-250 hover:after:scale-x-100",
-                      scrolled
-                        ? cn(
-                            "after:bg-highlight hover:bg-white/10 hover:text-white",
-                            l.accent ? "text-white" : "text-white/80",
-                            isActive && "bg-white/12 text-white after:scale-x-100",
-                          )
-                        : cn(
-                            "after:bg-ink hover:bg-surface hover:text-ink",
-                            l.accent ? "text-ink" : "text-ink-2",
-                            isActive && "bg-surface text-ink after:scale-x-100",
-                          ),
-                    )}
+                    onMouseLeave={scheduleClose}
                   >
-                    {l.accent && <span className="h-1.5 w-1.5 rounded-full bg-highlight" aria-hidden />}
-                    {l.label}
-                  </Link>
+                    <Link
+                      href={l.href}
+                      onClick={() => setActiveMenu(null)}
+                      className={cn(
+                        "relative inline-flex items-center gap-1 whitespace-nowrap rounded-ctrl px-2 py-1.5 text-[0.875rem] font-medium transition-colors after:absolute after:bottom-0.5 after:left-2 after:right-2 after:h-[1.5px] after:origin-left after:scale-x-0 after:transition-transform after:duration-250 hover:after:scale-x-100",
+                        scrolled
+                          ? cn(
+                              "after:bg-highlight hover:bg-white/10 hover:text-white",
+                              l.accent ? "text-white" : "text-white/80",
+                              isActive && "bg-white/12 text-white after:scale-x-100",
+                            )
+                          : cn(
+                              "after:bg-ink hover:bg-surface hover:text-ink",
+                              l.accent ? "text-ink" : "text-ink-2",
+                              isActive && "bg-surface text-ink after:scale-x-100",
+                            ),
+                      )}
+                    >
+                      {l.accent && <span className="h-1.5 w-1.5 rounded-full bg-highlight" aria-hidden />}
+                      {l.label}
+                    </Link>
+
+                    {isActive && l.menu && (
+                      <div
+                        onMouseEnter={cancelClose}
+                        className={cn(
+                          "animate-dropdown absolute top-[calc(100%+4px)] z-50 rounded-card border border-line bg-canvas p-5 text-ink shadow-float",
+                          l.menu.columns.length > 1 ? "w-[440px]" : "w-[240px]",
+                          alignRight ? "right-0" : "left-0",
+                        )}
+                      >
+                        <div
+                          className={cn(
+                            "grid gap-6",
+                            l.menu.columns.length > 1 ? "grid-cols-2" : "grid-cols-1",
+                          )}
+                        >
+                          {l.menu.columns.map((col) => (
+                            <div key={col.title}>
+                              <p className="mb-2 border-b border-line pb-1.5 text-[11px] font-bold uppercase tracking-[0.07em] text-ink">
+                                {col.title}
+                              </p>
+                              <ul className="space-y-1.5">
+                                {col.links.map((item) => (
+                                  <li key={`${item.href}-${item.label}`}>
+                                    <Link
+                                      href={item.href}
+                                      onClick={() => setActiveMenu(null)}
+                                      className="inline-flex items-center gap-1.5 text-[13px] text-ink-2 transition-colors hover:text-cta"
+                                    >
+                                      <span>{item.label}</span>
+                                      {item.note && (
+                                        <span className="rounded bg-accent-soft px-1.5 py-0.5 text-[10px] font-semibold text-accent">
+                                          {item.note}
+                                        </span>
+                                      )}
+                                    </Link>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 );
               })}
             </nav>
           </div>
         </div>
-
-        {/* Unified Mega / Category Hover Panel */}
-        <AnimatePresence>
-          {menuOpen && (
-            <motion.div
-              id="nav-mega-panel"
-              initial={{ opacity: 0, y: -6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-              className="absolute inset-x-0 top-full hidden border-b border-line bg-canvas text-ink shadow-float lg:block"
-              onMouseEnter={cancelClose}
-            >
-              {activeMenu === "all" ? (
-                <div className="container-site grid grid-cols-12 gap-8 py-8">
-                  <div className="col-span-8 grid grid-cols-4 gap-6">
-                    {megaMenu.map((col) => (
-                      <div key={col.title}>
-                        <p className="mb-3 border-b border-line pb-2 text-xs font-bold uppercase tracking-[0.09em] text-ink">{col.title}</p>
-                        <ul className="space-y-2">
-                          {col.links.map((l) => (
-                            <li key={l.href}>
-                              <Link href={l.href} onClick={() => setActiveMenu(null)} className="link-underline text-sm text-ink-2 hover:text-ink">
-                                {l.label}
-                              </Link>
-                              {l.note && (
-                                <span className="ml-2 rounded bg-accent-soft px-1.5 py-0.5 text-[0.68rem] font-medium text-accent">{l.note}</span>
-                              )}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    ))}
-                  </div>
-                  <Link href="/custom" onClick={() => setActiveMenu(null)} className="group col-span-4 overflow-hidden rounded-card border border-line bg-band transition-shadow hover:shadow-card">
-                    <div className="relative aspect-[16/9] overflow-hidden">
-                      <Image src="/images/bedroom-calm.jpg" alt="" fill sizes="30vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />
-                    </div>
-                    <div className="p-4">
-                      <p className="display-heading text-lg font-medium">Custom Made to Measure</p>
-                      <p className="mt-1 text-sm text-ink-2">Pick size, solid wood and upholstery. Crafted in 3–4 weeks.</p>
-                    </div>
-                  </Link>
-                </div>
-              ) : activeCategory?.menu ? (
-                <div className="container-site grid grid-cols-12 gap-8 py-7">
-                  <div
-                    className={cn(
-                      "col-span-8 grid gap-8",
-                      activeCategory.menu.columns.length === 3
-                        ? "grid-cols-3"
-                        : activeCategory.menu.columns.length === 2
-                          ? "grid-cols-2"
-                          : "grid-cols-1",
-                    )}
-                  >
-                    {activeCategory.menu.columns.map((col) => (
-                      <div key={col.title}>
-                        <p className="mb-3 border-b border-line pb-2 text-xs font-bold uppercase tracking-[0.09em] text-ink">{col.title}</p>
-                        <ul className="space-y-2">
-                          {col.links.map((l) => (
-                            <li key={l.href}>
-                              <Link
-                                href={l.href}
-                                onClick={() => setActiveMenu(null)}
-                                className="link-underline text-sm text-ink-2 transition-colors hover:text-ink"
-                              >
-                                {l.label}
-                              </Link>
-                              {l.note && (
-                                <span className="ml-2 rounded bg-accent-soft px-1.5 py-0.5 text-[0.68rem] font-medium text-accent">{l.note}</span>
-                              )}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    ))}
-                  </div>
-
-                  <Link
-                    href={activeCategory.menu.feature.href}
-                    onClick={() => setActiveMenu(null)}
-                    className="group col-span-4 overflow-hidden rounded-card border border-line bg-band transition-all duration-300 hover:border-ink/20 hover:shadow-card"
-                  >
-                    <div className="relative aspect-[16/9] overflow-hidden">
-                      <Image
-                        src={activeCategory.menu.feature.image}
-                        alt=""
-                        fill
-                        sizes="30vw"
-                        className="object-cover transition-transform duration-500 group-hover:scale-105"
-                      />
-                    </div>
-                    <div className="p-4">
-                      <p className="display-heading text-base font-medium text-ink">{activeCategory.menu.feature.title}</p>
-                      <p className="mt-1 text-xs leading-relaxed text-ink-2">{activeCategory.menu.feature.subtitle}</p>
-                      <span className="mt-2.5 inline-flex items-center gap-1.5 text-xs font-semibold text-ink">
-                        {activeCategory.menu.feature.cta}{" "}
-                        <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1" />
-                      </span>
-                    </div>
-                  </Link>
-                </div>
-              ) : null}
-            </motion.div>
-          )}
-        </AnimatePresence>
       </header>
 
       {/* Mobile Drawer */}
-      <AnimatePresence>
-        {mobileOpen && (
-          <>
-            <motion.div
-              className="fixed inset-0 z-[60] bg-ink/40 backdrop-blur-xs"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setMobileOpen(false)}
-            />
-            <motion.nav
-              aria-label="Mobile navigation"
-              className="fixed inset-y-0 left-0 z-[61] flex w-[86%] max-w-sm flex-col overflow-y-auto bg-canvas"
-              initial={{ x: "-100%" }}
-              animate={{ x: 0 }}
-              exit={{ x: "-100%" }}
-              transition={{ type: "spring", damping: 32, stiffness: 320 }}
-            >
+      {mobileOpen && (
+        <>
+          <div
+            className="animate-fade-in fixed inset-0 z-[60] bg-ink/40 backdrop-blur-xs"
+            onClick={() => setMobileOpen(false)}
+            aria-hidden
+          />
+          <nav
+            aria-label="Mobile navigation"
+            className="animate-drawer-left fixed inset-y-0 left-0 z-[61] flex w-[86%] max-w-sm flex-col overflow-y-auto bg-canvas"
+          >
               <div className="flex items-center justify-between border-b border-line p-4">
                 <Logo />
                 <button aria-label="Close menu" onClick={() => setMobileOpen(false)} className="rounded-ctrl p-2 hover:bg-surface">
@@ -451,6 +729,21 @@ export function Header({ searchData }: { searchData: SearchData }) {
                 </ul>
               </div>
               <div className="space-y-3 border-t border-line bg-surface p-4 text-sm text-ink-2">
+                <Link
+                  href="/quote?type=business"
+                  onClick={() => setMobileOpen(false)}
+                  className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-ctrl bg-highlight px-3 text-xs font-semibold text-ink"
+                >
+                  <FileText className="h-4 w-4" /> Request for Quotation
+                </Link>
+                <Link
+                  href={hydrated && authUser ? (isStaff ? "/admin" : "/account") : "/login"}
+                  onClick={() => setMobileOpen(false)}
+                  className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-ctrl bg-cta px-3 text-xs font-semibold text-white"
+                >
+                  {hydrated && isStaff ? <Shield className="h-3.5 w-3.5" /> : <User className="h-3.5 w-3.5" />}
+                  {hydrated && authUser ? (isStaff ? "Admin Panel" : "My Account") : "Sign In / Register"}
+                </Link>
                 <Link href="/visit" onClick={() => setMobileOpen(false)} className="flex items-center gap-2 font-medium text-ink">
                   <MapPin className="h-4 w-4" /> Imadol Showroom · {site.hours}
                 </Link>
@@ -465,10 +758,9 @@ export function Header({ searchData }: { searchData: SearchData }) {
                   ))}
                 </div>
               </div>
-            </motion.nav>
-          </>
-        )}
-      </AnimatePresence>
+          </nav>
+        </>
+      )}
     </>
   );
 }

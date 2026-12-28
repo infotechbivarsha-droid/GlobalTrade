@@ -6,14 +6,15 @@ import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useHydrated } from "@/components/ui/motion";
 import type { Order } from "@/lib/types";
-import { cn, formatNPR } from "@/lib/utils";
-import { useOrders } from "@/store";
+import { cn, formatNPR, matchesUserEmail } from "@/lib/utils";
+import { useAuth, useOrders } from "@/store";
 
 const STAGES: { key: Order["status"]; label: string; desc: string }[] = [
-  { key: "confirmed", label: "Order Confirmed", desc: "Received and verified by our Kathmandu desk" },
+  { key: "pending", label: "Order Requested", desc: "Logged with our Imadol B2B dispatch desk" },
+  { key: "confirmed", label: "Confirmed & Quoted", desc: "VAT invoice confirmed and queued for dispatch" },
   { key: "processing", label: "Quality Check & Packing", desc: "Inspected & wrapped at our Valley warehouse" },
   { key: "out_for_delivery", label: "Out for Delivery", desc: "On our truck with trained assembly crew" },
-  { key: "delivered", label: "Delivered & Assembled", desc: "Installed in your room and signed off" },
+  { key: "delivered", label: "Delivered & Installed", desc: "Installed on site and signed off" },
 ];
 
 const stageIndex = (status: Order["status"]) => {
@@ -24,8 +25,9 @@ const stageIndex = (status: Order["status"]) => {
 export function TrackClient() {
   const sp = useSearchParams();
   const initialOrder = sp.get("order") ?? "";
-  const [query, setQuery] = useState(initialOrder || "GTC-2026-1042");
-  const [searched, setSearched] = useState(initialOrder || "GTC-2026-1042");
+  const [query, setQuery] = useState(initialOrder);
+  const [searched, setSearched] = useState(initialOrder);
+  const authUser = useAuth((s) => s.user);
   const orders = useOrders((s) => s.orders);
   const hydrated = useHydrated();
 
@@ -33,11 +35,18 @@ export function TrackClient() {
     return <div className="container-site py-16 text-sm text-muted">Loading order tracker…</div>;
   }
 
-  const found = orders.find(
-    (o) =>
-      o.number.toLowerCase() === searched.trim().toLowerCase() ||
-      o.id.toLowerCase() === searched.trim().toLowerCase(),
-  );
+  const myOrders = authUser
+    ? orders.filter((o) => matchesUserEmail(authUser.email, o.userEmail, o.shippingAddress.email))
+    : [];
+
+  const activeQuery = searched.trim();
+  const found = activeQuery
+    ? orders.find(
+        (o) =>
+          o.number.toLowerCase() === activeQuery.toLowerCase() ||
+          o.id.toLowerCase() === activeQuery.toLowerCase(),
+      )
+    : null;
 
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -65,26 +74,41 @@ export function TrackClient() {
           </button>
         </form>
 
-        <p className="mt-2.5 text-xs text-muted">
-          Demo order to preview: <button onClick={() => { setQuery("GTC-2026-1042"); setSearched("GTC-2026-1042"); }} className="font-mono font-semibold text-ink underline underline-offset-2">GTC-2026-1042</button>
-          {orders.length > 1 && (
-            <>
-              {" "}· Your recent order:{" "}
+        {/* Quick select for signed-in user's own orders */}
+        {myOrders.length > 0 && (
+          <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted">
+            <span>Your orders:</span>
+            {myOrders.slice(0, 4).map((o) => (
               <button
-                onClick={() => { setQuery(orders[0].number); setSearched(orders[0].number); }}
-                className="font-mono font-semibold text-ink underline underline-offset-2"
+                key={o.id}
+                type="button"
+                onClick={() => {
+                  setQuery(o.number);
+                  setSearched(o.number);
+                }}
+                className="rounded border border-line bg-canvas px-2.5 py-1 font-mono font-semibold text-ink transition-colors hover:border-cta hover:bg-accent-soft"
               >
-                {orders[0].number}
+                {o.number}
               </button>
-            </>
-          )}
-        </p>
+            ))}
+          </div>
+        )}
 
-        {!found ? (
+        {!activeQuery ? (
           <div className="mt-8 rounded-card border border-line bg-canvas p-10 text-center">
             <Package className="mx-auto h-8 w-8 text-muted" />
-            <h2 className="display-heading mt-3 text-xl text-ink">No order found for &ldquo;{searched}&rdquo;</h2>
-            <p className="mt-1.5 text-sm text-ink-2">Double-check the order number from your SMS/receipt, or try demo order GTC-2026-1042.</p>
+            <h2 className="display-heading mt-3 text-xl text-ink">Enter your Order ID above</h2>
+            <p className="mt-1.5 text-sm text-ink-2">
+              Use the order reference sent on your VAT confirmation or WhatsApp message to view live Kathmandu Valley dispatch status.
+            </p>
+          </div>
+        ) : !found ? (
+          <div className="mt-8 rounded-card border border-line bg-canvas p-10 text-center">
+            <Package className="mx-auto h-8 w-8 text-muted" />
+            <h2 className="display-heading mt-3 text-xl text-ink">No order found for &ldquo;{activeQuery}&rdquo;</h2>
+            <p className="mt-1.5 text-sm text-ink-2">
+              Double-check the order number from your confirmation receipt or sign in to view orders linked to your account.
+            </p>
           </div>
         ) : (
           <div className="mt-8 space-y-6">
@@ -100,8 +124,7 @@ export function TrackClient() {
                 </span>
               </div>
 
-              {/* 4-Stage Timeline */}
-              <ol className="mt-6 grid gap-5 sm:grid-cols-4">
+              <ol className="mt-6 grid gap-5 sm:grid-cols-5">
                 {STAGES.map((st, idx) => {
                   const done = idx <= stageIndex(found.status);
                   return (
@@ -114,8 +137,8 @@ export function TrackClient() {
                       >
                         {done ? <CheckCircle2 className="h-4 w-4 text-highlight" /> : idx + 1}
                       </span>
-                      <p className={cn("mt-3 text-sm font-semibold", done ? "text-ink" : "text-muted")}>{st.label}</p>
-                      <p className="mt-0.5 text-xs leading-relaxed text-ink-2">{st.desc}</p>
+                      <p className={cn("mt-3 text-xs font-semibold", done ? "text-ink" : "text-muted")}>{st.label}</p>
+                      <p className="mt-0.5 text-[11px] leading-relaxed text-ink-2">{st.desc}</p>
                     </li>
                   );
                 })}
@@ -136,15 +159,23 @@ export function TrackClient() {
                         {l.swatchName ? `${l.swatchName} · ` : ""}Qty {l.quantity}
                       </p>
                     </div>
-                    <p className="text-sm font-semibold text-ink tabular-nums">{formatNPR(l.unitPrice * l.quantity)}</p>
+                    <p className="text-xs font-semibold text-ink-2 tabular-nums">
+                      {found.total > 0 && l.unitPrice > 0 ? formatNPR(l.unitPrice * l.quantity) : "VAT Invoice"}
+                    </p>
                   </li>
                 ))}
               </ul>
               <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4 text-xs text-ink-2">
                 <span>
-                  Delivering to: <strong className="text-ink">{found.shippingAddress.area}, {found.shippingAddress.district}</strong>
+                  Delivering to:{" "}
+                  <strong className="text-ink">
+                    {found.shippingAddress.companyName ? `${found.shippingAddress.companyName} · ` : ""}
+                    {found.shippingAddress.area}, {found.shippingAddress.district}
+                  </strong>
                 </span>
-                <span className="text-sm font-semibold text-ink tabular-nums">Total: {formatNPR(found.total)}</span>
+                <span className="text-sm font-semibold text-ink tabular-nums">
+                  {found.total > 0 ? `Invoice Total: ${formatNPR(found.total)}` : "Confirmed on VAT Invoice"}
+                </span>
               </div>
             </div>
           </div>

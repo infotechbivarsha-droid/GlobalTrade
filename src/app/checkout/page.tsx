@@ -5,7 +5,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 
 export const metadata: Metadata = {
   title: "Checkout",
-  description: "Complete your Global Trade Concern furniture order with Cash on Delivery, eSewa, Khalti, ConnectIPS, or 0% Bank EMI.",
+  description: "Complete your Global Trade Concern order with VAT Invoice / Bank Transfer, Cash on Delivery, eSewa, Khalti, or ConnectIPS.",
 };
 
 export default function CheckoutPage() {
