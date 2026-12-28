@@ -38,7 +38,7 @@ export function QuantityStepper({
         type="button"
         aria-label={`Decrease ${label}`}
         onClick={() => onChange(Math.max(min - 1 < 0 ? 0 : min, value - 1))}
-        className={cn("text-ink transition-colors hover:bg-surface", s.btn)}
+        className={cn("text-ink transition-colors hover:bg-neutral-100", s.btn)}
       >
         <Minus className={s.icon} />
       </button>
@@ -61,7 +61,7 @@ export function QuantityStepper({
         type="button"
         aria-label={`Increase ${label}`}
         onClick={() => onChange(clamp(value + 1))}
-        className={cn("text-ink transition-colors hover:bg-surface", s.btn)}
+        className={cn("text-ink transition-colors hover:bg-neutral-100", s.btn)}
       >
         <Plus className={s.icon} />
       </button>

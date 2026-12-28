@@ -9,11 +9,11 @@ const items = [
 
 export function ValueStrip() {
   return (
-    <section data-gsap-section="value" aria-label="Store highlights" className="container-site mt-7 md:mt-8">
-      <ul className="grid divide-y divide-line border-y border-line sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+    <section data-gsap-section="value" aria-label="Store highlights" className="container-site mt-10 md:mt-12">
+      <ul className="grid gap-6 py-2 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
         {items.map(({ icon: Icon, label, note }) => (
-          <li key={label} data-gsap-stagger className="group flex items-start gap-3.5 py-5 transition-colors duration-250 hover:bg-surface/65 sm:px-5 lg:first:pl-3 lg:last:pr-3">
-            <Icon className="mt-0.5 h-5 w-5 shrink-0 text-accent-mid transition-transform duration-300 ease-out-soft group-hover:-translate-y-0.5 group-hover:scale-110 group-hover:text-ink" strokeWidth={1.6} />
+          <li key={label} data-gsap-stagger className="group flex items-start gap-3.5">
+            <Icon className="mt-0.5 h-5 w-5 shrink-0 text-ink transition-transform duration-300 ease-out-soft group-hover:-translate-y-0.5 group-hover:scale-110" strokeWidth={1.6} />
             <div className="min-w-0">
               <p className="text-[0.95rem] font-semibold tracking-[-0.01em] text-ink">{label}</p>
               <p className="mt-0.5 text-xs text-ink-2">{note}</p>

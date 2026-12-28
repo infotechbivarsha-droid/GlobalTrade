@@ -4,7 +4,6 @@ import { ChevronDown } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { SectionHeading } from "@/components/ui/SectionHeading";
 import type { Category } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -21,11 +20,15 @@ export function CategoryGrid({ categories }: { categories: Category[] }) {
   const extraCount = Math.max(0, categories.length - INITIAL_COUNT);
 
   return (
-    <section className="container-site mt-14 md:mt-16" aria-labelledby="cat-title">
-      <SectionHeading
-        title={<span id="cat-title">Shop by Category</span>}
-        description="Steel daraz, office chairs (Nepal, India & China), office sofas, Godrej safes, padlocks, racks & stationery."
-      />
+    <section className="container-site mt-20 md:mt-24" aria-labelledby="cat-title">
+      <div className="mb-7 flex flex-col gap-2 md:mb-9 md:flex-row md:items-baseline md:justify-between md:gap-8">
+        <h2 id="cat-title" className="display-heading shrink-0 text-h2 font-medium text-ink">
+          Shop by Category
+        </h2>
+        <p className="text-balance text-sm text-ink-2 md:text-right">
+          Steel daraz, office chairs, sofas, Godrej safes, padlocks, racks &amp; stationery.
+        </p>
+      </div>
 
       <ul className="grid grid-cols-2 gap-px border border-line bg-line sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
         {visible.map((c) => (
@@ -43,7 +46,7 @@ export function CategoryGrid({ categories }: { categories: Category[] }) {
                   className="object-contain mix-blend-multiply transition-transform duration-500 ease-out-soft group-hover:-translate-y-1.5 group-hover:scale-[1.06]"
                 />
               </div>
-              <p className="mt-3 text-sm font-medium text-ink transition-colors group-hover:text-accent">
+              <p className="mt-3 text-sm font-medium text-ink">
                 <span className="link-underline">{c.name}</span>
               </p>
               <p className="mt-0.5 text-xs text-muted">{c.productCount} items</p>

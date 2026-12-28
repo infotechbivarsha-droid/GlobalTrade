@@ -77,19 +77,18 @@ export function ProductDetail({
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         gsap.from("[data-pdp-gallery]", {
-          y: 18,
+          y: 10,
           opacity: 0,
-          duration: 0.6,
-          ease: "power3.out",
+          duration: 0.36,
+          ease: "power2.out",
           clearProps: "transform,opacity",
         });
         gsap.from("[data-pdp-panel] > *", {
-          y: 14,
+          y: 8,
           opacity: 0,
-          duration: 0.5,
-          stagger: 0.055,
-          delay: 0.06,
-          ease: "power3.out",
+          duration: 0.32,
+          stagger: 0.03,
+          ease: "power2.out",
           clearProps: "transform,opacity",
         });
       });
@@ -174,8 +173,8 @@ export function ProductDetail({
   return (
     <div ref={pdpRef} className="pb-24 lg:pb-20">
       {/* Breadcrumb bar */}
-      <div className="border-b border-line bg-canvas">
-        <div className="container-site py-3.5">
+      <div className="bg-canvas">
+        <div className="container-site pb-1 pt-4">
           <Breadcrumbs
             items={[
               { label: "Home", href: "/" },
@@ -191,7 +190,7 @@ export function ProductDetail({
         <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
           {/* Left: Gallery */}
           <div data-pdp-gallery className="lg:col-span-7">
-            <div className="group/gal relative aspect-[3/2] overflow-hidden rounded-card bg-[#ECEFF2]">
+            <div className="group/gal relative aspect-[3/2] overflow-hidden rounded-card bg-[#F4F5F6]">
               <button
                 type="button"
                 onClick={() => setLightboxOpen(true)}
@@ -267,7 +266,7 @@ export function ProductDetail({
                       imgIdx === i ? "border-ink bg-surface ring-1 ring-ink" : "border-line bg-canvas hover:border-ink/40",
                     )}
                   >
-                    <span className="relative h-14 w-20 shrink-0 overflow-hidden rounded-[4px] bg-[#ECEFF2]">
+                    <span className="relative h-14 w-20 shrink-0 overflow-hidden rounded-[4px] bg-[#F4F5F6]">
                       <Image src={im.src} alt="" fill sizes="80px" className="object-cover" />
                     </span>
                     <span className="text-left">
@@ -338,7 +337,7 @@ export function ProductDetail({
                   <Ruler className="h-4 w-4 text-ink-2" />
                   W {product.dimensions.width} × D {product.dimensions.depth} × H {product.dimensions.height} cm
                 </span>
-                <a href="#fit-checker" className="font-semibold text-ink underline underline-offset-4 hover:text-accent-mid">
+                <a href="#fit-checker" className="font-semibold text-ink underline underline-offset-4 hover:opacity-75">
                   Check fit
                 </a>
               </div>
@@ -512,7 +511,7 @@ export function ProductDetail({
                     <strong className="text-ink">Outside Valley (Pokhara, Chitwan, Biratnagar, Butwal &amp; nationwide):</strong> Safely packed in protective crating and dispatched via insured freight partners. Exact freight rate is confirmed before dispatch.
                   </p>
                   <p>
-                    <strong className="text-ink">Care &amp; Servicing:</strong> Wipe powder-coated steel, mesh, and commercial leatherette with a dry or lightly damp cloth—avoid harsh abrasive chemicals. For chair hydraulic lifts, castor wheels, drawer slides, or Godrej safe locks, book on-site servicing through our <Link href="/repair" className="font-semibold text-accent underline underline-offset-2">Repair &amp; AMC desk</Link>.
+                    <strong className="text-ink">Care &amp; Servicing:</strong> Wipe powder-coated steel, mesh, and commercial leatherette with a dry or lightly damp cloth—avoid harsh abrasive chemicals. For chair hydraulic lifts, castor wheels, drawer slides, or Godrej safe locks, book on-site servicing through our <Link href="/repair" className="font-semibold text-ink underline underline-offset-2">Repair &amp; AMC desk</Link>.
                   </p>
                 </div>
               )}
@@ -647,7 +646,7 @@ export function ProductDetail({
               </Link>
             )}
           </div>
-          <div className="-mx-2.5 grid grid-cols-1 gap-x-3 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="-mx-2.5 grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
             {related.map((p) => (
               <ProductCard key={p.id} product={p} />
             ))}
@@ -715,7 +714,7 @@ export function ProductDetail({
           </div>
 
           <div className="relative my-auto flex flex-1 items-center justify-center py-6" onClick={(e) => e.stopPropagation()}>
-            <div className="relative aspect-[3/2] max-h-[76vh] w-full max-w-5xl overflow-hidden rounded-card bg-[#ECEFF2]">
+            <div className="relative aspect-[3/2] max-h-[76vh] w-full max-w-5xl overflow-hidden rounded-card bg-[#F4F5F6]">
               <Image
                 src={activeImg.src}
                 alt={activeImg.alt}

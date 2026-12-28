@@ -182,7 +182,7 @@ export function AccountClient() {
                   onClick={() => setSection(key)}
                   className={cn(
                     "flex w-full items-center justify-between rounded-ctrl px-3 py-2.5 text-left text-xs font-medium transition-colors",
-                    active ? "bg-cta text-white" : "text-ink-2 hover:bg-surface hover:text-ink",
+                    active ? "bg-cta text-white" : "text-ink-2 hover:bg-neutral-100 hover:text-ink",
                   )}
                 >
                   <span className="inline-flex items-center gap-2.5">
@@ -200,7 +200,7 @@ export function AccountClient() {
 
             <Link
               href="/wishlist"
-              className="flex w-full items-center justify-between rounded-ctrl px-3 py-2.5 text-xs font-medium text-ink-2 transition-colors hover:bg-surface hover:text-ink"
+              className="flex w-full items-center justify-between rounded-ctrl px-3 py-2.5 text-xs font-medium text-ink-2 transition-colors hover:bg-neutral-100 hover:text-ink"
             >
               <span className="inline-flex items-center gap-2.5">
                 <Heart className="h-4 w-4 text-muted" />
@@ -248,7 +248,7 @@ export function AccountClient() {
                     <button
                       type="button"
                       onClick={() => window.print()}
-                      className="inline-flex h-9 items-center gap-1.5 rounded-ctrl border border-line bg-canvas px-3 text-xs font-semibold text-ink hover:border-ink/40 hover:bg-surface"
+                      className="inline-flex h-9 items-center gap-1.5 rounded-ctrl border border-line bg-canvas px-3 text-xs font-semibold text-ink hover:border-ink/40 hover:bg-neutral-100"
                     >
                       <Printer className="h-3.5 w-3.5" /> Print
                     </button>
@@ -295,7 +295,7 @@ export function AccountClient() {
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="font-mono text-sm font-semibold text-ink">{q.reference}</span>
-                        <span className="rounded bg-accent-soft px-2 py-0.5 text-[11px] font-semibold capitalize text-accent">
+                        <span className="rounded bg-accent-soft px-2 py-0.5 text-[11px] font-semibold capitalize text-ink">
                           {q.status}
                         </span>
                         {q.panVat && (
@@ -418,7 +418,7 @@ export function AccountClient() {
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="font-mono text-sm font-semibold text-ink">{o.number}</span>
-                        <span className="rounded bg-accent-soft px-2 py-0.5 text-[11px] font-semibold capitalize text-accent">
+                        <span className="rounded bg-accent-soft px-2 py-0.5 text-[11px] font-semibold capitalize text-ink">
                           {o.status.replaceAll("_", " ")}
                         </span>
                       </div>
@@ -514,7 +514,7 @@ export function AccountClient() {
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="font-mono text-sm font-semibold text-ink">{r.ticketNumber}</span>
-                        <span className="rounded bg-accent-soft px-2 py-0.5 text-[11px] font-semibold capitalize text-accent">
+                        <span className="rounded bg-accent-soft px-2 py-0.5 text-[11px] font-semibold capitalize text-ink">
                           {r.status.replaceAll("_", " ")}
                         </span>
                         {r.urgency === "urgent" && (
@@ -572,7 +572,7 @@ export function AccountClient() {
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="font-mono text-sm font-semibold text-ink">{v.reference}</span>
-                        <span className="rounded bg-accent-soft px-2 py-0.5 text-[11px] font-semibold capitalize text-accent">
+                        <span className="rounded bg-accent-soft px-2 py-0.5 text-[11px] font-semibold capitalize text-ink">
                           {v.status}
                         </span>
                       </div>
@@ -784,7 +784,7 @@ function ProfileEditor({
           </div>
 
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
-            <Link href="/forgot-password" className="text-xs font-medium text-accent hover:underline">
+            <Link href="/forgot-password" className="text-xs font-medium text-ink hover:underline">
               Change password
             </Link>
             <button
@@ -816,7 +816,7 @@ function ProfileEditor({
             <button
               type="button"
               onClick={() => setAddingBranch(true)}
-              className="inline-flex h-9 items-center gap-1.5 rounded-ctrl border border-line bg-canvas px-3.5 text-xs font-semibold text-ink hover:border-cta hover:bg-surface"
+              className="inline-flex h-9 items-center gap-1.5 rounded-ctrl border border-line bg-canvas px-3.5 text-xs font-semibold text-ink hover:border-cta hover:bg-neutral-100"
             >
               <Plus className="h-3.5 w-3.5" /> Add Branch
             </button>

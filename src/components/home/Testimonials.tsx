@@ -1,214 +1,229 @@
 "use client";
 
-import { ArrowUpRight, ChevronLeft, ChevronRight, Quote } from "lucide-react";
-import Link from "next/link";
-import { useCallback, useState } from "react";
+import { ChevronLeft, ChevronRight, Quote } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { Testimonial } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-const metaById: Record<string, { initials: string; href: string }> = {
-  t1: { initials: "RA", href: "/godrej-safes" },
-  t2: { initials: "PT", href: "/office-sofas" },
-  t3: { initials: "SK", href: "/repair" },
-  t4: { initials: "BM", href: "/steel-daraz" },
-  t5: { initials: "NK", href: "/angle-racks" },
+const initialsById: Record<string, string> = {
+  t1: "RA",
+  t2: "PT",
+  t3: "SK",
+  t4: "BM",
+  t5: "NK",
 };
 
 /**
- * Stacked card deck testimonial slider:
- * - Displays one full testimonial prominently on top with the next two cards visibly
- *   stacked underneath for tactile depth
- * - Smooth animated deck rotation via Prev / Next buttons, indicator dots, or clicking a stacked card
+ * Interactive stacked testimonial card deck:
+ * - Centered heading and card deck with zero extra stat/link clutter
+ * - Smooth physical front-to-back & back-to-front card shuffle animation
  */
 export function Testimonials({ items }: { items: Testimonial[] }) {
   const [index, setIndex] = useState(0);
-  const [dir, setDir] = useState<1 | -1>(1);
+  const [flight, setFlight] = useState<{ dir: 1 | -1; cardIdx: number } | null>(null);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const count = items.length;
-  const next = useCallback(() => {
-    setDir(1);
-    setIndex((i) => (i + 1) % count);
-  }, [count]);
 
-  const prev = useCallback(() => {
-    setDir(-1);
-    setIndex((i) => (i - 1 + count) % count);
-  }, [count]);
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  const step = useCallback(
+    (dir: 1 | -1) => {
+      if (count <= 1 || flight) return;
+      if (dir === 1) {
+        // Front card lifts and glides out to the right, then tucks smoothly to the back of the stack
+        setFlight({ dir: 1, cardIdx: index });
+        timerRef.current = setTimeout(() => {
+          setIndex((i) => (i + 1) % count);
+          setFlight(null);
+        }, 230);
+      } else {
+        // Back card swings out from behind to the left, then lands cleanly on top of the deck
+        const incoming = (index - 1 + count) % count;
+        setFlight({ dir: -1, cardIdx: incoming });
+        timerRef.current = setTimeout(() => {
+          setIndex(incoming);
+          setFlight(null);
+        }, 230);
+      }
+    },
+    [count, flight, index],
+  );
+
+  const jumpTo = useCallback(
+    (target: number) => {
+      if (target === index || flight) return;
+      const dir: 1 | -1 = target > index ? 1 : -1;
+      setFlight({ dir, cardIdx: dir === 1 ? index : target });
+      timerRef.current = setTimeout(() => {
+        setIndex(target);
+        setFlight(null);
+      }, 220);
+    },
+    [flight, index],
+  );
 
   if (count === 0) return null;
 
-  const active = items[index];
-  const nextOne = items[(index + 1) % count];
-  const nextTwo = items[(index + 2) % count];
-
-  const getMeta = (t: Testimonial) =>
-    metaById[t.id] ?? {
-      initials: t.name
-        .split(" ")
-        .map((w) => w[0])
-        .join("")
-        .slice(0, 2)
-        .toUpperCase(),
-      href: "/bestsellers",
-    };
-
-  const activeMeta = getMeta(active);
+  const getInitials = (t: Testimonial) =>
+    initialsById[t.id] ??
+    t.name
+      .split(" ")
+      .map((w) => w[0])
+      .join("")
+      .slice(0, 2)
+      .toUpperCase();
 
   return (
     <section
       data-gsap-section="testimonials"
-      className="mt-16 border-y border-line bg-surface/70 py-16 md:mt-20 md:py-20"
+      className="mt-24 bg-canvas py-12 md:mt-28 md:py-16"
       aria-labelledby="reviews-title"
     >
       <div className="container-site">
-        <div className="grid gap-12 lg:grid-cols-12 lg:items-center">
-          {/* Left: Section Heading, Stats & Deck Controls */}
-          <div className="lg:col-span-5">
-            <div data-gsap-heading>
-              <h2 id="reviews-title" className="display-heading text-h2 text-ink">
-                Trusted by Institutions Across Nepal
-              </h2>
-              <p className="mt-2.5 text-[0.95rem] text-ink-2">
-                Feedback from banks, cooperatives, institutions, and corporate offices supplied and serviced by Global Trade Concern.
-              </p>
-            </div>
+        <div data-gsap-heading className="text-center">
+          <h2 id="reviews-title" className="display-heading text-h2 text-ink">
+            Trusted by Institutions Across Nepal
+          </h2>
+        </div>
 
-            <dl className="mt-8 grid grid-cols-3 gap-5 border-y border-line py-5">
-              {[
-                { count: 650, suffix: "+", display: "650+", label: "Offices & banks served" },
-                { count: 12000, suffix: "+", display: "12,000+", label: "Chairs & units repaired" },
-                { count: 98, suffix: "%", display: "98%", label: "On-time delivery" },
-              ].map(({ count: num, suffix, display, label }) => (
-                <div key={label}>
-                  <dt className="text-xs text-muted">{label}</dt>
-                  <dd
-                    data-gsap-count={num}
-                    data-gsap-suffix={suffix}
-                    className="display-heading mt-0.5 text-2xl tabular-nums text-cta md:text-[1.7rem]"
-                  >
-                    {display}
-                  </dd>
-                </div>
-              ))}
-            </dl>
+        {/* Centered Interactive Card Deck */}
+        <div className="mx-auto mt-10 max-w-3xl md:mt-12">
+          <div className="relative h-[340px] sm:h-[330px]">
+            {items.map((item, i) => {
+              const slot = (i - index + count) % count;
+              const isFlyingOut = flight?.dir === 1 && flight.cardIdx === i;
+              const isFlyingIn = flight?.dir === -1 && flight.cardIdx === i;
+              const isFront = slot === 0 && !isFlyingOut;
+              const isMiddle = slot === 1 || (flight?.dir === -1 && slot === 0);
+              const isBack = slot === 2;
 
-            {/* Slider Controls + Counter */}
-            <div className="mt-6 flex items-center justify-between gap-4">
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={prev}
-                  aria-label="Previous testimonial"
-                  className="grid h-11 w-11 place-items-center rounded-full border border-line bg-canvas text-ink transition-all hover:border-cta hover:bg-cta hover:text-white"
+              // Determine physical 3D deck transform for each card
+              let transformClass = "z-0 translate-y-11 scale-[0.87] opacity-0 pointer-events-none";
+              let surfaceClass = "border border-line bg-canvas text-ink shadow-none";
+
+              if (isFlyingOut) {
+                // Card sweeping off the front to tuck behind the deck
+                transformClass =
+                  "z-40 translate-x-24 -translate-y-4 rotate-[3.5deg] scale-[0.95] opacity-0 pointer-events-none sm:translate-x-36";
+                surfaceClass = "bg-chrome text-white shadow-[0_28px_60px_-20px_rgba(8,20,36,0.55)]";
+              } else if (isFlyingIn) {
+                // Card swinging out from the back to land on top of the deck
+                transformClass =
+                  "z-40 -translate-x-24 -translate-y-3 -rotate-[3deg] scale-[0.97] opacity-100 pointer-events-none sm:-translate-x-32";
+                surfaceClass = "bg-chrome text-white shadow-[0_28px_60px_-20px_rgba(8,20,36,0.55)]";
+              } else if (isFront) {
+                transformClass = "z-30 translate-x-0 translate-y-0 rotate-0 scale-100 opacity-100 cursor-pointer";
+                surfaceClass = "bg-chrome text-white shadow-[0_26px_54px_-22px_rgba(8,20,36,0.55)]";
+              } else if (slot === 1) {
+                // Immediately starts gliding upward into front position when front card flies out
+                transformClass =
+                  flight?.dir === 1
+                    ? "z-20 translate-y-1 scale-[0.99] opacity-100 cursor-pointer"
+                    : "z-20 translate-y-4 scale-[0.955] opacity-100 cursor-pointer hover:translate-y-3.5";
+                surfaceClass = "border border-line bg-canvas text-ink shadow-card";
+              } else if (isBack) {
+                transformClass =
+                  flight?.dir === 1
+                    ? "z-10 translate-y-5 scale-[0.94] opacity-95 pointer-events-none"
+                    : "z-10 translate-y-8 scale-[0.91] opacity-85 pointer-events-none";
+                surfaceClass = "border border-line bg-canvas text-ink shadow-xs";
+              } else if (isMiddle) {
+                transformClass = "z-20 translate-y-4 scale-[0.955] opacity-100 pointer-events-none";
+                surfaceClass = "border border-line bg-canvas text-ink shadow-card";
+              }
+
+              const showDarkStyle = isFront || isFlyingOut || isFlyingIn;
+
+              return (
+                <article
+                  key={item.id}
+                  aria-hidden={!isFront}
+                  onClick={() => {
+                    if (slot === 0 || slot === 1) step(1);
+                  }}
+                  className={cn(
+                    "absolute inset-x-0 top-0 flex h-[296px] flex-col justify-between rounded-2xl p-7 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform sm:h-[290px] sm:p-10",
+                    transformClass,
+                    surfaceClass,
+                  )}
                 >
-                  <ChevronLeft className="h-4 w-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={next}
-                  aria-label="Next testimonial"
-                  className="grid h-11 w-11 place-items-center rounded-full bg-cta text-white transition-all hover:bg-cta-hover"
-                >
-                  <ChevronRight className="h-4 w-4" />
-                </button>
-              </div>
-
-              <div className="flex items-center gap-3">
-                <div className="flex items-center gap-1.5" role="tablist" aria-label="Testimonials">
-                  {items.map((t, i) => (
-                    <button
-                      key={t.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={i === index}
-                      aria-label={`Testimonial ${i + 1}: ${t.name}`}
-                      onClick={() => {
-                        setDir(i >= index ? 1 : -1);
-                        setIndex(i);
-                      }}
-                      className={cn(
-                        "h-1.5 rounded-full transition-all duration-300",
-                        i === index ? "w-7 bg-cta" : "w-2 bg-ink/20 hover:bg-ink/45",
-                      )}
-                    />
-                  ))}
-                </div>
-                <span className="text-xs font-semibold tabular-nums text-muted">
-                  0{index + 1} / 0{count}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Right: Tactile Stacked Card Deck (1 Full Testimonial on Top + 2 Cards Peeking Behind) */}
-          <div className="relative pb-10 lg:col-span-7">
-            {/* Back Card #2 (Deepest in stack) */}
-            {count >= 3 && (
-              <div
-                aria-hidden
-                onClick={next}
-                className="pointer-events-auto absolute inset-x-7 bottom-0 top-9 cursor-pointer rounded-2xl border border-line bg-canvas/85 shadow-sm transition-transform duration-300 hover:translate-y-0.5"
-              >
-                <div className="flex h-full flex-col justify-end p-6 opacity-45">
-                  <p className="truncate text-xs font-medium text-muted">{nextTwo.name} · {nextTwo.location}</p>
-                </div>
-              </div>
-            )}
-
-            {/* Back Card #1 (Middle card peeking cleanly behind active card) */}
-            {count >= 2 && (
-              <div
-                aria-hidden
-                onClick={next}
-                className="pointer-events-auto absolute inset-x-3.5 bottom-4 top-4 cursor-pointer rounded-2xl border border-line bg-canvas shadow-card transition-transform duration-300 hover:translate-y-0.5"
-              >
-                <div className="flex h-full flex-col justify-end p-6 opacity-65">
-                  <p className="truncate text-xs font-medium text-ink-2">{nextOne.name} · {nextOne.location}</p>
-                </div>
-              </div>
-            )}
-
-            {/* Front Active Card — Full Testimonial */}
-            <div className="relative z-10 min-h-[300px] sm:min-h-[310px]">
-              <article
-                key={active.id}
-                className={cn(
-                  "flex min-h-[300px] flex-col justify-between rounded-2xl bg-chrome p-7 text-white shadow-[0_26px_54px_-22px_rgba(8,20,36,0.55)] sm:min-h-[310px] sm:p-10",
-                  dir === 1 ? "animate-card-next" : "animate-card-prev",
-                )}
-              >
-                <div>
-                  <Quote className="h-8 w-8 text-highlight" />
-                  <blockquote className="mt-5 text-[1.08rem] font-medium leading-relaxed text-white sm:text-[1.18rem]">
-                    &ldquo;{active.quote}&rdquo;
-                  </blockquote>
-                </div>
-
-                <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-white/15 pt-5">
-                  <div className="flex min-w-0 items-center gap-3">
-                    <span
-                      aria-hidden
-                      className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-highlight text-xs font-bold tracking-wider text-ink"
-                    >
-                      {activeMeta.initials}
-                    </span>
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-white">{active.name}</p>
-                      <p className="truncate text-xs text-white/85">{active.location}</p>
-                    </div>
+                  <div className={cn("transition-opacity duration-300", !showDarkStyle && "opacity-0")}>
+                    <Quote className="h-8 w-8 text-highlight" />
+                    <blockquote className="mt-5 text-[1.06rem] font-medium leading-relaxed text-white sm:text-[1.16rem]">
+                      &ldquo;{item.quote}&rdquo;
+                    </blockquote>
                   </div>
 
-                  {active.productName && (
-                    <Link
-                      href={activeMeta.href}
-                      className="inline-flex shrink-0 items-center gap-1 rounded-ctrl border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:border-highlight hover:bg-highlight hover:text-ink"
+                  <div
+                    className={cn(
+                      "flex items-center gap-3 pt-5 transition-colors duration-300",
+                      showDarkStyle ? "border-t border-white/15" : "border-t border-line/60 opacity-70",
+                    )}
+                  >
+                    <span
+                      aria-hidden
+                      className={cn(
+                        "grid h-10 w-10 shrink-0 place-items-center rounded-full text-xs font-bold tracking-wider",
+                        showDarkStyle ? "bg-highlight text-ink" : "bg-neutral-100 text-ink",
+                      )}
                     >
-                      {active.productName} <ArrowUpRight className="h-3.5 w-3.5" />
-                    </Link>
+                      {getInitials(item)}
+                    </span>
+                    <div className="min-w-0">
+                      <p className={cn("truncate text-sm font-semibold", showDarkStyle ? "text-white" : "text-ink")}>
+                        {item.name}
+                      </p>
+                      <p className={cn("truncate text-xs", showDarkStyle ? "text-white/80" : "text-muted")}>
+                        {item.location}
+                      </p>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+
+          {/* Centered Slider Controls + Dots */}
+          <div className="mt-4 flex items-center justify-center gap-5">
+            <button
+              type="button"
+              onClick={() => step(-1)}
+              aria-label="Previous testimonial"
+              className="grid h-10 w-10 place-items-center rounded-full border border-line bg-canvas text-ink transition-all hover:border-cta hover:bg-cta hover:text-white active:scale-95"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+
+            <div className="flex items-center gap-2" role="tablist" aria-label="Testimonials">
+              {items.map((t, i) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={i === index}
+                  aria-label={`Testimonial ${i + 1}: ${t.name}`}
+                  onClick={() => jumpTo(i)}
+                  className={cn(
+                    "h-1.5 rounded-full transition-all duration-300",
+                    i === index ? "w-7 bg-cta" : "w-2 bg-ink/20 hover:bg-ink/45",
                   )}
-                </div>
-              </article>
+                />
+              ))}
             </div>
+
+            <button
+              type="button"
+              onClick={() => step(1)}
+              aria-label="Next testimonial"
+              className="grid h-10 w-10 place-items-center rounded-full bg-cta text-white transition-all hover:bg-cta-hover active:scale-95"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
           </div>
         </div>
       </div>

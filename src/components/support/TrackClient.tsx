@@ -150,7 +150,7 @@ export function TrackClient() {
               <ul className="mt-4 divide-y divide-line">
                 {found.lines.map((l) => (
                   <li key={l.productId + (l.variantId ?? "")} className="flex items-center gap-4 py-3">
-                    <div className="relative h-14 w-20 shrink-0 overflow-hidden rounded-[4px] bg-[#ECEFF2]">
+                    <div className="relative h-14 w-20 shrink-0 overflow-hidden rounded-[4px] bg-[#F4F5F6]">
                       <Image src={l.image.src} alt={l.image.alt} fill sizes="80px" className="object-cover" />
                     </div>
                     <div className="min-w-0 flex-1">

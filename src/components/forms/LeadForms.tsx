@@ -50,10 +50,12 @@ const CATEGORY_BY_SLUG: Record<string, string> = {
 export function QuoteForm({
   defaultType = "business",
   mode = "quote",
+  hideHeader = false,
   className,
 }: {
   defaultType?: "home" | "business";
   mode?: "quote" | "custom" | "business";
+  hideHeader?: boolean;
   className?: string;
 }) {
   const sp = useSearchParams();
@@ -224,40 +226,40 @@ export function QuoteForm({
   return (
     <form
       onSubmit={handleSubmit(onSubmit)}
-      className={cn("rounded-card border border-line bg-canvas p-6 shadow-xs md:p-8", className)}
+      className={cn("rounded-card border border-line bg-canvas p-6 md:p-8", className)}
     >
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h3 className="display-heading text-xl text-ink">
-          {mode === "custom"
-            ? "Order Custom-Size Steel Daraz"
-            : "Ask for a Price Quote"}
-        </h3>
-        <div className="inline-flex rounded-ctrl border border-line bg-surface p-0.5 text-xs">
-          {(["business", "home"] as const).map((t) => (
-            <button
-              key={t}
-              type="button"
-              onClick={() => setValue("customerType", t)}
-              className={cn(
-                "rounded-[4px] px-3 py-1 font-medium transition-colors",
-                customerType === t ? "bg-cta text-white" : "text-ink-2 hover:text-ink",
-              )}
-            >
-              {t === "business" ? "Office / Business" : "Personal"}
-            </button>
-          ))}
+      {!hideHeader && (
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+          <h3 className="display-heading text-xl text-ink">
+            {mode === "custom" ? "Order Custom-Size Steel Daraz" : "Ask for a Price Quote"}
+          </h3>
+          <div className="inline-flex rounded-ctrl border border-line bg-surface p-0.5 text-xs">
+            {(["business", "home"] as const).map((t) => (
+              <button
+                key={t}
+                type="button"
+                onClick={() => setValue("customerType", t)}
+                className={cn(
+                  "rounded-[4px] px-3 py-1 font-medium transition-colors",
+                  customerType === t ? "bg-cta text-white" : "text-ink-2 hover:text-ink",
+                )}
+              >
+                {t === "business" ? "Office / Business" : "Personal"}
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Show attached cart items cleanly when coming from /cart */}
       {hydrated && fromCart && cartLines.length > 0 && (
-        <div className="mt-5 rounded-ctrl border border-accent/20 bg-accent-soft/50 p-4">
+        <div className="mb-5 rounded-ctrl border border-line bg-canvas p-4">
           <div className="flex items-center justify-between gap-2 text-xs">
             <span className="font-semibold text-ink">
               Attached from Cart ({cartLines.length} {cartLines.length === 1 ? "item" : "items"} ·{" "}
               {cartLines.reduce((n, l) => n + l.quantity, 0)} units)
             </span>
-            <Link href="/cart" className="font-semibold text-accent hover:underline">
+            <Link href="/cart" className="font-semibold text-ink hover:underline">
               Edit Cart
             </Link>
           </div>
@@ -275,15 +277,15 @@ export function QuoteForm({
         </div>
       )}
 
-      <div className="mt-6 grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="q-name" className="block text-xs font-semibold text-ink">
-            Contact Person Name *
+            Name *
           </label>
           <input
             id="q-name"
             {...register("name")}
-            placeholder="Full name"
+            placeholder="Your full name"
             className="mt-1.5 h-11 w-full rounded-ctrl border border-line bg-surface px-3.5 text-sm text-ink focus:border-ink focus:bg-white focus:outline-none"
           />
           {errors.name && <p className="mt-1 text-xs text-red-700">{errors.name.message}</p>}
@@ -291,7 +293,7 @@ export function QuoteForm({
 
         <div>
           <label htmlFor="q-phone" className="block text-xs font-semibold text-ink">
-            Phone / WhatsApp *
+            Contact *
           </label>
           <input
             id="q-phone"
@@ -302,43 +304,27 @@ export function QuoteForm({
           {errors.phone && <p className="mt-1 text-xs text-red-700">{errors.phone.message}</p>}
         </div>
 
-        {customerType === "business" && (
-          <>
-            <div>
-              <label htmlFor="q-company" className="block text-xs font-semibold text-ink">
-                Company / Organization / Bank Name
-              </label>
-              <input
-                id="q-company"
-                {...register("companyName")}
-                placeholder="e.g. Lalitpur Saving & Credit Cooperative"
-                className="mt-1.5 h-11 w-full rounded-ctrl border border-line bg-surface px-3.5 text-sm text-ink focus:border-ink focus:bg-white focus:outline-none"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="q-pan" className="block text-xs font-semibold text-ink">
-                PAN / VAT Number (optional)
-              </label>
-              <input
-                id="q-pan"
-                {...register("panVat")}
-                placeholder="9-digit PAN / VAT for formal invoice"
-                className="mt-1.5 h-11 w-full rounded-ctrl border border-line bg-surface px-3.5 text-sm text-ink focus:border-ink focus:bg-white focus:outline-none"
-              />
-            </div>
-          </>
-        )}
+        <div>
+          <label htmlFor="q-company" className="block text-xs font-semibold text-ink">
+            Organization
+          </label>
+          <input
+            id="q-company"
+            {...register("companyName")}
+            placeholder="Company, office, or bank (optional)"
+            className="mt-1.5 h-11 w-full rounded-ctrl border border-line bg-surface px-3.5 text-sm text-ink focus:border-ink focus:bg-white focus:outline-none"
+          />
+        </div>
 
         <div>
           <label htmlFor="q-email" className="block text-xs font-semibold text-ink">
-            Email (for PDF Quotation)
+            Email
           </label>
           <input
             id="q-email"
             type="email"
             {...register("email")}
-            placeholder="procurement@company.com.np"
+            placeholder="you@company.com.np"
             className="mt-1.5 h-11 w-full rounded-ctrl border border-line bg-surface px-3.5 text-sm text-ink focus:border-ink focus:bg-white focus:outline-none"
           />
           {errors.email && <p className="mt-1 text-xs text-red-700">{errors.email.message}</p>}
@@ -346,7 +332,7 @@ export function QuoteForm({
 
         <div>
           <label htmlFor="q-cat" className="block text-xs font-semibold text-ink">
-            Product / Supply Category *
+            Product *
           </label>
           <select
             id="q-cat"
@@ -382,27 +368,27 @@ export function QuoteForm({
                 <option>Advise me based on load</option>
               </select>
             </div>
-            <div>
+            <div className="sm:col-span-2">
               <label htmlFor="q-dims" className="block text-xs font-semibold text-ink">
-                Target Dimensions &amp; Quantity
+                Estimated Quantity &amp; Delivery Location
               </label>
               <input
                 id="q-dims"
                 {...register("dimensions")}
-                placeholder="e.g. 3ft × 6.5ft × 18in · 10 units · Dove Grey"
+                placeholder="e.g. 3ft × 6.5ft × 18in · 10 units · Lalitpur"
                 className="mt-1.5 h-11 w-full rounded-ctrl border border-line bg-surface px-3.5 text-sm text-ink focus:border-ink focus:bg-white focus:outline-none"
               />
             </div>
           </>
         ) : (
-          <div className="sm:col-span-2">
+          <div>
             <label htmlFor="q-qty" className="block text-xs font-semibold text-ink">
               Estimated Quantity &amp; Delivery Location
             </label>
             <input
               id="q-qty"
               {...register("quantity")}
-              placeholder="e.g. 25 NCE chairs + 6 Chandi filing cabinets · Lalitpur"
+              placeholder="e.g. 20 chairs · Lalitpur"
               className="mt-1.5 h-11 w-full rounded-ctrl border border-line bg-surface px-3.5 text-sm text-ink focus:border-ink focus:bg-white focus:outline-none"
             />
           </div>
@@ -416,7 +402,7 @@ export function QuoteForm({
             id="q-msg"
             rows={4}
             {...register("message")}
-            placeholder="Tell us the product names (Godrej, Chandi, KKS, chairs), quantity, color, or when you need delivery…"
+            placeholder="Product names, quantity, color, or preferred delivery date…"
             className="mt-1.5 w-full rounded-ctrl border border-line bg-surface p-3.5 text-sm text-ink focus:border-ink focus:bg-white focus:outline-none"
           />
           {errors.message && <p className="mt-1 text-xs text-red-700">{errors.message.message}</p>}
@@ -426,11 +412,11 @@ export function QuoteForm({
       <div className="mt-6 flex flex-wrap items-center gap-3">
         <button
           type="submit"
-          className="inline-flex h-12 items-center justify-center gap-2 rounded-ctrl bg-cta px-6 text-sm font-semibold text-white transition-all hover:-translate-y-0.5 hover:bg-cta-hover hover:shadow-[0_12px_24px_-10px_rgb(21_46_82/0.55)]"
+          className="inline-flex h-12 items-center justify-center gap-2 rounded-ctrl bg-cta px-6 text-sm font-semibold text-white transition-all hover:-translate-y-0.5 hover:bg-cta-hover hover:shadow-[0_12px_24px_-10px_rgb(15_35_64/0.6)]"
         >
           <Send className="h-4 w-4 text-highlight" /> Submit Quotation Request
         </button>
-        <span className="text-xs text-muted">VAT quotation delivered within 2–4 business hours (Sun–Fri).</span>
+        <span className="text-xs text-muted">VAT quotation sent within 2–4 working hours (Sun–Fri).</span>
       </div>
     </form>
   );
@@ -671,7 +657,7 @@ export function RepairBookingForm() {
                   key={addr.id}
                   type="button"
                   onClick={() => setValue("location", `${addr.area}, ${addr.district}`, { shouldDirty: true })}
-                  className="inline-flex items-center gap-1 rounded bg-accent-soft px-2 py-0.5 text-[11px] font-medium text-accent hover:bg-cta hover:text-white"
+                  className="inline-flex items-center gap-1 rounded bg-accent-soft px-2 py-0.5 text-[11px] font-medium text-ink hover:bg-cta hover:text-white"
                 >
                   <MapPin className="h-3 w-3" /> {addr.label}
                 </button>

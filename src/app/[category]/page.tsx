@@ -1,9 +1,7 @@
-import { FileText } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CatalogView } from "@/components/catalog/CatalogView";
-import { ButtonLink } from "@/components/ui/Button";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { getAllProductsFull, getCategories, getCategoryBySlug } from "@/lib/api";
 import type { Product } from "@/lib/types";
@@ -107,8 +105,7 @@ async function CategoryContent({ params }: { params: Promise<{ category: string 
   const title = virtual ? virtual.title : cat!.name;
   const description = virtual
     ? virtual.description
-    : `Quality ${cat!.name.toLowerCase()} supplied across Nepal. Ask for a unit or bulk price quote with VAT bill and Kathmandu Valley delivery.`;
-  const cutout = virtual ? virtual.cutout : { src: cat!.image.src, alt: cat!.image.alt };
+    : `Unit & bulk ${cat!.name.toLowerCase()} with VAT billing and Kathmandu Valley delivery.`;
   const items = virtual ? virtual.filter(allProducts) : allProducts.filter((p) => p.categorySlug === slug);
 
   return (
@@ -116,13 +113,8 @@ async function CategoryContent({ params }: { params: Promise<{ category: string 
       <PageHeader
         title={title}
         description={description}
-        cutout={cutout}
+        align="center"
         breadcrumbs={[{ label: "Home", href: "/" }, { label: title }]}
-        actions={
-          <ButtonLink href={`/quote?type=business&category=${encodeURIComponent(title)}`} size="sm">
-            <FileText className="h-3.5 w-3.5 text-highlight" /> Request for Quotation
-          </ButtonLink>
-        }
       />
       <CatalogView
         products={items}

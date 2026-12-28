@@ -31,25 +31,25 @@ export function ProductShowcase({ tabs }: { tabs: Tab[] }) {
         if (switched) {
           gsap.fromTo(
             cards,
-            { y: 16, opacity: 0 },
+            { y: 10, opacity: 0 },
             {
               y: 0,
               opacity: 1,
-              duration: 0.42,
-              stagger: 0.045,
-              ease: "power3.out",
+              duration: 0.3,
+              stagger: 0.025,
+              ease: "power2.out",
               clearProps: "transform,opacity",
             },
           );
         } else {
           gsap.from(cards, {
-            y: 22,
+            y: 12,
             opacity: 0,
-            duration: 0.58,
-            stagger: 0.055,
-            ease: "power3.out",
+            duration: 0.36,
+            stagger: 0.028,
+            ease: "power2.out",
             clearProps: "transform,opacity",
-            scrollTrigger: { trigger: grid, start: "top 86%", once: true },
+            scrollTrigger: { trigger: grid, start: "top 98%", once: true },
           });
         }
       });
@@ -58,44 +58,46 @@ export function ProductShowcase({ tabs }: { tabs: Tab[] }) {
   );
 
   return (
-    <section data-gsap-section="showcase" className="container-site mt-16 md:mt-20" aria-labelledby="showcase-title">
-      <div data-gsap-heading className="mb-7 flex flex-col gap-4 md:mb-9 md:flex-row md:items-end md:justify-between">
-        <div>
+    <section data-gsap-section="showcase" className="container-site mt-24 md:mt-28" aria-labelledby="showcase-title">
+      <div data-gsap-heading className="mb-8 md:mb-10">
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <h2 id="showcase-title" className="display-heading text-h2 font-medium text-ink">
             Best Sellers &amp; New Arrivals
           </h2>
-          <p className="mt-1.5 text-[0.95rem] text-ink-2">
-            Pick any product to ask for a price quote with Kathmandu Valley delivery.
-          </p>
-        </div>
 
-        <div className="flex flex-wrap items-center gap-3">
-          <div role="tablist" aria-label="Product collections" className="inline-flex rounded-ctrl border border-line bg-surface p-1">
-            {tabs.map((t) => (
-              <button
-                key={t.key}
-                role="tab"
-                id={`tab-${t.key}`}
-                aria-selected={t.key === active}
-                aria-controls={`panel-${t.key}`}
-                onClick={() => {
-                  if (t.key !== active) {
-                    setSwitched(true);
-                    setActive(t.key);
-                  }
-                }}
-                className={cn(
-                  "rounded-[4px] px-3.5 py-1.5 text-sm font-medium transition-all duration-200",
-                  t.key === active ? "bg-cta text-white shadow-xs" : "text-ink-2 hover:bg-white hover:text-ink",
-                )}
-              >
-                {t.label}
-              </button>
-            ))}
+          <div className="flex flex-wrap items-center justify-between gap-x-7 gap-y-3 lg:justify-end">
+            <div role="tablist" aria-label="Product collections" className="flex flex-wrap items-center gap-6">
+              {tabs.map((t) => {
+                const isActive = t.key === active;
+                return (
+                  <button
+                    key={t.key}
+                    role="tab"
+                    id={`tab-${t.key}`}
+                    aria-selected={isActive}
+                    aria-controls={`panel-${t.key}`}
+                    onClick={() => {
+                      if (t.key !== active) {
+                        setSwitched(true);
+                        setActive(t.key);
+                      }
+                    }}
+                    className={cn(
+                      "relative pb-1.5 text-sm transition-colors duration-200",
+                      isActive
+                        ? "font-semibold text-ink after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:bg-ink"
+                        : "font-medium text-muted hover:text-ink",
+                    )}
+                  >
+                    {t.label}
+                  </button>
+                );
+              })}
+            </div>
+            <Link href={tab.href} className="inline-flex items-center gap-1 pb-1.5 text-sm font-medium text-ink hover:opacity-75">
+              View All <ArrowRight className="h-4 w-4" />
+            </Link>
           </div>
-          <Link href={tab.href} className="inline-flex items-center gap-1 text-sm font-medium text-accent hover:underline underline-offset-4">
-            View All <ArrowRight className="h-4 w-4" />
-          </Link>
         </div>
       </div>
 
@@ -104,7 +106,7 @@ export function ProductShowcase({ tabs }: { tabs: Tab[] }) {
         id={`panel-${tab.key}`}
         role="tabpanel"
         aria-labelledby={`tab-${tab.key}`}
-        className="-mx-2.5 grid grid-cols-1 gap-x-3 gap-y-5 sm:grid-cols-2 lg:grid-cols-4"
+        className="-mx-2.5 grid grid-cols-1 gap-x-5 gap-y-9 sm:grid-cols-2 lg:grid-cols-4"
       >
         {tab.products.slice(0, 8).map((p, i) => (
           <ProductCard key={`${active}-${p.id}`} product={p} priority={i < 4} />

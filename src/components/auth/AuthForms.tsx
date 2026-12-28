@@ -34,7 +34,7 @@ function AuthSplitShell({
 }: AuthSplitShellProps) {
   return (
     <div className="grid min-h-svh w-full bg-canvas lg:grid-cols-2">
-      {/* Left 50%: Full-bleed Photo with Clean Logo, Heading & Subheading Only */}
+      {/* Left 50%: Crisp Un-tinted Full-Bleed Photo + Frosted Blur on Lower Text Only */}
       <aside className="relative hidden overflow-hidden bg-chrome text-white lg:sticky lg:top-0 lg:flex lg:h-svh lg:flex-col lg:justify-between">
         <Image
           src={imageSrc}
@@ -44,7 +44,6 @@ function AuthSplitShell({
           sizes="50vw"
           className="object-cover object-center"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#071426]/92 via-[#0e2444]/55 to-[#071426]/65" />
 
         <div className="relative z-10 p-10 xl:p-12">
           <Link href="/" className="group inline-flex items-center gap-3">
@@ -57,17 +56,23 @@ function AuthSplitShell({
                 className="h-8 w-auto object-contain"
               />
             </span>
-            <span className="display-heading text-sm font-semibold tracking-[0.14em] text-white">
+            <span className="display-heading text-sm font-semibold tracking-[0.14em] text-white drop-shadow-[0_1px_6px_rgba(0,0,0,0.5)]">
               GLOBAL TRADE CONCERN
             </span>
           </Link>
         </div>
 
+        {/* Smooth feathered blur & contrast fade at bottom only — zero sharp edge */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-[44%] bg-gradient-to-t from-black/65 via-black/30 to-transparent backdrop-blur-md [mask-image:linear-gradient(to_top,black_52%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_top,black_52%,transparent_100%)]"
+        />
+
         <div className="relative z-10 p-10 xl:p-12">
           <h2 className="display-heading max-w-md text-3xl font-medium leading-[1.15] tracking-tight text-white xl:text-[2.25rem]">
             {visualTitle}
           </h2>
-          <p className="mt-3 max-w-md text-sm leading-relaxed text-white/80">{visualSubtitle}</p>
+          <p className="mt-3 max-w-md text-sm leading-relaxed text-white/90">{visualSubtitle}</p>
         </div>
       </aside>
 
@@ -75,9 +80,9 @@ function AuthSplitShell({
       <div className="relative flex min-h-svh flex-col justify-center bg-canvas px-6 py-16 sm:px-10 md:px-14">
         <Link
           href="/"
-          className="absolute left-6 top-6 inline-flex items-center gap-1.5 text-xs font-medium text-muted transition-colors hover:text-ink sm:left-10 sm:top-8"
+          className="group absolute left-6 top-6 inline-flex items-center gap-2 text-sm font-medium text-ink-2 transition-colors hover:text-ink sm:left-10 sm:top-8"
         >
-          <ArrowLeft className="h-3.5 w-3.5" />
+          <ArrowLeft className="h-4 w-4 transition-transform duration-200 group-hover:-translate-x-0.5" />
           <span>Back</span>
         </Link>
 
@@ -209,7 +214,7 @@ export function LoginClient({ defaultPortal = "client" }: { defaultPortal?: "cli
             <label htmlFor="login-pw" className="block text-xs font-medium text-ink">
               Password
             </label>
-            <Link href="/forgot-password" className="text-xs font-medium text-accent hover:text-ink hover:underline">
+            <Link href="/forgot-password" className="text-xs font-medium text-ink hover:underline">
               Forgot password?
             </Link>
           </div>
@@ -696,7 +701,7 @@ export function ForgotPasswordClient() {
                 <button
                   type="button"
                   onClick={() => issueCode(targetId)}
-                  className="text-xs font-medium text-accent hover:underline"
+                  className="text-xs font-medium text-ink hover:underline"
                 >
                   Resend
                 </button>

@@ -32,7 +32,7 @@ export function FaqAccordion({ items }: { items: FaqItem[] }) {
                     <button
                       onClick={() => setOpenIdx(open ? null : idx)}
                       aria-expanded={open}
-                      className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm font-semibold text-ink transition-colors hover:bg-surface/60"
+                      className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm font-semibold text-ink transition-colors hover:bg-neutral-100/70"
                     >
                       <span>{item.q}</span>
                       <ChevronDown className={cn("h-4 w-4 shrink-0 text-muted transition-transform duration-200", open && "rotate-180 text-ink")} />

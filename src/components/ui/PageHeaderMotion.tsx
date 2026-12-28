@@ -17,22 +17,21 @@ export function PageHeaderMotion({ children, className }: { children: ReactNode;
         const cutout = el.querySelectorAll("[data-ph-cutout]");
         if (text.length) {
           gsap.from(text, {
-            y: 16,
+            y: 10,
             opacity: 0,
-            duration: 0.55,
-            stagger: 0.07,
-            ease: "power3.out",
+            duration: 0.36,
+            stagger: 0.04,
+            ease: "power2.out",
             clearProps: "transform,opacity",
           });
         }
         if (cutout.length) {
           gsap.from(cutout, {
-            x: 24,
+            x: 14,
             opacity: 0,
-            scale: 0.96,
-            duration: 0.7,
-            delay: 0.08,
-            ease: "power3.out",
+            scale: 0.98,
+            duration: 0.42,
+            ease: "power2.out",
             clearProps: "transform,opacity",
           });
         }

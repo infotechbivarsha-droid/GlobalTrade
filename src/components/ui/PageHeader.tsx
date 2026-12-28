@@ -17,6 +17,7 @@ export function PageHeader({
   image,
   cutout,
   compact = false,
+  align = "left",
   tone = "light",
   className,
 }: {
@@ -27,6 +28,7 @@ export function PageHeader({
   image?: { src: string; alt: string };
   cutout?: { src: string; alt: string };
   compact?: boolean;
+  align?: "left" | "center";
   tone?: "light" | "navy" | "photo";
   className?: string;
 }) {
@@ -76,25 +78,32 @@ export function PageHeader({
   if (cutout) {
     return (
       <section className={cn("border-b border-line bg-canvas", className)}>
-        <PageHeaderMotion className="container-site py-4 md:py-5">
-          <div className="grid items-center gap-6 lg:grid-cols-12 lg:px-14">
-            <div className="lg:col-span-7">
-              {breadcrumbs && <Breadcrumbs items={breadcrumbs} tone="light" className="mb-2" />}
-              <h1 data-ph-text className="display-heading text-h2 text-ink md:text-[2.2rem]">{title}</h1>
+        <PageHeaderMotion className="container-site py-3.5 md:py-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="min-w-0">
+              {breadcrumbs && <Breadcrumbs items={breadcrumbs} tone="light" className="mb-1" />}
+              <h1 data-ph-text className="display-heading text-2xl font-medium text-ink md:text-[1.85rem] md:leading-tight">
+                {title}
+              </h1>
               {description && (
-                <p data-ph-text className="mt-1.5 max-w-lg text-sm leading-relaxed text-ink-2">{description}</p>
+                <p data-ph-text className="mt-1 max-w-xl text-sm text-ink-2">
+                  {description}
+                </p>
               )}
-              {actions && <div data-ph-text className="mt-4 flex flex-wrap gap-3">{actions}</div>}
             </div>
-            <div data-ph-cutout className="relative mx-auto h-28 w-full max-w-xs sm:h-36 lg:col-span-5 lg:ml-auto lg:mr-0 lg:h-40 lg:max-w-[360px]">
-              <Image
-                src={cutout.src}
-                alt={cutout.alt}
-                fill
-                priority
-                sizes="(min-width: 1024px) 360px, 75vw"
-                className="object-contain object-center mix-blend-multiply lg:object-right"
-              />
+
+            <div className="flex shrink-0 items-center gap-4">
+              {actions && <div data-ph-text className="flex flex-wrap gap-2.5">{actions}</div>}
+              <div data-ph-cutout className="relative hidden h-16 w-24 shrink-0 sm:block md:h-20 md:w-28">
+                <Image
+                  src={cutout.src}
+                  alt={cutout.alt}
+                  fill
+                  priority
+                  sizes="112px"
+                  className="object-contain object-right mix-blend-multiply"
+                />
+              </div>
             </div>
           </div>
         </PageHeaderMotion>
@@ -103,13 +112,22 @@ export function PageHeader({
   }
 
   return (
-    <section className={cn("border-b border-line bg-band/70", className)}>
-      <div className="container-site py-8 md:py-11">
-        {breadcrumbs && <Breadcrumbs items={breadcrumbs} tone="light" className="mb-3.5" />}
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-          <div className="max-w-2xl">
-            <h1 className="display-heading text-h2 text-ink md:text-[2.25rem]">{title}</h1>
-            {description && <p className="mt-2 max-w-xl text-[0.95rem] leading-relaxed text-ink-2">{description}</p>}
+    <section className={cn("bg-canvas", className)}>
+      <div className="container-site pb-3 pt-4 md:pb-4 md:pt-5">
+        {breadcrumbs && <Breadcrumbs items={breadcrumbs} tone="light" className="mb-2" />}
+        <div
+          className={cn(
+            "flex flex-col gap-3",
+            align === "center" ? "items-center text-center" : "lg:flex-row lg:items-end lg:justify-between",
+          )}
+        >
+          <div className={cn("max-w-2xl", align === "center" && "mx-auto")}>
+            <h1 className="display-heading text-2xl font-medium text-ink md:text-[2rem]">{title}</h1>
+            {description && (
+              <p className={cn("mt-1 max-w-xl text-sm leading-relaxed text-ink-2", align === "center" && "mx-auto")}>
+                {description}
+              </p>
+            )}
           </div>
           {actions && <div className="flex flex-wrap gap-3">{actions}</div>}
         </div>

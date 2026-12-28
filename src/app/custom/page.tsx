@@ -122,7 +122,7 @@ export default async function CustomPage() {
         {customisable.items.length > 0 && (
           <div className="mt-16 border-t border-line pt-14">
             <h2 className="display-heading mb-6 text-h2 text-ink">Popular Customisable Steel Units</h2>
-            <div className="-mx-2.5 grid grid-cols-1 gap-x-3 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="-mx-2.5 grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
               {customisable.items.map((p) => (
                 <ProductCard key={p.id} product={p} />
               ))}

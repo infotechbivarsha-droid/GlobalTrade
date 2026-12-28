@@ -14,9 +14,9 @@ export function ShowroomSection() {
   const [view, setView] = useState<"map" | "photo">("map");
 
   return (
-    <section data-gsap-section="showroom" className="container-site my-16 md:my-20" aria-labelledby="visit-title">
-      <div data-gsap-fade className="group/showroom grid overflow-hidden rounded-card border border-line bg-band transition-shadow duration-300 hover:shadow-card lg:grid-cols-12">
-        <div className="relative min-h-[340px] overflow-hidden bg-surface lg:col-span-6 lg:min-h-[400px]">
+    <section data-gsap-section="showroom" className="container-site my-24 md:my-28" aria-labelledby="visit-title">
+      <div data-gsap-fade className="group/showroom grid overflow-hidden rounded-card border border-line bg-canvas transition-shadow duration-300 hover:shadow-card lg:grid-cols-12">
+        <div className="relative min-h-[340px] overflow-hidden bg-canvas lg:col-span-6 lg:min-h-[400px]">
           {view === "map" ? (
             <iframe
               title={`${site.name} Showroom Map — ${site.address.street}`}
@@ -78,7 +78,7 @@ export function ShowroomSection() {
                 href={site.address.mapUrl}
                 target="_blank"
                 rel="noopener"
-                className="inline-flex items-center gap-0.5 text-xs font-semibold text-ink underline underline-offset-4 hover:text-accent-mid"
+                className="inline-flex items-center gap-0.5 text-xs font-semibold text-ink underline underline-offset-4 hover:opacity-75"
               >
                 Directions <ArrowUpRight className="h-3.5 w-3.5" />
               </a>

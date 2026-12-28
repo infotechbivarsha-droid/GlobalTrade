@@ -49,7 +49,7 @@ export function CartPageClient({ recommended }: { recommended: ProductSummary[] 
         <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
           {/* Cart Items */}
           <div className="lg:col-span-8">
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-ctrl border border-line bg-accent-soft px-4 py-3 text-xs font-medium text-ink">
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-ctrl border border-line bg-canvas px-4 py-3 text-xs font-medium text-ink">
               <span className="inline-flex items-center gap-2">
                 <Truck className="h-4 w-4 shrink-0 text-ink" />
                 Free delivery &amp; installation inside Kathmandu Valley on institutional orders.
@@ -64,7 +64,7 @@ export function CartPageClient({ recommended }: { recommended: ProductSummary[] 
                 <div key={l.productId + (l.variantId ?? "")} className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
                   <Link
                     href={`/product/${l.slug}`}
-                    className="relative aspect-[3/2] w-full shrink-0 overflow-hidden rounded-[6px] bg-[#ECEFF2] sm:w-36"
+                    className="relative aspect-[3/2] w-full shrink-0 overflow-hidden rounded-[6px] bg-[#F4F5F6] sm:w-36"
                   >
                     <Image src={l.image.src} alt={l.image.alt} fill sizes="160px" className="object-cover" />
                   </Link>
@@ -126,7 +126,7 @@ export function CartPageClient({ recommended }: { recommended: ProductSummary[] 
               </div>
               <div className="flex justify-between">
                 <dt className="text-ink-2">Pricing</dt>
-                <dd className="font-semibold text-accent">VAT Quotation</dd>
+                <dd className="font-semibold text-ink">VAT Quotation</dd>
               </div>
             </dl>
 
@@ -162,7 +162,7 @@ export function CartPageClient({ recommended }: { recommended: ProductSummary[] 
       {recommended.length > 0 && (
         <section className="mt-16 border-t border-line pt-12">
           <h2 className="display-heading mb-6 text-h2 text-ink">Frequently Quoted Together</h2>
-          <div className="-mx-2.5 grid grid-cols-1 gap-x-3 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="-mx-2.5 grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
             {recommended.slice(0, 4).map((p) => (
               <ProductCard key={p.id} product={p} />
             ))}

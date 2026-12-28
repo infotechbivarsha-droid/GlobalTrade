@@ -88,7 +88,7 @@ export function WishlistClient({ allProducts }: { allProducts: ProductSummary[] 
             </div>
           </div>
 
-          <div className="-mx-2.5 grid grid-cols-1 gap-x-3 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="-mx-2.5 grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
             {saved.map((p) => (
               <ProductCard key={p.id} product={p} />
             ))}
@@ -98,7 +98,7 @@ export function WishlistClient({ allProducts }: { allProducts: ProductSummary[] 
 
       <section className="mt-16 border-t border-line pt-12">
         <h2 className="display-heading mb-6 text-h2 text-ink">Popular at Global Trade Concern</h2>
-        <div className="-mx-2.5 grid grid-cols-1 gap-x-3 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="-mx-2.5 grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
           {allProducts.slice(0, 4).map((p) => (
             <ProductCard key={p.id} product={p} />
           ))}

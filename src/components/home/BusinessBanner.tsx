@@ -12,8 +12,8 @@ const sectors = [
 
 export function BusinessBanner() {
   return (
-    <section data-gsap-section="business" className="container-site mt-16 md:mt-20" aria-labelledby="biz-title">
-      <div data-gsap-fade className="group/biz relative flex min-h-[340px] items-center overflow-hidden rounded-card bg-chrome text-white transition-shadow duration-500 hover:shadow-float md:min-h-[410px]">
+    <section data-gsap-section="business" className="container-site mt-24 md:mt-28" aria-labelledby="biz-title">
+      <div data-gsap-fade className="group/biz relative flex min-h-[340px] items-center overflow-hidden rounded-card bg-neutral-950 text-white transition-shadow duration-500 hover:shadow-float md:min-h-[410px]">
         <span data-gsap-parallax className="pointer-events-none absolute -inset-y-8 inset-x-0 block will-change-transform">
           <Image
             src={IMAGES.business.src}
@@ -23,7 +23,7 @@ export function BusinessBanner() {
             className="object-cover object-center transition-transform duration-1000 ease-out-soft group-hover/biz:scale-[1.03]"
           />
         </span>
-        <div className="absolute inset-0 bg-gradient-to-r from-chrome/92 via-chrome/72 to-chrome/35" />
+        <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/52 to-black/15" />
 
         <div className="relative grid w-full gap-8 p-8 md:p-14 lg:grid-cols-12 lg:items-center lg:p-16">
           <div className="lg:col-span-7">

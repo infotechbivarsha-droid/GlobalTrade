@@ -45,7 +45,7 @@ export function CartDrawer() {
               </p>
             )}
           </div>
-          <button type="button" onClick={close} aria-label="Close cart" className="rounded-ctrl p-2 hover:bg-surface">
+          <button type="button" onClick={close} aria-label="Close cart" className="rounded-ctrl p-2 hover:bg-neutral-100">
             <X className="h-5 w-5" />
           </button>
         </div>
@@ -63,13 +63,13 @@ export function CartDrawer() {
           </div>
         ) : (
           <>
-            <div className="mx-5 mt-4 flex items-center gap-2.5 rounded-ctrl bg-accent-soft px-3.5 py-2.5 text-xs font-medium text-accent">
+            <div className="mx-5 mt-4 flex items-center gap-2.5 rounded-ctrl border border-line bg-canvas px-3.5 py-2.5 text-xs font-medium text-ink">
               <Truck className="h-4 w-4 shrink-0" /> Free delivery &amp; installation inside Kathmandu Valley
             </div>
             <ul className="flex-1 divide-y divide-line overflow-y-auto px-5">
               {lines.map((l) => (
                 <li key={l.productId + (l.variantId ?? "")} className="flex gap-4 py-4">
-                  <div className="relative h-20 w-24 shrink-0 overflow-hidden rounded-[6px] bg-[#ECEFF2]">
+                  <div className="relative h-20 w-24 shrink-0 overflow-hidden rounded-[6px] bg-[#F4F5F6]">
                     <Image src={l.image.src} alt={l.image.alt} fill sizes="80px" className="object-cover" />
                   </div>
                   <div className="flex flex-1 flex-col">

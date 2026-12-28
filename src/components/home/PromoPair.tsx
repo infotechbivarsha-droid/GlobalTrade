@@ -22,8 +22,8 @@ const cards = [
 
 export function PromoPair() {
   return (
-    <section data-gsap-section="promo" aria-label="Repair maintenance and custom steel fabrication" className="container-site mt-16 md:mt-20">
-      <div className="grid gap-5 md:grid-cols-2">
+    <section data-gsap-section="promo" aria-label="Repair maintenance and custom steel fabrication" className="container-site mt-24 md:mt-28">
+      <div className="grid gap-6 md:grid-cols-2">
         {cards.map((c) => (
           <Link
             key={c.title}

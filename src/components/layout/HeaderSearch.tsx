@@ -218,7 +218,7 @@ export function HeaderSearch({
               setActiveIdx(-1);
               inputRef.current?.focus();
             }}
-            className="absolute right-11 top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center rounded-full text-muted transition-colors hover:bg-surface hover:text-ink"
+            className="absolute right-11 top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center rounded-full text-muted transition-colors hover:bg-neutral-100 hover:text-ink"
           >
             <X className="h-3.5 w-3.5" />
           </button>
@@ -308,7 +308,7 @@ export function HeaderSearch({
                       key={c.id}
                       href={`/${c.slug}`}
                       onClick={() => setOpen(false)}
-                      className="group flex flex-col items-center rounded-ctrl p-2 text-center transition-colors hover:bg-surface"
+                      className="group flex flex-col items-center rounded-ctrl p-2 text-center transition-colors hover:bg-neutral-100"
                     >
                       <span className="relative h-12 w-full">
                         <Image src={c.image.src} alt="" fill sizes="80px" className="object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-105" />
@@ -336,8 +336,8 @@ export function HeaderSearch({
                           href={`/${c.slug}`}
                           onClick={() => setOpen(false)}
                           className={cn(
-                            "flex items-center justify-between rounded-ctrl px-2 py-2 text-sm transition-colors hover:bg-surface",
-                            activeIdx === i && "bg-surface",
+                            "flex items-center justify-between rounded-ctrl px-2 py-2 text-sm transition-colors hover:bg-neutral-100",
+                            activeIdx === i && "bg-neutral-100",
                           )}
                         >
                           <span className="flex items-center gap-3">
@@ -366,18 +366,18 @@ export function HeaderSearch({
                             href={`/product/${p.slug}`}
                             onClick={() => setOpen(false)}
                             className={cn(
-                              "group flex items-center gap-3 rounded-ctrl px-2 py-2 transition-colors hover:bg-surface",
-                              activeIdx === flatIndex && "bg-surface",
+                              "group flex items-center gap-3 rounded-ctrl px-2 py-2 transition-colors hover:bg-neutral-100",
+                              activeIdx === flatIndex && "bg-neutral-100",
                             )}
                           >
                             <span className="relative h-11 w-14 shrink-0 overflow-hidden rounded bg-surface">
                               <Image src={p.images[0].src} alt="" fill sizes="56px" className="object-cover" />
                             </span>
                             <span className="min-w-0 flex-1">
-                              <span className="block truncate text-sm font-medium text-ink group-hover:text-accent-mid">{p.name}</span>
+                              <span className="block truncate text-sm font-medium text-ink">{p.name}</span>
                               <span className="block truncate text-xs text-muted">{p.subtitle}</span>
                             </span>
-                            <span className="shrink-0 rounded bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-accent">
+                            <span className="shrink-0 rounded bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-ink">
                               Request
                             </span>
                           </Link>
@@ -391,7 +391,7 @@ export function HeaderSearch({
               <Link
                 href={`/search?q=${encodeURIComponent(query.trim())}`}
                 onClick={() => setOpen(false)}
-                className="flex items-center justify-between bg-surface/70 px-5 py-3 text-xs font-semibold text-ink transition-colors hover:bg-surface"
+                className="flex items-center justify-between bg-surface/70 px-5 py-3 text-xs font-semibold text-ink transition-colors hover:bg-neutral-100"
               >
                 <span>View all results for &ldquo;{query.trim()}&rdquo;</span>
                 <ArrowRight className="h-3.5 w-3.5" />

@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  ArrowLeft,
   Building2,
   CalendarDays,
   ChevronDown,
@@ -38,6 +39,9 @@ const socials = [
   { Icon: TikTokIcon, href: site.social.tiktok, label: "TikTok" },
 ];
 
+/** Conversion funnel routes that use the focused slim 1-row (68px) navbar */
+const COMPACT_HEADER_ROUTES = ["/quote", "/checkout", "/order-success"];
+
 /**
  * Clean 2-row storefront header:
  * - Row 0: Minimal 1-line top bar (Socials left · B2B tagline centered · Showroom + Phone right)
@@ -53,7 +57,6 @@ export function Header({ searchData }: { searchData: SearchData }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const accountRef = useRef<HTMLDivElement>(null);
-  const accountHoverAt = useRef<number>(0);
   const hydrated = useHydrated();
   const cartCount = useCart((s) => s.lines.reduce((n, l) => n + l.quantity, 0));
   const openCart = useCart((s) => s.open);
@@ -62,6 +65,8 @@ export function Header({ searchData }: { searchData: SearchData }) {
   const logout = useAuth((s) => s.logout);
   const showToast = useToast((s) => s.show);
   const isStaff = authUser?.role === "admin" || authUser?.role === "staff";
+  const isCompact = COMPACT_HEADER_ROUTES.some((route) => pathname === route || pathname.startsWith(`${route}/`));
+  const isDarkBar = !isCompact && scrolled;
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY >= 40);
@@ -111,6 +116,7 @@ export function Header({ searchData }: { searchData: SearchData }) {
     pathname && pathname !== "/" && !pathname.startsWith("/login") && !pathname.startsWith("/register") && !pathname.startsWith("/forgot-password")
       ? `?next=${encodeURIComponent(pathname)}`
       : "";
+  const accountHref = hydrated && authUser ? (isStaff ? "/admin" : "/account") : `/login${nextParam}`;
 
   return (
     <>
@@ -121,63 +127,70 @@ export function Header({ searchData }: { searchData: SearchData }) {
         Skip to content
       </a>
 
-      {/* Row 0: Clean 1-line announcement bar (Socials · Tagline · Imadol · Phone) */}
-      <div className="bg-chrome text-white">
-        <div className="container-site flex h-[38px] items-center justify-center text-xs md:grid md:grid-cols-[1fr_auto_1fr] md:gap-4">
-          <div className="hidden items-center gap-3.5 justify-self-start md:flex" aria-label="Social media">
-            {socials.map(({ Icon, href, label }) => (
-              <a
-                key={label}
-                href={href}
-                target="_blank"
-                rel="noopener"
-                aria-label={label}
-                className="text-white/80 transition-all duration-200 hover:-translate-y-0.5 hover:text-highlight"
-              >
-                <Icon className="h-[18px] w-[18px]" />
+      {/* Row 0: Clean 1-line announcement bar (browsing pages only) */}
+      {!isCompact && (
+        <div className="bg-chrome text-white">
+          <div className="container-site flex h-[38px] items-center justify-center text-xs md:grid md:grid-cols-[1fr_auto_1fr] md:gap-4">
+            <div className="hidden items-center gap-3.5 justify-self-start md:flex" aria-label="Social media">
+              {socials.map(({ Icon, href, label }) => (
+                <a
+                  key={label}
+                  href={href}
+                  target="_blank"
+                  rel="noopener"
+                  aria-label={label}
+                  className="text-white/80 transition-all duration-200 hover:-translate-y-0.5 hover:text-highlight"
+                >
+                  <Icon className="h-[18px] w-[18px]" />
+                </a>
+              ))}
+            </div>
+
+            <p className="hidden justify-self-center whitespace-nowrap text-center text-white/90 md:block">
+              Office Steel Furniture, Chairs &amp; Godrej Safes
+              <span className="mx-2 hidden text-white/35 lg:inline">·</span>
+              <span className="hidden text-white/75 lg:inline">VAT Bill &amp; Kathmandu Valley Delivery</span>
+            </p>
+
+            <p className="text-center text-white/90 md:hidden">
+              Steel Furniture, Office Chairs &amp; Godrej Safes
+            </p>
+
+            <div className="hidden items-center gap-3.5 justify-self-end whitespace-nowrap text-white/85 md:flex">
+              <Link href="/visit" className="inline-flex items-center gap-1.5 whitespace-nowrap transition-colors hover:text-white">
+                <MapPin className="h-3.5 w-3.5 shrink-0 text-highlight" /> Imadol
+              </Link>
+              <span className="h-3 w-px bg-white/20" aria-hidden />
+              <a href={site.phoneHref} className="inline-flex items-center gap-1.5 whitespace-nowrap transition-colors hover:text-white">
+                <Phone className="h-3.5 w-3.5 shrink-0 text-highlight" /> {site.phone}
               </a>
-            ))}
-          </div>
-
-          <p className="hidden justify-self-center whitespace-nowrap text-center text-white/90 md:block">
-            Office Steel Furniture, Chairs &amp; Godrej Safes
-            <span className="mx-2 hidden text-white/35 lg:inline">·</span>
-            <span className="hidden text-white/75 lg:inline">VAT Bill &amp; Kathmandu Valley Delivery</span>
-          </p>
-
-          <p className="text-center text-white/90 md:hidden">
-            Steel Furniture, Office Chairs &amp; Godrej Safes
-          </p>
-
-          <div className="hidden items-center gap-3.5 justify-self-end whitespace-nowrap text-white/85 md:flex">
-            <Link href="/visit" className="inline-flex items-center gap-1.5 whitespace-nowrap transition-colors hover:text-white">
-              <MapPin className="h-3.5 w-3.5 shrink-0 text-highlight" /> Imadol
-            </Link>
-            <span className="h-3 w-px bg-white/20" aria-hidden />
-            <a href={site.phoneHref} className="inline-flex items-center gap-1.5 whitespace-nowrap transition-colors hover:text-white">
-              <Phone className="h-3.5 w-3.5 shrink-0 text-highlight" /> {site.phone}
-            </a>
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
-      {/* Main sticky header — crisp white at top, smoothly turns Classic Navy when sticky activates */}
+      {/* Main sticky header — full browsing bar turns Deep Navy on scroll; task pages stay a calm slim white row */}
       <header
         className={cn(
           "sticky top-0 z-50 transition-[background-color,color,box-shadow] duration-300",
-          scrolled
+          isDarkBar
             ? "bg-chrome text-white shadow-[0_14px_34px_-12px_rgb(3_10_20/0.65)]"
-            : "border-b border-line bg-canvas text-ink",
+            : cn("border-b border-line bg-canvas text-ink", scrolled && "shadow-xs"),
         )}
         onMouseLeave={scheduleClose}
       >
-        {/* Row 1: Logo · White Search Bar · Sign In · Wishlist · Cart · Request for Quotation */}
-        <div className="container-site grid h-[68px] grid-cols-[auto_1fr_auto] items-center gap-3 lg:grid-cols-[auto_minmax(0,26rem)_auto] lg:gap-4 xl:grid-cols-[1fr_minmax(0,28rem)_1fr] xl:gap-5">
+        {/* Row 1: Logo · Search (or slim task links) · Account · Saved · Cart · Request for Quotation */}
+        <div
+          className={cn(
+            "container-site grid h-[68px] grid-cols-[auto_1fr_auto] items-center gap-3 lg:gap-4 xl:gap-5",
+            !isCompact && "lg:grid-cols-[auto_minmax(0,26rem)_auto] xl:grid-cols-[1fr_minmax(0,28rem)_1fr]",
+          )}
+        >
           <div className="flex items-center gap-2">
             <button
               className={cn(
                 "-ml-2 rounded-ctrl p-2 transition-colors lg:hidden",
-                scrolled ? "text-white hover:bg-white/10" : "text-ink hover:bg-surface",
+                isDarkBar ? "text-white hover:bg-white/10" : "text-ink hover:bg-neutral-100",
               )}
               aria-label="Open menu"
               onClick={() => setMobileOpen(true)}
@@ -185,61 +198,76 @@ export function Header({ searchData }: { searchData: SearchData }) {
               <Menu className="h-5 w-5" />
             </button>
             <Link href="/" aria-label={`${site.name} — home`} className="shrink-0">
-              <Logo tone={scrolled ? "light" : "dark"} />
+              <Logo tone={isDarkBar ? "light" : "dark"} />
             </Link>
           </div>
 
-          <div className="hidden justify-center md:flex">
-            <HeaderSearch
-              data={searchData}
-              variant={scrolled ? "dark" : "light"}
-              open={searchOpen}
-              onOpenChange={(next) => {
-                setSearchOpen(next);
-                if (next) setActiveMenu(null);
-              }}
-            />
-          </div>
+          {isCompact ? (
+            <nav aria-label="Funnel navigation" className="hidden items-center justify-center gap-6 text-sm md:flex">
+              <Link
+                href="/shop"
+                className="inline-flex items-center gap-1.5 whitespace-nowrap font-medium text-ink-2 transition-colors hover:text-ink"
+              >
+                <ArrowLeft className="h-4 w-4 text-accent" />
+                <span>Back to Shop</span>
+              </Link>
+              <span className="h-3.5 w-px bg-line" aria-hidden />
+              <a
+                href={site.phoneHref}
+                className="inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-medium text-muted transition-colors hover:text-ink"
+              >
+                <Phone className="h-3.5 w-3.5 text-accent" />
+                <span>Need help? {site.phone}</span>
+              </a>
+            </nav>
+          ) : (
+            <div className="hidden justify-center md:flex">
+              <HeaderSearch
+                data={searchData}
+                variant={isDarkBar ? "dark" : "light"}
+                open={searchOpen}
+                onOpenChange={(next) => {
+                  setSearchOpen(next);
+                  if (next) setActiveMenu(null);
+                }}
+              />
+            </div>
+          )}
 
           <div className="flex items-center justify-end gap-1 sm:gap-1.5">
-            <Link
-              href="/search"
-              aria-label="Search"
-              className={cn(
-                "grid h-10 w-10 place-items-center rounded-ctrl transition-colors md:hidden",
-                scrolled ? "text-white hover:bg-white/10" : "text-ink hover:bg-surface",
-              )}
-            >
-              <Search className="h-[19px] w-[19px]" strokeWidth={1.75} />
-            </Link>
+            {!isCompact && (
+              <Link
+                href="/search"
+                aria-label="Search"
+                className={cn(
+                  "grid h-10 w-10 place-items-center rounded-ctrl transition-colors md:hidden",
+                  isDarkBar ? "text-white hover:bg-white/10" : "text-ink hover:bg-neutral-100",
+                )}
+              >
+                <Search className="h-[19px] w-[19px]" strokeWidth={1.75} />
+              </Link>
+            )}
 
             {/* Account Dropdown (Guest · Customer/B2B · GTC Staff) */}
             <div
               ref={accountRef}
               className="relative hidden sm:block"
-              onMouseEnter={() => {
-                if (activeMenu !== "account") accountHoverAt.current = Date.now();
-                openMenu("account");
-              }}
+              onMouseEnter={() => openMenu("account")}
               onMouseLeave={scheduleClose}
             >
-              <button
-                type="button"
+              <Link
+                href={accountHref}
                 aria-expanded={activeMenu === "account"}
                 aria-haspopup="menu"
-                aria-label={hydrated && authUser ? (isStaff ? "Admin menu" : "Account menu") : "Account & Sign In"}
-                onClick={() => {
-                  // Prevent immediate toggle-close if hover just opened the menu moments before click
-                  if (activeMenu === "account" && Date.now() - accountHoverAt.current < 400) return;
-                  setActiveMenu((cur) => (cur === "account" ? null : "account"));
-                }}
+                aria-label={hydrated && authUser ? (isStaff ? "Admin Panel" : "My Account") : "Account & Sign In"}
+                onClick={() => setActiveMenu(null)}
                 className={cn(
                   "inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-ctrl px-2.5 text-sm font-medium transition-colors",
                   hydrated && isStaff
                     ? "bg-highlight text-ink hover:bg-[#d7b46e]"
-                    : scrolled
+                    : isDarkBar
                       ? cn("text-white/90 hover:bg-white/10 hover:text-white", activeMenu === "account" && "bg-white/12 text-white")
-                      : cn("text-ink hover:bg-surface", activeMenu === "account" && "bg-surface"),
+                      : cn("text-ink hover:bg-neutral-100", activeMenu === "account" && "bg-neutral-100"),
                 )}
               >
                 {hydrated && isStaff ? (
@@ -261,7 +289,7 @@ export function Header({ searchData }: { searchData: SearchData }) {
                     activeMenu === "account" && "rotate-180",
                   )}
                 />
-              </button>
+              </Link>
 
               {activeMenu === "account" && (
                 <div
@@ -294,7 +322,7 @@ export function Header({ searchData }: { searchData: SearchData }) {
                                 href="/admin"
                                 role="menuitem"
                                 onClick={() => setActiveMenu(null)}
-                                className="flex items-center gap-2.5 rounded-ctrl px-3 py-2 font-semibold text-cta transition-colors hover:bg-accent-soft/70"
+                                className="flex items-center gap-2.5 rounded-ctrl px-3 py-2 font-semibold text-ink transition-colors hover:bg-neutral-100"
                               >
                                 <LayoutDashboard className="h-4 w-4 text-accent" />
                                 <span>Admin Panel</span>
@@ -306,7 +334,7 @@ export function Header({ searchData }: { searchData: SearchData }) {
                               href="/account?tab=quotes"
                               role="menuitem"
                               onClick={() => setActiveMenu(null)}
-                              className="flex items-center gap-2.5 rounded-ctrl px-3 py-2 text-ink-2 transition-colors hover:bg-surface hover:text-ink"
+                              className="flex items-center gap-2.5 rounded-ctrl px-3 py-2 text-ink-2 transition-colors hover:bg-neutral-100 hover:text-ink"
                             >
                               <FileText className="h-4 w-4 text-muted" />
                               <span>My Quotes</span>
@@ -317,7 +345,7 @@ export function Header({ searchData }: { searchData: SearchData }) {
                               href="/account?tab=orders"
                               role="menuitem"
                               onClick={() => setActiveMenu(null)}
-                              className="flex items-center gap-2.5 rounded-ctrl px-3 py-2 text-ink-2 transition-colors hover:bg-surface hover:text-ink"
+                              className="flex items-center gap-2.5 rounded-ctrl px-3 py-2 text-ink-2 transition-colors hover:bg-neutral-100 hover:text-ink"
                             >
                               <Package className="h-4 w-4 text-muted" />
                               <span>My Orders</span>
@@ -328,7 +356,7 @@ export function Header({ searchData }: { searchData: SearchData }) {
                               href="/account?tab=repairs"
                               role="menuitem"
                               onClick={() => setActiveMenu(null)}
-                              className="flex items-center gap-2.5 rounded-ctrl px-3 py-2 text-ink-2 transition-colors hover:bg-surface hover:text-ink"
+                              className="flex items-center gap-2.5 rounded-ctrl px-3 py-2 text-ink-2 transition-colors hover:bg-neutral-100 hover:text-ink"
                             >
                               <Wrench className="h-4 w-4 text-muted" />
                               <span>Repair Requests</span>
@@ -339,7 +367,7 @@ export function Header({ searchData }: { searchData: SearchData }) {
                               href="/account?tab=visits"
                               role="menuitem"
                               onClick={() => setActiveMenu(null)}
-                              className="flex items-center gap-2.5 rounded-ctrl px-3 py-2 text-ink-2 transition-colors hover:bg-surface hover:text-ink"
+                              className="flex items-center gap-2.5 rounded-ctrl px-3 py-2 text-ink-2 transition-colors hover:bg-neutral-100 hover:text-ink"
                             >
                               <CalendarDays className="h-4 w-4 text-muted" />
                               <span>Showroom Visits</span>
@@ -350,7 +378,7 @@ export function Header({ searchData }: { searchData: SearchData }) {
                               href="/account?tab=profile"
                               role="menuitem"
                               onClick={() => setActiveMenu(null)}
-                              className="flex items-center gap-2.5 rounded-ctrl px-3 py-2 text-ink-2 transition-colors hover:bg-surface hover:text-ink"
+                              className="flex items-center gap-2.5 rounded-ctrl px-3 py-2 text-ink-2 transition-colors hover:bg-neutral-100 hover:text-ink"
                             >
                               <Building2 className="h-4 w-4 text-muted" />
                               <span>My Profile &amp; PAN</span>
@@ -361,7 +389,7 @@ export function Header({ searchData }: { searchData: SearchData }) {
                               href="/wishlist"
                               role="menuitem"
                               onClick={() => setActiveMenu(null)}
-                              className="flex items-center justify-between rounded-ctrl px-3 py-2 text-ink-2 transition-colors hover:bg-surface hover:text-ink"
+                              className="flex items-center justify-between rounded-ctrl px-3 py-2 text-ink-2 transition-colors hover:bg-neutral-100 hover:text-ink"
                             >
                               <span className="inline-flex items-center gap-2.5">
                                 <Heart className="h-4 w-4 text-muted" />
@@ -377,7 +405,7 @@ export function Header({ searchData }: { searchData: SearchData }) {
                               href="/track"
                               role="menuitem"
                               onClick={() => setActiveMenu(null)}
-                              className="flex items-center gap-2.5 rounded-ctrl px-3 py-2 text-ink-2 transition-colors hover:bg-surface hover:text-ink"
+                              className="flex items-center gap-2.5 rounded-ctrl px-3 py-2 text-ink-2 transition-colors hover:bg-neutral-100 hover:text-ink"
                             >
                               <Truck className="h-4 w-4 text-muted" />
                               <span>Track My Order</span>
@@ -433,7 +461,7 @@ export function Header({ searchData }: { searchData: SearchData }) {
                               href="/quote?type=business"
                               role="menuitem"
                               onClick={() => setActiveMenu(null)}
-                              className="flex items-center gap-2.5 rounded-ctrl px-3 py-2 text-ink-2 transition-colors hover:bg-surface hover:text-ink"
+                              className="flex items-center gap-2.5 rounded-ctrl px-3 py-2 text-ink-2 transition-colors hover:bg-neutral-100 hover:text-ink"
                             >
                               <FileText className="h-4 w-4 text-muted" />
                               <span>Ask for a Quote</span>
@@ -444,7 +472,7 @@ export function Header({ searchData }: { searchData: SearchData }) {
                               href="/track"
                               role="menuitem"
                               onClick={() => setActiveMenu(null)}
-                              className="flex items-center gap-2.5 rounded-ctrl px-3 py-2 text-ink-2 transition-colors hover:bg-surface hover:text-ink"
+                              className="flex items-center gap-2.5 rounded-ctrl px-3 py-2 text-ink-2 transition-colors hover:bg-neutral-100 hover:text-ink"
                             >
                               <Truck className="h-4 w-4 text-muted" />
                               <span>Track My Order</span>
@@ -455,7 +483,7 @@ export function Header({ searchData }: { searchData: SearchData }) {
                               href="/repair"
                               role="menuitem"
                               onClick={() => setActiveMenu(null)}
-                              className="flex items-center gap-2.5 rounded-ctrl px-3 py-2 text-ink-2 transition-colors hover:bg-surface hover:text-ink"
+                              className="flex items-center gap-2.5 rounded-ctrl px-3 py-2 text-ink-2 transition-colors hover:bg-neutral-100 hover:text-ink"
                             >
                               <Wrench className="h-4 w-4 text-muted" />
                               <span>Book a Repair</span>
@@ -466,7 +494,7 @@ export function Header({ searchData }: { searchData: SearchData }) {
                               href="/wishlist"
                               role="menuitem"
                               onClick={() => setActiveMenu(null)}
-                              className="flex items-center justify-between rounded-ctrl px-3 py-2 text-ink-2 transition-colors hover:bg-surface hover:text-ink"
+                              className="flex items-center justify-between rounded-ctrl px-3 py-2 text-ink-2 transition-colors hover:bg-neutral-100 hover:text-ink"
                             >
                               <span className="inline-flex items-center gap-2.5">
                                 <Heart className="h-4 w-4 text-muted" />
@@ -484,7 +512,7 @@ export function Header({ searchData }: { searchData: SearchData }) {
                             href="/admin/login"
                             role="menuitem"
                             onClick={() => setActiveMenu(null)}
-                            className="flex items-center gap-2.5 rounded-ctrl px-3 py-2 text-xs font-medium text-muted transition-colors hover:bg-surface hover:text-ink"
+                            className="flex items-center gap-2.5 rounded-ctrl px-3 py-2 text-xs font-medium text-muted transition-colors hover:bg-neutral-100 hover:text-ink"
                           >
                             <Shield className="h-3.5 w-3.5" />
                             <span>Staff Login</span>
@@ -502,11 +530,11 @@ export function Header({ searchData }: { searchData: SearchData }) {
               title="Saved Items"
               className={cn(
                 "relative grid h-10 w-9 shrink-0 place-items-center rounded-ctrl transition-colors",
-                scrolled ? "text-white/90 hover:bg-white/10 hover:text-white" : "text-ink hover:bg-surface",
+                isDarkBar ? "text-white/90 hover:bg-white/10 hover:text-white" : "text-ink hover:bg-neutral-100",
               )}
             >
               <Heart className="h-[19px] w-[19px]" strokeWidth={1.75} />
-              {hydrated && wishCount > 0 && <CountBadge dark={scrolled}>{wishCount}</CountBadge>}
+              {hydrated && wishCount > 0 && <CountBadge dark={isDarkBar}>{wishCount}</CountBadge>}
             </Link>
 
             <button
@@ -516,35 +544,38 @@ export function Header({ searchData }: { searchData: SearchData }) {
               title="Cart & Multi-Item Quote Bag"
               className={cn(
                 "relative grid h-10 w-9 shrink-0 place-items-center rounded-ctrl transition-colors",
-                scrolled ? "text-white/90 hover:bg-white/10 hover:text-white" : "text-ink hover:bg-surface",
+                isDarkBar ? "text-white/90 hover:bg-white/10 hover:text-white" : "text-ink hover:bg-neutral-100",
               )}
             >
               <ShoppingBag className="h-[19px] w-[19px]" strokeWidth={1.75} />
-              {hydrated && cartCount > 0 && <CountBadge dark={scrolled}>{cartCount}</CountBadge>}
+              {hydrated && cartCount > 0 && <CountBadge dark={isDarkBar}>{cartCount}</CountBadge>}
             </button>
 
-            <Link
-              href="/quote?type=business"
-              title="Request for Quotation (B2B & Bulk)"
-              className={cn(
-                "ml-0.5 inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-ctrl px-3 text-xs font-semibold transition-all duration-200 hover:-translate-y-0.5 xl:px-3.5 xl:text-sm",
-                scrolled
-                  ? "bg-highlight text-ink hover:bg-[#d7b46e]"
-                  : "bg-cta text-white hover:bg-cta-hover hover:shadow-[0_10px_20px_-10px_rgb(21_46_82/0.55)]",
-              )}
-            >
-              <FileText className={cn("h-4 w-4 shrink-0", scrolled ? "text-ink" : "text-highlight")} strokeWidth={1.9} />
-              <span className="hidden sm:inline">Request for Quotation</span>
-              <span className="sm:hidden">Quote</span>
-            </Link>
+            {!isCompact && (
+              <Link
+                href="/quote?type=business"
+                title="Request for Quotation (B2B & Bulk)"
+                className={cn(
+                  "ml-0.5 inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-ctrl px-3 text-xs font-semibold transition-all duration-200 hover:-translate-y-0.5 xl:px-3.5 xl:text-sm",
+                  isDarkBar
+                    ? "bg-highlight text-white hover:bg-[#b89249]"
+                    : "bg-cta text-white hover:bg-cta-hover hover:shadow-[0_10px_20px_-10px_rgb(15_35_64/0.6)]",
+                )}
+              >
+                <FileText className={cn("h-4 w-4 shrink-0", isDarkBar ? "text-white" : "text-highlight")} strokeWidth={1.9} />
+                <span className="hidden sm:inline">Request for Quotation</span>
+                <span className="sm:hidden">Quote</span>
+              </Link>
+            )}
           </div>
         </div>
 
-        {/* Row 2: Compact anchored dropdowns beneath each hovered item (plain simple lists, no images, no full-width takeovers) */}
+        {/* Row 2: Compact anchored dropdowns beneath each hovered item (browsing pages only) */}
+        {!isCompact && (
         <div
           className={cn(
             "hidden border-t transition-colors duration-300 lg:block",
-            scrolled ? "border-white/12 bg-chrome" : "border-line bg-canvas",
+            isDarkBar ? "border-white/12 bg-chrome" : "border-line bg-canvas",
           )}
         >
           <div className="container-site flex h-[42px] items-center gap-1">
@@ -560,7 +591,7 @@ export function Header({ searchData }: { searchData: SearchData }) {
                   "mr-1.5 inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-ctrl px-2.5 py-1.5 text-[0.875rem] font-medium transition-colors",
                   scrolled
                     ? cn("text-white hover:bg-white/10", activeMenu === "all" && "bg-white/12")
-                    : cn("text-ink hover:bg-surface", activeMenu === "all" && "bg-surface"),
+                    : cn("text-ink hover:bg-neutral-100", activeMenu === "all" && "bg-surface"),
                 )}
                 aria-expanded={activeMenu === "all"}
                 onClick={() => setActiveMenu((v) => (v === "all" ? null : "all"))}
@@ -585,11 +616,11 @@ export function Header({ searchData }: { searchData: SearchData }) {
                               <Link
                                 href={l.href}
                                 onClick={() => setActiveMenu(null)}
-                                className="inline-flex items-center gap-1.5 text-[13px] text-ink-2 transition-colors hover:text-cta"
+                                className="inline-flex items-center gap-1.5 text-[13px] text-ink-2 transition-colors hover:text-ink"
                               >
                                 <span>{l.label}</span>
                                 {l.note && (
-                                  <span className="rounded bg-accent-soft px-1.5 py-0.5 text-[10px] font-semibold text-accent">
+                                  <span className="rounded bg-accent-soft px-1.5 py-0.5 text-[10px] font-semibold text-ink">
                                     {l.note}
                                   </span>
                                 )}
@@ -622,7 +653,7 @@ export function Header({ searchData }: { searchData: SearchData }) {
                       href={l.href}
                       onClick={() => setActiveMenu(null)}
                       className={cn(
-                        "relative inline-flex items-center gap-1 whitespace-nowrap rounded-ctrl px-2 py-1.5 text-[0.875rem] font-medium transition-colors after:absolute after:bottom-0.5 after:left-2 after:right-2 after:h-[1.5px] after:origin-left after:scale-x-0 after:transition-transform after:duration-250 hover:after:scale-x-100",
+                        "relative inline-flex items-center gap-1 whitespace-nowrap rounded-ctrl px-1.5 py-1.5 text-[0.8125rem] font-medium transition-colors after:absolute after:bottom-0.5 after:left-1.5 after:right-1.5 after:h-[1.5px] after:origin-left after:scale-x-0 after:transition-transform after:duration-250 hover:after:scale-x-100 xl:px-2 xl:text-[0.875rem] xl:after:left-2 xl:after:right-2",
                         scrolled
                           ? cn(
                               "after:bg-highlight hover:bg-white/10 hover:text-white",
@@ -630,7 +661,7 @@ export function Header({ searchData }: { searchData: SearchData }) {
                               isActive && "bg-white/12 text-white after:scale-x-100",
                             )
                           : cn(
-                              "after:bg-ink hover:bg-surface hover:text-ink",
+                              "after:bg-ink hover:bg-neutral-100 hover:text-ink",
                               l.accent ? "text-ink" : "text-ink-2",
                               isActive && "bg-surface text-ink after:scale-x-100",
                             ),
@@ -666,11 +697,11 @@ export function Header({ searchData }: { searchData: SearchData }) {
                                     <Link
                                       href={item.href}
                                       onClick={() => setActiveMenu(null)}
-                                      className="inline-flex items-center gap-1.5 text-[13px] text-ink-2 transition-colors hover:text-cta"
+                                      className="inline-flex items-center gap-1.5 text-[13px] text-ink-2 transition-colors hover:text-ink"
                                     >
                                       <span>{item.label}</span>
                                       {item.note && (
-                                        <span className="rounded bg-accent-soft px-1.5 py-0.5 text-[10px] font-semibold text-accent">
+                                        <span className="rounded bg-accent-soft px-1.5 py-0.5 text-[10px] font-semibold text-ink">
                                           {item.note}
                                         </span>
                                       )}
@@ -689,6 +720,7 @@ export function Header({ searchData }: { searchData: SearchData }) {
             </nav>
           </div>
         </div>
+        )}
       </header>
 
       {/* Mobile Drawer */}
@@ -705,7 +737,7 @@ export function Header({ searchData }: { searchData: SearchData }) {
           >
               <div className="flex items-center justify-between border-b border-line p-4">
                 <Logo />
-                <button aria-label="Close menu" onClick={() => setMobileOpen(false)} className="rounded-ctrl p-2 hover:bg-surface">
+                <button aria-label="Close menu" onClick={() => setMobileOpen(false)} className="rounded-ctrl p-2 hover:bg-neutral-100">
                   <X className="h-5 w-5" />
                 </button>
               </div>
@@ -719,7 +751,7 @@ export function Header({ searchData }: { searchData: SearchData }) {
                       <Link
                         href={l.href}
                         onClick={() => setMobileOpen(false)}
-                        className="flex items-center gap-2 rounded-ctrl px-2 py-2 text-base font-medium text-ink hover:bg-surface"
+                        className="flex items-center gap-2 rounded-ctrl px-2 py-2 text-base font-medium text-ink hover:bg-neutral-100"
                       >
                         {l.accent && <span className="h-1.5 w-1.5 rounded-full bg-highlight" />}
                         {l.label}

@@ -416,7 +416,7 @@ export function CheckoutClient() {
           <ul className="mt-5 divide-y divide-line">
             {lines.map((l) => (
               <li key={l.productId + (l.variantId ?? "")} className="flex items-center gap-3.5 py-3">
-                <div className="relative h-14 w-20 shrink-0 overflow-hidden rounded-[4px] bg-[#ECEFF2]">
+                <div className="relative h-14 w-20 shrink-0 overflow-hidden rounded-[4px] bg-[#F4F5F6]">
                   <Image src={l.image.src} alt={l.image.alt} fill sizes="80px" className="object-cover" />
                 </div>
                 <div className="min-w-0 flex-1">
@@ -445,7 +445,7 @@ export function CheckoutClient() {
             </div>
             <div className="flex justify-between">
               <dt className="text-ink-2">Billing</dt>
-              <dd className="font-semibold text-accent">Confirmed on VAT Quotation</dd>
+              <dd className="font-semibold text-ink">Confirmed on VAT Quotation</dd>
             </div>
           </dl>
 

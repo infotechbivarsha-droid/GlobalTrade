@@ -46,7 +46,7 @@ export function ProductCard({ product, priority = false, className }: { product:
         className,
       )}
     >
-      <div className="relative aspect-[3/2] overflow-hidden rounded-[6px] bg-[#ECEFF2]">
+      <div className="relative aspect-[3/2] overflow-hidden rounded-[6px] bg-[#F4F5F6]">
         <Link href={href} aria-label={product.name} className="absolute inset-0">
           <Image
             src={img.src}
@@ -100,9 +100,9 @@ export function ProductCard({ product, priority = false, className }: { product:
         </button>
       </div>
 
-      {/* Meta: Title + Finish swatches right-aligned */}
-      <div className="mt-3 flex flex-1 flex-col">
-        <div className="flex items-center justify-between gap-2">
+      {/* Meta: Main heading + Finish swatches right-aligned */}
+      <div className="mt-4 flex flex-1 flex-col justify-between">
+        <div className="flex items-center justify-between gap-2.5">
           <h3 className="min-w-0 truncate text-[0.95rem] font-medium text-ink">
             <Link href={href} className="link-underline pb-0.5">{product.name}</Link>
           </h3>
@@ -126,24 +126,9 @@ export function ProductCard({ product, priority = false, className }: { product:
             </div>
           )}
         </div>
-        <p className="mt-0.5 truncate text-xs text-muted">{product.subtitle}</p>
-
-        {/* Chair origin (chairs only) & plain availability line */}
-        <div className="mt-2 flex items-center justify-between gap-2 text-xs text-ink-2">
-          {product.origin ? (
-            <span className="font-medium">Made in {product.origin}</span>
-          ) : (
-            <span className="font-medium">Ask for Price</span>
-          )}
-          {product.bulkMinQty ? (
-            <span className="text-xs text-muted">{product.bulkMinQty}+ bulk discount</span>
-          ) : (
-            <span className="text-xs text-muted">VAT Bill Available</span>
-          )}
-        </div>
 
         {/* Dual CTA: Wide Request (left) + compact Add to Cart (right) */}
-        <div className="mt-3 flex items-center gap-2 pt-1">
+        <div className="mt-4 flex items-center gap-2.5">
           <Link
             href={requestHref}
             className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-ctrl bg-cta px-3.5 text-xs font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-cta-hover hover:shadow-[0_10px_20px_-10px_rgb(21_46_82/0.6)] active:translate-y-0 active:scale-[0.98]"

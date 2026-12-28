@@ -220,7 +220,7 @@ export function HeroBanner() {
               <span
                 className={cn(
                   "block text-[2.65rem] font-extrabold sm:text-[3.4rem] lg:text-[4.15rem]",
-                  isDark ? "text-highlight" : "text-cta",
+                  isDark ? "text-highlight" : "text-ink",
                 )}
               >
                 {s.headlineAccent}
@@ -243,7 +243,7 @@ export function HeroBanner() {
                   "inline-flex h-12 items-center gap-2 rounded-full px-7 text-sm font-semibold transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0",
                   isDark
                     ? "bg-highlight text-ink shadow-[0_14px_28px_-12px_rgba(201,164,92,0.7)] hover:bg-[#d8b670]"
-                    : "bg-cta text-white shadow-[0_14px_28px_-12px_rgba(21,46,82,0.55)] hover:bg-cta-hover",
+                    : "bg-cta text-white shadow-[0_14px_28px_-12px_rgba(15,35,64,0.6)] hover:bg-cta-hover",
                 )}
               >
                 <span>{s.ctaLabel}</span>

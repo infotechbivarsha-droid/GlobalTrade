@@ -33,14 +33,14 @@ export function RoomGrid({ rooms }: { rooms: Room[] }) {
   };
 
   return (
-    <section data-gsap-section="rooms" className="container-site mt-16 md:mt-20" aria-labelledby="rooms-title">
+    <section data-gsap-section="rooms" className="container-site mt-24 md:mt-28" aria-labelledby="rooms-title">
       <div data-gsap-heading>
         <SectionHeading
           title={<span id="rooms-title">Furnish by Sector</span>}
           description="Steel furniture, chairs, office sofas, safes, and stationery tailored for offices, banks, receptions, and institutions."
           action={
             <div className="flex items-center gap-3">
-              <Link href="/rooms" className="inline-flex items-center gap-1 text-sm font-medium text-accent hover:underline underline-offset-4">
+              <Link href="/rooms" className="inline-flex items-center gap-1 text-sm font-medium text-ink hover:underline underline-offset-4">
                 All Sectors <ArrowRight className="h-4 w-4" />
               </Link>
               <div className="flex items-center gap-1.5">
@@ -69,7 +69,7 @@ export function RoomGrid({ rooms }: { rooms: Room[] }) {
       <ul
         ref={rail}
         onScroll={sync}
-        className="no-scrollbar -mx-1 flex snap-x snap-mandatory gap-5 overflow-x-auto px-1 pb-2 pt-1"
+        className="no-scrollbar -mx-1 flex snap-x snap-mandatory gap-6 overflow-x-auto px-1 pb-2 pt-1"
       >
         {rooms.map((r) => (
           <li key={r.slug} data-gsap-stagger-x className="w-[74%] shrink-0 snap-start sm:w-[44%] md:w-[31%] lg:w-[22.8%]">
@@ -87,7 +87,7 @@ export function RoomGrid({ rooms }: { rooms: Room[] }) {
                   Explore <ArrowRight className="h-3 w-3" />
                 </span>
               </div>
-              <h3 className="mt-3 text-[0.98rem] font-semibold text-ink transition-colors group-hover:text-accent-mid">{r.name}</h3>
+              <h3 className="mt-3 text-[0.98rem] font-semibold text-ink">{r.name}</h3>
               <p className="mt-0.5 text-xs text-ink-2">{r.tagline}</p>
             </Link>
           </li>

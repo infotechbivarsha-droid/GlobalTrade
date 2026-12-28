@@ -79,7 +79,7 @@ export function AdminDashboardClient({ products, brands }: { products: Product[]
 
   if (!hydrated) {
     return (
-      <div className="grid min-h-svh place-items-center bg-[#F4F6F9] text-sm text-muted">
+      <div className="grid min-h-svh place-items-center bg-canvas text-sm text-muted">
         Loading GTC Admin workspace…
       </div>
     );
@@ -89,7 +89,7 @@ export function AdminDashboardClient({ products, brands }: { products: Product[]
 
   if (!isStaff) {
     return (
-      <div className="grid min-h-svh place-items-center bg-[#F4F6F9] px-6 py-16">
+      <div className="grid min-h-svh place-items-center bg-canvas px-6 py-16">
         <div className="w-full max-w-md rounded-card border border-line bg-canvas p-8 text-center shadow-sm">
           <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-chrome text-highlight">
             <Shield className="h-5 w-5" />
@@ -272,7 +272,7 @@ export function AdminDashboardClient({ products, brands }: { products: Product[]
   );
 
   return (
-    <div className="flex min-h-svh bg-[#F4F6F9] text-ink">
+    <div className="flex min-h-svh bg-canvas text-ink">
       {/* Desktop Sticky Sidebar */}
       <aside className="hidden w-64 shrink-0 lg:sticky lg:top-0 lg:block lg:h-svh">{sidebarContent}</aside>
 
@@ -350,7 +350,7 @@ export function AdminDashboardClient({ products, brands }: { products: Product[]
                     <button
                       type="button"
                       onClick={() => selectSection("quotes")}
-                      className="text-xs font-semibold text-accent hover:underline"
+                      className="text-xs font-semibold text-ink hover:underline"
                     >
                       View all
                     </button>
@@ -364,7 +364,7 @@ export function AdminDashboardClient({ products, brands }: { products: Product[]
                           </p>
                           <p className="mt-0.5 truncate text-xs text-muted">{q.category ?? "General B2B"} · {q.phone}</p>
                         </div>
-                        <span className="shrink-0 rounded bg-accent-soft px-2 py-0.5 text-[11px] font-semibold capitalize text-accent">
+                        <span className="shrink-0 rounded bg-accent-soft px-2 py-0.5 text-[11px] font-semibold capitalize text-ink">
                           {q.status}
                         </span>
                       </div>
@@ -379,7 +379,7 @@ export function AdminDashboardClient({ products, brands }: { products: Product[]
                     <button
                       type="button"
                       onClick={() => selectSection("repairs")}
-                      className="text-xs font-semibold text-accent hover:underline"
+                      className="text-xs font-semibold text-ink hover:underline"
                     >
                       View all
                     </button>
@@ -415,7 +415,7 @@ export function AdminDashboardClient({ products, brands }: { products: Product[]
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="font-mono text-sm font-bold text-ink">{q.reference}</span>
-                        <span className="rounded bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-accent">
+                        <span className="rounded bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-ink">
                           {q.category ?? "General B2B"}
                         </span>
                         {q.panVat && (
@@ -452,7 +452,7 @@ export function AdminDashboardClient({ products, brands }: { products: Product[]
                       </select>
                     </div>
                   </div>
-                  <p className="mt-3 rounded-ctrl bg-surface/80 p-3 text-xs leading-relaxed text-ink-2">{q.message}</p>
+                  <p className="mt-3 rounded-ctrl border border-line bg-canvas p-3 text-xs leading-relaxed text-ink-2">{q.message}</p>
                 </div>
               ))}
               {filteredQuotes.length === 0 && (
@@ -472,7 +472,7 @@ export function AdminDashboardClient({ products, brands }: { products: Product[]
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="font-mono text-sm font-bold text-ink">{t.ticketNumber}</span>
-                        <span className="rounded bg-accent-soft px-2 py-0.5 text-[11px] font-semibold capitalize text-accent">
+                        <span className="rounded bg-accent-soft px-2 py-0.5 text-[11px] font-semibold capitalize text-ink">
                           {t.serviceType.replaceAll("_", " ")}
                         </span>
                         {t.urgency === "urgent" && (
@@ -528,7 +528,7 @@ export function AdminDashboardClient({ products, brands }: { products: Product[]
                     </div>
                   </div>
                   <p className="mt-3 text-xs font-semibold text-ink">{t.itemDetails}</p>
-                  <p className="mt-1 rounded-ctrl bg-surface/80 p-3 text-xs leading-relaxed text-ink-2">{t.issueDescription}</p>
+                  <p className="mt-1 rounded-ctrl border border-line bg-canvas p-3 text-xs leading-relaxed text-ink-2">{t.issueDescription}</p>
                 </div>
               ))}
               {filteredTickets.length === 0 && (
@@ -606,7 +606,7 @@ export function AdminDashboardClient({ products, brands }: { products: Product[]
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="font-mono text-sm font-bold text-ink">{v.reference}</span>
-                        <span className="rounded bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-accent">
+                        <span className="rounded bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-ink">
                           {v.preferredDate} · {v.preferredSlot}
                         </span>
                       </div>
@@ -672,7 +672,7 @@ export function AdminDashboardClient({ products, brands }: { products: Product[]
                         </td>
                         <td className="px-4 py-3 text-ink-2">{p.brandId ? brandById[p.brandId] : "GTC"}</td>
                         <td className="px-4 py-3 font-medium text-ink">{p.origin ?? "—"}</td>
-                        <td className="px-4 py-3 font-semibold text-accent">Request Quotation</td>
+                        <td className="px-4 py-3 font-semibold text-ink">Request Quotation</td>
                         <td className="px-4 py-3">
                           <select
                             aria-label={`Stock status for ${p.name}`}
@@ -702,7 +702,7 @@ export function AdminDashboardClient({ products, brands }: { products: Product[]
               {filteredClients.map((c) => (
                 <div key={c.id} className="rounded-card border border-line bg-canvas p-5">
                   <div className="flex items-center gap-3">
-                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-accent-soft text-accent">
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-accent-soft text-ink">
                       <Building2 className="h-5 w-5" />
                     </span>
                     <div className="min-w-0">

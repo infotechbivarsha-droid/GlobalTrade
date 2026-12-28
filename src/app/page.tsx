@@ -1,7 +1,6 @@
 import { AuthorizedBrands } from "@/components/home/AuthorizedBrands";
 import { BusinessBanner } from "@/components/home/BusinessBanner";
 import { CategoryGrid } from "@/components/home/CategoryGrid";
-import { DealsGrid } from "@/components/home/DealsGrid";
 import { HeroBanner } from "@/components/home/HeroBanner";
 import { HomeMotion } from "@/components/home/HomeMotion";
 import { ProductShowcase } from "@/components/home/ProductShowcase";
@@ -24,11 +23,14 @@ export default async function HomePage() {
     getProducts({ badges: ["ready_stock"], pageSize: 8 }),
     getTestimonials(),
   ]);
+  const bestSellerRow = ["p1", "p4", "p7", "p3", "p8", "p12", "p15", "p17"]
+    .map((id) => allProducts.items.find((p) => p.id === id))
+    .filter((p): p is NonNullable<typeof p> => Boolean(p));
   const steelSafeList = allProducts.items
     .filter((p) => ["steel-daraz", "filing-cabinets", "godrej-safes", "lockers", "angle-racks", "bookcases"].includes(p.categorySlug))
     .slice(0, 8);
   const chairsCombined = allProducts.items
-    .filter((p) => p.categorySlug === "office-chairs" || p.categorySlug === "visitor-seating")
+    .filter((p) => ["office-chairs", "office-sofas", "visitor-seating"].includes(p.categorySlug))
     .slice(0, 8);
 
   const jsonLd = {
@@ -56,15 +58,14 @@ export default async function HomePage() {
       <AuthorizedBrands />
       <ProductShowcase
         tabs={[
-          { key: "best", label: "Best Sellers", products: bestsellers.items, href: "/bestsellers" },
+          { key: "best", label: "Best Sellers", products: bestSellerRow.length ? bestSellerRow : bestsellers.items, href: "/bestsellers" },
           { key: "steel", label: "Steel & Safes", products: steelSafeList.length ? steelSafeList : steelAndSafes.items, href: "/steel-furniture" },
-          { key: "chairs", label: "Office Chairs", products: chairsCombined.length ? chairsCombined : officeChairs.items, href: "/office-chairs" },
+          { key: "chairs", label: "Chairs & Sofas", products: chairsCombined.length ? chairsCombined : officeChairs.items, href: "/office-chairs" },
           { key: "ready", label: "Ready Stock", products: ready.items, href: "/ready-stock" },
         ]}
       />
       <PromoPair />
       <RoomGrid rooms={rooms} />
-      <DealsGrid products={allProducts.items} />
       <BusinessBanner />
       <Testimonials items={testimonials} />
       <ShowroomSection />

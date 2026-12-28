@@ -174,13 +174,13 @@ export function CatalogView({
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         gsap.fromTo(
           cards,
-          { y: 16, opacity: 0 },
+          { y: 10, opacity: 0 },
           {
             y: 0,
             opacity: 1,
-            duration: 0.42,
-            stagger: 0.045,
-            ease: "power3.out",
+            duration: 0.3,
+            stagger: 0.025,
+            ease: "power2.out",
             clearProps: "transform,opacity",
           },
         );
@@ -264,7 +264,7 @@ export function CatalogView({
                 All Best Sellers <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
-            <div className="-mx-2.5 grid grid-cols-1 gap-x-3 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="-mx-2.5 grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
               {fallbackProducts.slice(0, 8).map((p) => (
                 <ProductCard key={p.id} product={toProductSummary(p)} />
               ))}
@@ -476,10 +476,10 @@ export function CatalogView({
   );
 
   return (
-    <section className="container-site py-8 md:py-10">
+    <section className="container-site pb-12 pt-5 md:pb-16 md:pt-6">
       {/* Room Quick-Filter Floating Cutout Strip */}
       {roomCutouts && roomCutouts.length > 0 && (
-        <div className="mb-8 border-b border-line pb-7">
+        <div className="mb-7 pb-2">
           <div className="no-scrollbar flex items-stretch gap-3 overflow-x-auto pb-1 sm:grid sm:grid-cols-3 md:grid-cols-6">
             <button
               type="button"
@@ -566,7 +566,7 @@ export function CatalogView({
       )}
 
       {/* Toolbar */}
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-line pb-4">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-2.5">
           <button
             onClick={() => setMobileFiltersOpen(true)}
@@ -594,7 +594,7 @@ export function CatalogView({
             </button>
           )}
           {activeFiltersCount > 0 && (
-            <button onClick={resetAll} className="text-xs font-medium text-accent underline underline-offset-4 hover:text-ink">
+            <button onClick={resetAll} className="text-xs font-medium text-ink underline underline-offset-4 hover:opacity-75">
               Reset filters ({activeFiltersCount})
             </button>
           )}
@@ -652,7 +652,7 @@ export function CatalogView({
               </div>
             </div>
           ) : (
-            <div ref={gridRef} className="-mx-2.5 grid grid-cols-1 gap-x-3 gap-y-6 sm:grid-cols-2 xl:grid-cols-3">
+            <div ref={gridRef} className="-mx-2.5 grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2 xl:grid-cols-3">
               {filtered.map((p, i) => (
                 <ProductCard key={p.id} product={toProductSummary(p)} priority={i < 3} />
               ))}
