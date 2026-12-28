@@ -405,7 +405,7 @@ export function CatalogView({
         </p>
         <Link
           href={`/quote?type=business&category=${encodeURIComponent(collectionName)}`}
-          className="mt-3 inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-ctrl bg-highlight px-3 text-xs font-semibold text-ink transition hover:bg-[#d7b46e]"
+          className="mt-3 inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-full bg-highlight px-4 text-xs font-semibold text-ink transition hover:bg-[#d7b46e]"
         >
           <FileText className="h-3.5 w-3.5" /> Request for Quotation
         </Link>
@@ -467,7 +467,7 @@ export function CatalogView({
         </p>
         <Link
           href="/custom"
-          className="mt-4 inline-flex items-center gap-1.5 rounded-ctrl bg-highlight px-3.5 py-2 text-xs font-semibold text-ink transition-colors hover:bg-[#d7b46e]"
+          className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-highlight px-4 py-2 text-xs font-semibold text-ink transition-colors hover:bg-[#d7b46e]"
         >
           Configure Custom Steel <ArrowRight className="h-3.5 w-3.5" />
         </Link>
@@ -642,7 +642,7 @@ export function CatalogView({
               <div className="mt-6 flex flex-wrap justify-center gap-3">
                 <button
                   onClick={resetAll}
-                  className="inline-flex h-10 items-center rounded-ctrl bg-cta px-5 text-sm font-medium text-white hover:bg-cta-hover"
+                  className="inline-flex h-10 items-center rounded-full bg-cta px-6 text-sm font-medium text-white hover:bg-cta-hover"
                 >
                   Clear All Filters
                 </button>
@@ -682,7 +682,7 @@ export function CatalogView({
               </button>
               <button
                 onClick={() => setMobileFiltersOpen(false)}
-                className="flex-1 rounded-ctrl bg-cta py-2.5 text-sm font-semibold text-white"
+                className="flex-1 rounded-full bg-cta py-2.5 text-sm font-semibold text-white"
               >
                 Show {filtered.length} Items
               </button>

@@ -3,7 +3,7 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
 const BASE =
-  "group/btn inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-ctrl font-medium transition-all duration-250 ease-out-soft hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 [&_svg]:transition-transform [&_svg]:duration-250 [&_svg]:ease-out-soft hover:[&_svg]:translate-x-0.5";
+  "group/btn inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full font-medium transition-all duration-250 ease-out-soft hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 [&_svg]:transition-transform [&_svg]:duration-250 [&_svg]:ease-out-soft hover:[&_svg]:translate-x-0.5";
 
 const VARIANTS = {
   primary: "bg-cta text-white hover:bg-cta-hover hover:shadow-[0_12px_24px_-10px_rgb(8_20_36/0.55)]",
@@ -18,9 +18,9 @@ const VARIANTS = {
 } as const;
 
 const SIZES = {
-  sm: "h-9 px-3.5 text-sm",
-  md: "h-11 px-5 text-sm",
-  lg: "h-12 px-6 text-[0.95rem]",
+  sm: "h-9 px-4 text-sm",
+  md: "h-11 px-6 text-sm",
+  lg: "h-12 px-7 text-[0.95rem]",
 } as const;
 
 type ButtonVariant = keyof typeof VARIANTS;

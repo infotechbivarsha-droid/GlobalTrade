@@ -131,7 +131,7 @@ export function ProductCard({ product, priority = false, className }: { product:
         <div className="mt-4 flex items-center gap-2.5">
           <Link
             href={requestHref}
-            className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-ctrl bg-cta px-3.5 text-xs font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-cta-hover hover:shadow-[0_10px_20px_-10px_rgb(21_46_82/0.6)] active:translate-y-0 active:scale-[0.98]"
+            className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-full bg-cta px-4 text-xs font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-cta-hover hover:shadow-[0_10px_20px_-10px_rgb(15_35_64/0.6)] active:translate-y-0 active:scale-[0.98]"
           >
             <FileText className="h-3.5 w-3.5 shrink-0 text-highlight" />
             <span>Request</span>
@@ -156,7 +156,7 @@ export function ProductCard({ product, priority = false, className }: { product:
               showToast(`Added ${product.name} to cart`, { label: "View Cart", href: "/cart" });
             }}
             className={cn(
-              "group/add inline-flex h-9 shrink-0 items-center justify-center gap-1 rounded-ctrl border px-2.5 text-xs font-semibold transition-all duration-200",
+              "group/add inline-flex h-9 shrink-0 items-center justify-center gap-1 rounded-full border px-3 text-xs font-semibold transition-all duration-200",
               isOutOfStock
                 ? "cursor-not-allowed border-line bg-surface text-muted opacity-70"
                 : "border-ink/25 bg-surface text-ink hover:-translate-y-0.5 hover:border-ink hover:bg-ink hover:text-white active:translate-y-0 active:scale-[0.98]",

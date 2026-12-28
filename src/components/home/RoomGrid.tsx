@@ -48,7 +48,7 @@ export function RoomGrid({ rooms }: { rooms: Room[] }) {
                   onClick={() => step(-1)}
                   disabled={!canPrev}
                   aria-label="Previous rooms"
-                  className="grid h-9 w-9 place-items-center rounded-ctrl border border-line bg-canvas text-ink transition-all duration-200 hover:-translate-y-0.5 hover:border-ink hover:bg-ink hover:text-white disabled:opacity-35 disabled:hover:translate-y-0 disabled:hover:border-line disabled:hover:bg-canvas disabled:hover:text-ink"
+                  className="grid h-9 w-9 place-items-center rounded-full border border-line bg-canvas text-ink transition-all duration-200 hover:-translate-y-0.5 hover:border-ink hover:bg-ink hover:text-white disabled:opacity-35 disabled:hover:translate-y-0 disabled:hover:border-line disabled:hover:bg-canvas disabled:hover:text-ink"
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </button>
@@ -56,7 +56,7 @@ export function RoomGrid({ rooms }: { rooms: Room[] }) {
                   onClick={() => step(1)}
                   disabled={!canNext}
                   aria-label="Next rooms"
-                  className="grid h-9 w-9 place-items-center rounded-ctrl border border-line bg-canvas text-ink transition-all duration-200 hover:-translate-y-0.5 hover:border-ink hover:bg-ink hover:text-white disabled:opacity-35 disabled:hover:translate-y-0 disabled:hover:border-line disabled:hover:bg-canvas disabled:hover:text-ink"
+                  className="grid h-9 w-9 place-items-center rounded-full border border-line bg-canvas text-ink transition-all duration-200 hover:-translate-y-0.5 hover:border-ink hover:bg-ink hover:text-white disabled:opacity-35 disabled:hover:translate-y-0 disabled:hover:border-line disabled:hover:bg-canvas disabled:hover:text-ink"
                 >
                   <ChevronRight className="h-4 w-4" />
                 </button>

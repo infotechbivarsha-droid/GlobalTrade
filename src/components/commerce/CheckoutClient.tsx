@@ -452,7 +452,7 @@ export function CheckoutClient() {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-ctrl bg-cta px-6 text-sm font-semibold text-white transition-all hover:-translate-y-0.5 hover:bg-cta-hover hover:shadow-[0_12px_24px_-10px_rgb(8_20_36/0.55)] disabled:opacity-50"
+            className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-cta px-7 text-sm font-semibold text-white transition-all hover:-translate-y-0.5 hover:bg-cta-hover hover:shadow-[0_12px_24px_-10px_rgb(8_20_36/0.55)] disabled:opacity-50"
           >
             <FileText className="h-4 w-4 text-highlight" />
             Submit Order &amp; Request VAT Invoice

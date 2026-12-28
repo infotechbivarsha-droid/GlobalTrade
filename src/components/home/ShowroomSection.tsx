@@ -38,12 +38,12 @@ export function ShowroomSection() {
           )}
 
           {/* Switcher pill: Location Map (Imadol) | Showroom Photo */}
-          <div className="absolute bottom-4 left-4 z-10 inline-flex rounded-ctrl border border-line bg-white/95 p-1 text-xs shadow-sm backdrop-blur-xs">
+          <div className="absolute bottom-4 left-4 z-10 inline-flex rounded-full border border-line bg-white/95 p-1 text-xs shadow-sm backdrop-blur-xs">
             <button
               type="button"
               onClick={() => setView("map")}
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-[4px] px-3 py-1.5 font-semibold transition-colors",
+                "inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-semibold transition-colors",
                 view === "map" ? "bg-cta text-white" : "text-ink-2 hover:text-ink",
               )}
             >
@@ -53,7 +53,7 @@ export function ShowroomSection() {
               type="button"
               onClick={() => setView("photo")}
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-[4px] px-3 py-1.5 font-semibold transition-colors",
+                "inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-semibold transition-colors",
                 view === "photo" ? "bg-cta text-white" : "text-ink-2 hover:text-ink",
               )}
             >

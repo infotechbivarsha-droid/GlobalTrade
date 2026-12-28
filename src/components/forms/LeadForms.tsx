@@ -190,7 +190,7 @@ export function QuoteForm({
         <div className="mt-6 flex flex-wrap gap-3 print:hidden">
           <Link
             href="/account?tab=quotes"
-            className="inline-flex h-10 items-center gap-1.5 rounded-ctrl bg-highlight px-4 text-xs font-semibold text-ink hover:bg-[#d7b46e]"
+            className="inline-flex h-10 items-center gap-1.5 rounded-full bg-highlight px-5 text-xs font-semibold text-ink hover:bg-[#d7b46e]"
           >
             View in My Account <ArrowRight className="h-3.5 w-3.5" />
           </Link>
@@ -200,21 +200,21 @@ export function QuoteForm({
             )}
             target="_blank"
             rel="noopener"
-            className="inline-flex h-10 items-center gap-2 rounded-ctrl bg-[#1f8f4e] px-4 text-xs font-semibold text-white hover:bg-[#197841]"
+            className="inline-flex h-10 items-center gap-2 rounded-full bg-[#1f8f4e] px-5 text-xs font-semibold text-white hover:bg-[#197841]"
           >
             <WhatsAppIcon className="h-4 w-4 text-white" /> Send on WhatsApp
           </a>
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex h-10 items-center gap-1.5 rounded-ctrl border border-white/25 px-4 text-xs font-medium text-white hover:bg-white/10"
+            className="inline-flex h-10 items-center gap-1.5 rounded-full border border-white/25 px-5 text-xs font-medium text-white hover:bg-white/10"
           >
             <Printer className="h-3.5 w-3.5" /> Print
           </button>
           <button
             type="button"
             onClick={() => setSubmitted(null)}
-            className="inline-flex h-10 items-center rounded-ctrl border border-white/25 px-4 text-xs font-medium text-white hover:bg-white/10"
+            className="inline-flex h-10 items-center rounded-full border border-white/25 px-5 text-xs font-medium text-white hover:bg-white/10"
           >
             Submit Another
           </button>
@@ -412,7 +412,7 @@ export function QuoteForm({
       <div className="mt-6 flex flex-wrap items-center gap-3">
         <button
           type="submit"
-          className="inline-flex h-12 items-center justify-center gap-2 rounded-ctrl bg-cta px-6 text-sm font-semibold text-white transition-all hover:-translate-y-0.5 hover:bg-cta-hover hover:shadow-[0_12px_24px_-10px_rgb(15_35_64/0.6)]"
+          className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-cta px-7 text-sm font-semibold text-white transition-all hover:-translate-y-0.5 hover:bg-cta-hover hover:shadow-[0_12px_24px_-10px_rgb(15_35_64/0.6)]"
         >
           <Send className="h-4 w-4 text-highlight" /> Submit Quotation Request
         </button>
@@ -534,7 +534,7 @@ export function RepairBookingForm() {
         <div className="mt-6 flex flex-wrap gap-3">
           <Link
             href="/account?tab=repairs"
-            className="inline-flex h-10 items-center gap-1.5 rounded-ctrl bg-highlight px-4 text-xs font-semibold text-ink hover:bg-[#d7b46e]"
+            className="inline-flex h-10 items-center gap-1.5 rounded-full bg-highlight px-5 text-xs font-semibold text-ink hover:bg-[#d7b46e]"
           >
             View in My Account <ArrowRight className="h-3.5 w-3.5" />
           </Link>
@@ -544,14 +544,14 @@ export function RepairBookingForm() {
             )}
             target="_blank"
             rel="noopener"
-            className="inline-flex h-10 items-center gap-2 rounded-ctrl bg-[#1f8f4e] px-4 text-xs font-semibold text-white hover:bg-[#197841]"
+            className="inline-flex h-10 items-center gap-2 rounded-full bg-[#1f8f4e] px-5 text-xs font-semibold text-white hover:bg-[#197841]"
           >
             <WhatsAppIcon className="h-4 w-4 text-white" /> Send Issue Photo on WhatsApp
           </a>
           <button
             type="button"
             onClick={() => setTicket(null)}
-            className="inline-flex h-10 items-center rounded-ctrl border border-white/25 px-4 text-xs font-medium text-white hover:bg-white/10"
+            className="inline-flex h-10 items-center rounded-full border border-white/25 px-5 text-xs font-medium text-white hover:bg-white/10"
           >
             Log Another Request
           </button>
@@ -717,7 +717,7 @@ export function RepairBookingForm() {
       <div className="mt-6 flex flex-wrap items-center gap-3">
         <button
           type="submit"
-          className="inline-flex h-12 items-center justify-center gap-2 rounded-ctrl bg-cta px-6 text-sm font-semibold text-white transition-all hover:-translate-y-0.5 hover:bg-cta-hover"
+          className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-cta px-7 text-sm font-semibold text-white transition-all hover:-translate-y-0.5 hover:bg-cta-hover"
         >
           <Wrench className="h-4 w-4 text-highlight" /> Book Repair Visit <ArrowRight className="h-4 w-4" />
         </button>
@@ -809,7 +809,7 @@ export function ShowroomVisitForm({ title = "Book an Imadol Showroom Visit" }: {
           {authUser && (
             <Link
               href="/account?tab=visits"
-              className="inline-flex h-10 items-center gap-1.5 rounded-ctrl bg-highlight px-4 text-xs font-semibold text-ink hover:bg-[#d7b46e]"
+              className="inline-flex h-10 items-center gap-1.5 rounded-full bg-highlight px-5 text-xs font-semibold text-ink hover:bg-[#d7b46e]"
             >
               View in My Account <ArrowRight className="h-3.5 w-3.5" />
             </Link>
@@ -817,7 +817,7 @@ export function ShowroomVisitForm({ title = "Book an Imadol Showroom Visit" }: {
           <button
             type="button"
             onClick={() => setBooked(null)}
-            className="inline-flex h-10 items-center rounded-ctrl border border-white/25 px-4 text-xs font-medium text-white hover:bg-white/10"
+            className="inline-flex h-10 items-center rounded-full border border-white/25 px-5 text-xs font-medium text-white hover:bg-white/10"
           >
             Book Another Slot
           </button>
@@ -911,7 +911,7 @@ export function ShowroomVisitForm({ title = "Book an Imadol Showroom Visit" }: {
 
       <button
         type="submit"
-        className="mt-6 inline-flex h-12 w-full items-center justify-center gap-2 rounded-ctrl bg-cta px-6 text-sm font-semibold text-white transition-all hover:-translate-y-0.5 hover:bg-cta-hover sm:w-auto"
+        className="mt-6 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-cta px-7 text-sm font-semibold text-white transition-all hover:-translate-y-0.5 hover:bg-cta-hover sm:w-auto"
       >
         <CalendarDays className="h-4 w-4 text-highlight" /> Confirm Showroom Appointment <ArrowRight className="h-4 w-4" />
       </button>

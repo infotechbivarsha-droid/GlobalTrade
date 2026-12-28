@@ -68,7 +68,7 @@ export function TrackClient() {
           </div>
           <button
             type="submit"
-            className="h-11 rounded-ctrl bg-cta px-6 text-sm font-semibold text-white transition-colors hover:bg-cta-hover"
+            className="h-11 rounded-full bg-cta px-7 text-sm font-semibold text-white transition-colors hover:bg-cta-hover"
           >
             Track Order
           </button>

@@ -214,7 +214,7 @@ export function AccountClient() {
             {isStaff && (
               <Link
                 href="/admin"
-                className="flex h-9 w-full items-center justify-center gap-1.5 rounded-ctrl bg-highlight text-xs font-semibold text-ink hover:bg-[#d7b46e]"
+                className="flex h-9 w-full items-center justify-center gap-1.5 rounded-full bg-highlight text-xs font-semibold text-ink hover:bg-[#d7b46e]"
               >
                 <Shield className="h-3.5 w-3.5" /> Open Admin Panel
               </Link>
@@ -248,7 +248,7 @@ export function AccountClient() {
                     <button
                       type="button"
                       onClick={() => window.print()}
-                      className="inline-flex h-9 items-center gap-1.5 rounded-ctrl border border-line bg-canvas px-3 text-xs font-semibold text-ink hover:border-ink/40 hover:bg-neutral-100"
+                      className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line bg-canvas px-4 text-xs font-semibold text-ink hover:border-ink/40 hover:bg-neutral-100"
                     >
                       <Printer className="h-3.5 w-3.5" /> Print
                     </button>
@@ -333,14 +333,14 @@ export function AccountClient() {
                       <button
                         type="button"
                         onClick={() => handleRepeatQuote(q)}
-                        className="inline-flex h-8 items-center gap-1.5 rounded-ctrl border border-line bg-surface px-3 text-xs font-semibold text-ink transition-colors hover:border-cta hover:bg-cta hover:text-white"
+                        className="inline-flex h-8 items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 text-xs font-semibold text-ink transition-colors hover:border-cta hover:bg-cta hover:text-white"
                       >
                         <RotateCcw className="h-3.5 w-3.5" /> Ask Again
                       </button>
                       <button
                         type="button"
                         onClick={() => window.print()}
-                        className="inline-flex h-8 items-center gap-1.5 rounded-ctrl border border-line bg-canvas px-3 text-xs font-medium text-ink-2 hover:border-ink/40 hover:text-ink"
+                        className="inline-flex h-8 items-center gap-1.5 rounded-full border border-line bg-canvas px-3.5 text-xs font-medium text-ink-2 hover:border-ink/40 hover:text-ink"
                       >
                         <Printer className="h-3.5 w-3.5" /> Print
                       </button>
@@ -436,7 +436,7 @@ export function AccountClient() {
                       <button
                         type="button"
                         onClick={() => handleReorder(o)}
-                        className="inline-flex h-9 items-center gap-1.5 rounded-ctrl border border-line bg-surface px-3 text-xs font-semibold text-ink transition-colors hover:border-cta hover:bg-cta hover:text-white"
+                        className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line bg-surface px-4 text-xs font-semibold text-ink transition-colors hover:border-cta hover:bg-cta hover:text-white"
                       >
                         <RotateCcw className="h-3.5 w-3.5" /> Order Again
                       </button>
@@ -789,7 +789,7 @@ function ProfileEditor({
             </Link>
             <button
               type="submit"
-              className="inline-flex h-10 items-center gap-1.5 rounded-ctrl bg-cta px-5 text-xs font-semibold text-white transition-colors hover:bg-cta-hover"
+              className="inline-flex h-10 items-center gap-1.5 rounded-full bg-cta px-6 text-xs font-semibold text-white transition-colors hover:bg-cta-hover"
             >
               {saved ? (
                 <>
@@ -816,7 +816,7 @@ function ProfileEditor({
             <button
               type="button"
               onClick={() => setAddingBranch(true)}
-              className="inline-flex h-9 items-center gap-1.5 rounded-ctrl border border-line bg-canvas px-3.5 text-xs font-semibold text-ink hover:border-cta hover:bg-neutral-100"
+              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line bg-canvas px-4 text-xs font-semibold text-ink hover:border-cta hover:bg-neutral-100"
             >
               <Plus className="h-3.5 w-3.5" /> Add Branch
             </button>
@@ -890,11 +890,11 @@ function ProfileEditor({
               <button
                 type="button"
                 onClick={() => setAddingBranch(false)}
-                className="h-9 rounded-ctrl border border-line bg-canvas px-4 text-xs font-medium text-ink-2 hover:text-ink"
+                className="h-9 rounded-full border border-line bg-canvas px-4 text-xs font-medium text-ink-2 hover:text-ink"
               >
                 Cancel
               </button>
-              <button type="submit" className="h-9 rounded-ctrl bg-cta px-4 text-xs font-semibold text-white hover:bg-cta-hover">
+              <button type="submit" className="h-9 rounded-full bg-cta px-5 text-xs font-semibold text-white hover:bg-cta-hover">
                 Save Branch
               </button>
             </div>

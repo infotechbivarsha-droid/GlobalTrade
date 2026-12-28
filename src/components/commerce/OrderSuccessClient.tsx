@@ -53,7 +53,7 @@ export function OrderSuccessClient() {
               href={whatsappLink(`Hi Global Trade Concern! I just placed order ${order?.number ?? id}. Sharing here for delivery coordination.`)}
               target="_blank"
               rel="noopener"
-              className="inline-flex h-11 items-center gap-2 rounded-ctrl bg-[#1f8f4e] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#197841]"
+              className="inline-flex h-11 items-center gap-2 rounded-full bg-[#1f8f4e] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#197841]"
             >
               <WhatsAppIcon className="h-4 w-4 text-white" /> Share on WhatsApp
             </a>

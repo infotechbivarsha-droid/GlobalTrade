@@ -353,7 +353,7 @@ export function ProductDetail({
                   disabled={isOutOfStock}
                   onClick={handleAdd}
                   className={cn(
-                    "flex h-12 flex-1 items-center justify-center gap-2 rounded-ctrl px-5 text-sm font-semibold transition-all duration-200",
+                    "flex h-12 flex-1 items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold transition-all duration-200",
                     isOutOfStock
                       ? "cursor-not-allowed border border-line bg-surface text-muted"
                       : "bg-cta text-white hover:-translate-y-0.5 hover:bg-cta-hover hover:shadow-[0_12px_24px_-10px_rgb(21_46_82/0.55)] active:translate-y-0",
@@ -376,7 +376,7 @@ export function ProductDetail({
                   onClick={handleToggleWish}
                   aria-pressed={hydrated ? wished : false}
                   aria-label="Save item"
-                  className="grid h-12 w-12 shrink-0 place-items-center rounded-ctrl border border-line bg-canvas text-ink transition-colors hover:border-ink hover:bg-surface"
+                  className="grid h-12 w-12 shrink-0 place-items-center rounded-full border border-line bg-canvas text-ink transition-colors hover:border-ink hover:bg-neutral-100"
                 >
                   <Heart className={cn("h-5 w-5", hydrated && wished && "fill-accent text-accent")} />
                 </button>
@@ -393,13 +393,13 @@ export function ProductDetail({
                   )}
                   target="_blank"
                   rel="noopener"
-                  className="inline-flex h-11 items-center justify-center gap-2 rounded-ctrl bg-[#1f8f4e] px-4 text-xs font-semibold text-white transition-all hover:-translate-y-0.5 hover:bg-[#197841]"
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#1f8f4e] px-5 text-xs font-semibold text-white transition-all hover:-translate-y-0.5 hover:bg-[#197841]"
                 >
                   <WhatsAppIcon className="h-4 w-4 text-white" /> Request on WhatsApp
                 </a>
                 <Link
                   href="/visit"
-                  className="inline-flex h-11 items-center justify-center gap-2 rounded-ctrl border border-ink/20 bg-surface px-4 text-xs font-semibold text-ink transition-colors hover:border-ink hover:bg-ink hover:text-white"
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-ink/20 bg-surface px-5 text-xs font-semibold text-ink transition-colors hover:border-ink hover:bg-ink hover:text-white"
                 >
                   <CalendarDays className="h-4 w-4" /> See at Imadol Showroom
                 </Link>
@@ -669,7 +669,7 @@ export function ProductDetail({
             target="_blank"
             rel="noopener"
             aria-label="Request on WhatsApp"
-            className="grid h-11 w-11 shrink-0 place-items-center rounded-ctrl bg-[#1f8f4e] text-white"
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#1f8f4e] text-white"
           >
             <WhatsAppIcon className="h-5 w-5" />
           </a>
@@ -679,7 +679,7 @@ export function ProductDetail({
           <button
             type="button"
             onClick={handleAdd}
-            className="inline-flex h-11 items-center justify-center gap-1.5 rounded-ctrl bg-cta px-4 text-xs font-semibold text-white active:scale-[0.98]"
+            className="inline-flex h-11 items-center justify-center gap-1.5 rounded-full bg-cta px-5 text-xs font-semibold text-white active:scale-[0.98]"
           >
             {addedFlash ? <Check className="h-4 w-4 text-highlight" /> : <Plus className="h-4 w-4" />}
             {addedFlash ? "Added" : "Add to Cart"}

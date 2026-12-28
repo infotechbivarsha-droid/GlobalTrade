@@ -234,7 +234,7 @@ export function LoginClient({ defaultPortal = "client" }: { defaultPortal?: "cli
 
         <button
           type="submit"
-          className="inline-flex h-11 w-full items-center justify-center rounded-ctrl bg-cta text-sm font-semibold text-white transition-colors hover:bg-cta-hover"
+          className="inline-flex h-11 w-full items-center justify-center rounded-full bg-cta text-sm font-semibold text-white transition-colors hover:bg-cta-hover"
         >
           {portal === "staff" ? "Log In" : "Sign In"}
         </button>
@@ -528,7 +528,7 @@ export function RegisterClient() {
         <div className="pt-1 sm:col-span-2">
           <button
             type="submit"
-            className="inline-flex h-11 w-full items-center justify-center rounded-ctrl bg-cta text-sm font-semibold text-white transition-colors hover:bg-cta-hover"
+            className="inline-flex h-11 w-full items-center justify-center rounded-full bg-cta text-sm font-semibold text-white transition-colors hover:bg-cta-hover"
           >
             Create Account
           </button>
@@ -657,7 +657,7 @@ export function ForgotPasswordClient() {
 
             <button
               type="submit"
-              className="inline-flex h-11 w-full items-center justify-center rounded-ctrl bg-cta text-sm font-semibold text-white transition-colors hover:bg-cta-hover"
+              className="inline-flex h-11 w-full items-center justify-center rounded-full bg-cta text-sm font-semibold text-white transition-colors hover:bg-cta-hover"
             >
               Send Verification Code
             </button>
@@ -751,7 +751,7 @@ export function ForgotPasswordClient() {
 
             <button
               type="submit"
-              className="inline-flex h-11 w-full items-center justify-center rounded-ctrl bg-cta text-sm font-semibold text-white transition-colors hover:bg-cta-hover"
+              className="inline-flex h-11 w-full items-center justify-center rounded-full bg-cta text-sm font-semibold text-white transition-colors hover:bg-cta-hover"
             >
               Reset Password
             </button>
@@ -781,7 +781,7 @@ export function ForgotPasswordClient() {
           </p>
           <Link
             href="/login"
-            className="mt-6 inline-flex h-11 w-full items-center justify-center rounded-ctrl bg-cta text-sm font-semibold text-white transition-colors hover:bg-cta-hover"
+            className="mt-6 inline-flex h-11 w-full items-center justify-center rounded-full bg-cta text-sm font-semibold text-white transition-colors hover:bg-cta-hover"
           >
             Back to Sign In
           </Link>

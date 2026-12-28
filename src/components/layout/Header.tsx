@@ -440,7 +440,7 @@ export function Header({ searchData }: { searchData: SearchData }) {
                             href={`/login${nextParam}`}
                             role="menuitem"
                             onClick={() => setActiveMenu(null)}
-                            className="inline-flex h-9 w-full items-center justify-center rounded-ctrl bg-cta text-xs font-semibold text-white transition-colors hover:bg-cta-hover"
+                            className="inline-flex h-9 w-full items-center justify-center rounded-full bg-cta text-xs font-semibold text-white transition-colors hover:bg-cta-hover"
                           >
                             Sign In
                           </Link>
@@ -448,7 +448,7 @@ export function Header({ searchData }: { searchData: SearchData }) {
                             href={`/register${nextParam}`}
                             role="menuitem"
                             onClick={() => setActiveMenu(null)}
-                            className="inline-flex h-9 w-full items-center justify-center rounded-ctrl border border-line bg-surface text-xs font-semibold text-ink transition-colors hover:border-ink/30"
+                            className="inline-flex h-9 w-full items-center justify-center rounded-full border border-line bg-surface text-xs font-semibold text-ink transition-colors hover:border-ink/30"
                           >
                             Create Account
                           </Link>
@@ -556,7 +556,7 @@ export function Header({ searchData }: { searchData: SearchData }) {
                 href="/quote?type=business"
                 title="Request for Quotation (B2B & Bulk)"
                 className={cn(
-                  "ml-0.5 inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-ctrl px-3 text-xs font-semibold transition-all duration-200 hover:-translate-y-0.5 xl:px-3.5 xl:text-sm",
+                  "ml-0.5 inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-xs font-semibold transition-all duration-200 hover:-translate-y-0.5 xl:px-5 xl:text-sm",
                   isDarkBar
                     ? "bg-highlight text-white hover:bg-[#b89249]"
                     : "bg-cta text-white hover:bg-cta-hover hover:shadow-[0_10px_20px_-10px_rgb(15_35_64/0.6)]",
@@ -764,7 +764,7 @@ export function Header({ searchData }: { searchData: SearchData }) {
                 <Link
                   href="/quote?type=business"
                   onClick={() => setMobileOpen(false)}
-                  className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-ctrl bg-highlight px-3 text-xs font-semibold text-ink"
+                  className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-highlight px-4 text-xs font-semibold text-ink"
                 >
                   <FileText className="h-4 w-4" /> Request for Quotation
                 </Link>

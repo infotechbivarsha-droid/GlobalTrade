@@ -50,7 +50,7 @@ export default function VisitPage() {
                 href={whatsappLink("Hi Global Trade Concern! Could you share directions to your Imadol showroom?")}
                 target="_blank"
                 rel="noopener"
-                className="mt-5 flex h-11 w-full items-center justify-center gap-2 rounded-ctrl bg-[#1f8f4e] px-4 text-xs font-semibold text-white hover:bg-[#197841]"
+                className="mt-5 flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#1f8f4e] px-5 text-xs font-semibold text-white hover:bg-[#197841]"
               >
                 <WhatsAppIcon className="h-4 w-4 text-white" /> Get Directions on WhatsApp
               </a>

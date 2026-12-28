@@ -74,14 +74,14 @@ export function WishlistClient({ allProducts }: { allProducts: ProductSummary[] 
               <button
                 type="button"
                 onClick={handleAddAllToCart}
-                className="inline-flex h-10 items-center gap-2 rounded-ctrl border border-line bg-surface px-4 text-xs font-semibold text-ink transition-colors hover:border-ink hover:bg-ink hover:text-white"
+                className="inline-flex h-10 items-center gap-2 rounded-full border border-line bg-surface px-5 text-xs font-semibold text-ink transition-colors hover:border-ink hover:bg-ink hover:text-white"
               >
                 <ShoppingBag className="h-3.5 w-3.5" /> Add All to Cart
               </button>
               <button
                 type="button"
                 onClick={handleQuoteAll}
-                className="inline-flex h-10 items-center gap-2 rounded-ctrl bg-cta px-4 text-xs font-semibold text-white transition-colors hover:bg-cta-hover"
+                className="inline-flex h-10 items-center gap-2 rounded-full bg-cta px-5 text-xs font-semibold text-white transition-colors hover:bg-cta-hover"
               >
                 <FileText className="h-3.5 w-3.5 text-highlight" /> Request Quote for All <ArrowRight className="h-3.5 w-3.5" />
               </button>

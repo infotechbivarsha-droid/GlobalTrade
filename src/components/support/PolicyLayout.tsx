@@ -46,7 +46,7 @@ export function PolicyLayout({
               <ButtonLink href="/contact" size="sm">
                 Contact Us <ArrowRight className="h-3.5 w-3.5" />
               </ButtonLink>
-              <Link href="/faq" className="inline-flex h-9 items-center rounded-ctrl border border-line bg-canvas px-3.5 text-sm font-medium text-ink hover:border-ink">
+              <Link href="/faq" className="inline-flex h-9 items-center rounded-full border border-line bg-canvas px-4 text-sm font-medium text-ink hover:border-ink">
                 Read FAQ
               </Link>
             </div>

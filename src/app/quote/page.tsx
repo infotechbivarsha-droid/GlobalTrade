@@ -33,7 +33,7 @@ export default function QuotePage() {
             href={whatsappLink("Hi Global Trade Concern! I'd like to request a quotation.")}
             target="_blank"
             rel="noopener"
-            className="flex h-11 w-full items-center justify-center gap-2 rounded-ctrl bg-[#1f8f4e] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#197841]"
+            className="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#1f8f4e] px-5 text-xs font-semibold text-white transition-colors hover:bg-[#197841]"
           >
             <WhatsAppIcon className="h-4 w-4 text-white" /> Request on WhatsApp
           </a>

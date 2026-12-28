@@ -50,7 +50,7 @@ export default function ContactPage() {
               href={whatsappLink("Hi Global Trade Concern! I'd like to speak with your team.")}
               target="_blank"
               rel="noopener"
-              className="flex h-12 w-full items-center justify-center gap-2 rounded-ctrl bg-[#1f8f4e] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#197841]"
+              className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#1f8f4e] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#197841]"
             >
               <WhatsAppIcon className="h-4 w-4 text-white" /> Message Us on WhatsApp
             </a>

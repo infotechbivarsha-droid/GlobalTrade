@@ -138,14 +138,14 @@ export function CartPageClient({ recommended }: { recommended: ProductSummary[] 
                 href={whatsappLink(`Hi Global Trade Concern! I'd like a quotation for these cart items:\n${waSummary}`)}
                 target="_blank"
                 rel="noopener"
-                className="flex h-11 w-full items-center justify-center gap-2 rounded-ctrl bg-[#1f8f4e] px-4 text-xs font-semibold text-white transition-all hover:bg-[#197841]"
+                className="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#1f8f4e] px-5 text-xs font-semibold text-white transition-all hover:bg-[#197841]"
               >
                 <WhatsAppIcon className="h-4 w-4 text-white" /> Send Cart on WhatsApp
               </a>
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="flex h-10 w-full items-center justify-center gap-2 rounded-ctrl border border-line bg-canvas px-4 text-xs font-semibold text-ink transition-colors hover:border-ink/40 hover:bg-surface"
+                className="flex h-10 w-full items-center justify-center gap-2 rounded-full border border-line bg-canvas px-5 text-xs font-semibold text-ink transition-colors hover:border-ink/40 hover:bg-neutral-100"
               >
                 <Printer className="h-3.5 w-3.5" /> Print Item List
               </button>
